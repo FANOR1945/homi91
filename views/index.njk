@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>{{ title }}</title>
+
+    <link
+      rel="stylesheet"
+      href="/css/styles.css"
+    />
+    <script
+      type="module"
+      src="/js/main.js"
+      defer=""
+    ></script>
+  </head>
+
+  <body>
+    <!-- Navbar -->
+    <nav id="navbar">
+      <span id="menu-icon">☰</span>
+      <div id="menu">
+        {% for route in routes %}
+        <a href="{{ route.path }}">{{ route.title }}</a>
+        {% endfor %}
+      </div>
+    </nav>
+
+    <!-- Contenido -->
+    <div id="content">
+      {% block content %}
+      <!-- Aquí irá el contenido dinámico -->
+      {% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+      <p>&copy; 2025 Mi Aplicación</p>
+    </footer>
+
+    <script>
+      // const socket = new WebSocket(`wss://${window.location.host}`);
+
+      // socket.onmessage = function (event) {
+      //   if (event.data === 'reload') {
+      //     console.log('🔄 Recargando la página...');
+      //     window.location.reload();
+      //   }
+      // };
+
+      // socket.onopen = function () {
+      //   console.log('✅ Conectado al WebSocket');
+      // };
+
+      // socket.onerror = function (error) {
+      //   console.error('❌ Error en WebSocket:', error);
+      // };
+
+      // socket.onclose = function () {
+      //   console.warn('⚠️ Conexión WebSocket cerrada, intentando reconectar...');
+      //   setTimeout(() => window.location.reload(), 3000); // Si se cierra, recargar después de 3 segundos
+      // };
+      // // JavaScript para controlar los estilos del diseño (navbar, fondo, contenido, etc.)
+
+      // // Controlar el estilo del navbar y su color
+      // const navbar = document.getElementById('navbar');
+      // navbar.style.position = 'fixed';
+      // navbar.style.top = '0';
+      // navbar.style.width = '100%';
+
+      // navbar.style.backgroundColor = '#130242';
+      // navbar.style.textAlign = 'left';
+      // navbar.style.zIndex = '1000';
+
+      // // Controlar el estilo de los enlaces del navbar
+      // const links = navbar.getElementsByTagName('a');
+      // for (let link of links) {
+      //   link.style.color = 'white';
+      //   link.style.textDecoration = 'none';
+
+      //   link.style.fontSize = '18px';
+      // }
+
+      // // Controlar el menú hamburguesa en dispositivos móviles
+      // const menuIcon = document.getElementById('menu-icon');
+      // const menu = document.getElementById('menu');
+
+      // // Estilo de los elementos dentro del contenido
+      // const content = document.getElementById('content');
+      // content.style.padding = '60px 20px 20px';
+      // content.style.textAlign = 'center';
+
+      // // Estilo del footer
+      // const footer = document.getElementById('footer');
+      // footer.style.backgroundColor = '#222';
+      // footer.style.color = 'white';
+      // footer.style.textAlign = 'center';
+      // footer.style.padding = '10px';
+      // footer.style.position = 'fixed';
+      // footer.style.bottom = '0';
+      // footer.style.width = '100%';
+      // // ✅ Función reutilizable para ajustar estilos en base al tamaño de la pantalla
+      // function adjustStyles() {
+      //   // Ajustar padding del navbar según el tamaño de la pantalla
+      //   navbar.style.padding = window.innerWidth <= 768 ? '15px' : '25px 15px';
+
+      //   // Mostrar u ocultar el menú hamburguesa
+      //   menuIcon.style.display = window.innerWidth <= 768 ? 'block' : 'none';
+
+      //   // Ajustar márgenes de los enlaces del navbar
+      //   for (let link of links) {
+      //     link.style.margin = window.innerWidth <= 768 ? '0' : '0px 15px';
+      //   }
+      // }
+
+      // // ✅ Evento para abrir/cerrar el menú hamburguesa en móviles
+      // menuIcon.addEventListener('click', function () {
+      //   menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+      // });
+
+      // // ✅ Cambiar color del navbar al hacer scroll
+      // window.addEventListener('scroll', function () {
+      //   navbar.style.backgroundColor = window.scrollY > 50 ? '#222' : '#333';
+      // });
+
+      // // ✅ Ejecutar la función al iniciar y al cambiar el tamaño de la pantalla
+      // adjustStyles();
+      // window.addEventListener('resize', adjustStyles);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+@import './components/navbar.css';
+@import './components/table.css';
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}

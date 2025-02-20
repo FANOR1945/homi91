@@ -1,0 +1,61 @@
+/* Estilos base solo para móviles */
+@media (max-width: 768px) {
+  #navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 10px 15px;
+    background-color: #130242;
+    text-align: left;
+    z-index: 1000;
+  }
+
+  #menu {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    background: #130242;
+    width: 100%;
+    top: 60px;
+    left: 0;
+    text-align: center;
+    z-index: 1000;
+  }
+
+  #menu a {
+    padding: 15px;
+    border-bottom: 1px solid #555;
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+  }
+
+  #menu a:hover {
+    background-color: #555;
+  }
+
+  /* Menú hamburguesa solo visible en móviles */
+  #menu-icon {
+    display: block;
+    font-size: 30px;
+    cursor: pointer;
+    color: white;
+  }
+
+  #content {
+    padding: 60px 20px 20px;
+    text-align: center;
+  }
+
+  /* Footer fijo */
+  #footer {
+    background-color: #130242;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+  }
+  /* Ocultar el ícono del menú en pantallas grandes (escritorio) */
+}
