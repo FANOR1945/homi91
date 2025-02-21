@@ -52,19 +52,36 @@ app.use(cors());
 // 6️⃣ Cargar rutas desde routes.json
 const routesData = JSON.parse(fs.readFileSync('routes.json'));
 
+// Ruta raíz
 app.get('/', (req, res) => {
+  // Obtener la ruta actual
+  const currentPath = req.path;
+
   const homeRoute = routesData.routes.find((route) => route.path === '/');
+
+  // Pasar la ruta actual como parte del contexto a la vista
   res.render(homeRoute.view, {
     title: homeRoute.title,
     routes: routesData.routes,
+    currentPath: currentPath, // Enviamos currentPath a la vista
   });
 });
 
+// Rutas adicionales
 routesData.routes.forEach((route) => {
   app.get(route.path, (req, res) => {
-    res.render(route.view, { title: route.title, routes: routesData.routes });
+    // Obtener la ruta actual para cada una
+    const currentPath = req.path;
+
+    // Renderizar la vista con currentPath
+    res.render(route.view, {
+      title: route.title,
+      routes: routesData.routes,
+      currentPath: currentPath, // Pasar currentPath aquí también
+    });
   });
 });
+
 //routes
 app.use('/api', crudRoutes);
 // 7️⃣ Iniciar servidor HTTP con Express y WebSocket en el mismo puerto

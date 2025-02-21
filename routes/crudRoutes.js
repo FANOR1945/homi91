@@ -16,7 +16,7 @@ router.post('/crear-user', createItem(User)); // Crear user
 router.get('/users', getAllItems(User)); // Obtener todos los users
 router.get('/user/:id', getItemById(User)); // Obtener user por ID
 router.put('/user/:id', updateItem(User)); // Actualizar user
-router.delete('/user/:id', deleteItem(User)); // Eliminar user
+router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
 
 // Rutas CRUD para especialidades
 router.post('/crear-especialidad', createItem(Specialty)); // Crear especialidad

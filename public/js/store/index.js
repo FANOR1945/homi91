@@ -1,5 +1,5 @@
-// Reducer: Funciones que manejan las acciones
-// Acción de Crear un nuevo elemento
+//store.js
+
 export function createItem(state, payload) {
   return [...state, payload];
 }
@@ -39,37 +39,82 @@ export function deactivateItem(state, payload) {
     item.id === payload.id ? { ...item, active: false } : item
   );
 }
+// Función para obtener los ítems basados en el currentPath de localStorage
+export function getItemsForPath(path) {
+  const items = JSON.parse(localStorage.getItem('items')) || {};
+  return items[path] || []; // Si no hay datos para esa ruta, devuelve un array vacío
+}
 
-// Reducer para manejar las acciones: El switch se basa en las acciones enviadas al store
+// Función para guardar los ítems para un path en localStorage
+function setItemsForPath(path, items) {
+  const currentItems = JSON.parse(localStorage.getItem('items')) || {};
+  currentItems[path] = items; // Asocia los ítems a la ruta
+  localStorage.setItem('items', JSON.stringify(currentItems));
+}
+
+// Función para actualizar solo el `currentPath` y los ítems
+export function setCurrentPath(state, path) {
+  // Obtiene los ítems para la ruta
+  const itemsForPath = getItemsForPath(path);
+
+  // Actualiza el estado con el nuevo `currentPath` y los ítems correspondientes
+  const newState = { ...state, currentPath: path, items: itemsForPath };
+
+  // Guardamos la ruta en localStorage
+  localStorage.setItem('currentPath', path);
+
+  // También guardamos los ítems asociados a la ruta
+  setItemsForPath(path, itemsForPath);
+
+  // Actualiza la URL en el navegador sin recargar la página
+  window.history.pushState({}, '', path);
+
+  return newState;
+}
+
+// Reducer para manejar las acciones
 export function rootReducer(state, action) {
   switch (action.type) {
     case 'CREATE':
-      return createItem(state, action.payload);
+      return { ...state, items: createItem(state.items, action.payload) };
     case 'UPDATE':
-      return updateItem(state, action.payload);
+      return { ...state, items: updateItem(state.items, action.payload) };
     case 'DELETE':
-      return deleteItem(state, action.payload);
+      return { ...state, items: deleteItem(state.items, action.payload) };
     case 'GET_ALL':
-      return getAllItems(state);
-    case 'GET_BY_ID':
-      return getItemById(state, action.payload);
+      return state;
     case 'ACTIVATE':
-      return activateItem(state, action.payload);
+      return { ...state, items: activateItem(state.items, action.payload) };
     case 'DEACTIVATE':
-      return deactivateItem(state, action.payload);
+      return { ...state, items: deactivateItem(state.items, action.payload) };
+    case 'SET_CURRENT_PATH':
+      return setCurrentPath(state, action.payload); // Actualiza `currentPath` y carga los ítems dinámicamente
+    case 'SET_ITEMS':
+      return { ...state, items: action.payload };
     default:
       return state;
   }
 }
 
-// Estado inicial vacío o los valores predeterminados para el store
-export const initialState = []; // Este es el estado inicial para el store (puedes modificarlo según tu necesidad)
+// Estado inicial con `items` y `currentPath` desde `localStorage`
+export const initialState = {
+  items: [], // Estado vacío de ítems inicial
+  currentPath: localStorage.getItem('currentPath') || window.location.pathname, // Cargar desde `localStorage` o ruta actual
+};
 
-// Función para crear el store
+// Crear el store
 export function createStore(reducer, initialState) {
-  // Recuperar el estado desde LocalStorage si existe
-  const savedState = localStorage.getItem('state');
-  let state = savedState ? JSON.parse(savedState) : initialState; // Si hay estado guardado, lo usamos
+  // Recuperar `currentPath` desde `localStorage`
+  const savedPath =
+    localStorage.getItem('currentPath') || window.location.pathname;
+
+  // Inicializar el estado con los ítems para la ruta guardada
+  const itemsForPath = getItemsForPath(savedPath);
+
+  let state = {
+    items: itemsForPath,
+    currentPath: savedPath,
+  };
 
   const listeners = [];
 
@@ -79,8 +124,9 @@ export function createStore(reducer, initialState) {
 
   function dispatch(action) {
     state = reducer(state, action);
-    // Guardar el nuevo estado en LocalStorage cada vez que cambia
-    localStorage.setItem('state', JSON.stringify(state));
+    // Guardar el estado de los ítems y currentPath
+    localStorage.setItem('currentPath', state.currentPath);
+    setItemsForPath(state.currentPath, state.items); // Guardamos los ítems para la ruta correspondiente
     listeners.forEach((listener) => listener());
   }
 
@@ -94,3 +140,5 @@ export function createStore(reducer, initialState) {
     subscribe,
   };
 }
+
+export const store = createStore(rootReducer, initialState);

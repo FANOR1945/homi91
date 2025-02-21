@@ -1,6 +1,6 @@
 export function renderTable(state) {
   // Selecciona el contenedor donde se agregará la tabla
-  const container = document.getElementById('users-container');
+  const container = document.getElementById('items-container');
 
   // Limpiar el contenedor antes de agregar la tabla nuevamente
   container.innerHTML = '';
@@ -11,7 +11,7 @@ export function renderTable(state) {
   // Crear los encabezados de la tabla
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
-  const headers = ['ID', 'Nombre', 'Estado', 'Acciones'];
+  const headers = ['#', 'ID', 'Nombre', 'Estado', 'Acciones']; // Nueva columna de numeración
 
   // Agregar cada encabezado al row
   headers.forEach((header) => {
@@ -26,21 +26,25 @@ export function renderTable(state) {
   tbody.id = 'usuarios-list';
 
   // Agregar las filas de usuarios
-  state.forEach((item) => {
+  state.forEach((item, index) => {
+    // Aquí `index` es el índice del elemento en el array
     const row = document.createElement('tr');
     row.innerHTML = `
-        <td>${item.id}</td>
-        <td>${item.name}</td>
-        <td>${item.active ? 'Activo' : 'Desactivado'}</td>
-        <td>
-          <button class="activate-btn" data-id="${item.id}">Activar</button>
-          <button class="deactivate-btn" data-id="${
-            item.id
-          }">Desactivar</button>
-          <button class="update-btn" data-id="${item.id}">Actualizar</button>
-          <button class="delete-btn" data-id="${item.id}">Eliminar</button>
-        </td>
-      `;
+      <td>${index + 1}</td> <!-- Numeración dinámica -->
+      <td>${item._id}</td> <!-- Usamos _id en lugar de id -->
+      <td>${item.nombre}</td> <!-- Usamos nombre en lugar de name -->
+    
+      <td>${
+        item.active ? 'Activo' : 'Desactivado'
+      }</td> <!-- Usamos active, ajusta si el nombre es diferente -->
+      <td>
+<button class="activate-btn" data-id="${item._id}">⚡</button>
+<button class="deactivate-btn" data-id="${item._id}">⛔</button>
+<button class="update-btn" data-id="${item._id}">✏️</button>
+<button class="delete-btn" data-id="${item._id}">🗑️</button>
+
+      </td>
+    `;
     tbody.appendChild(row);
   });
 
