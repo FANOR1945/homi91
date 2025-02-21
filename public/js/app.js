@@ -2,10 +2,30 @@ import { renderTable } from './renders/components/renderTable.js';
 import { renderCards } from './renders/components/renderCards.js';
 import { store } from './store/index.js';
 
+// Crear el contenedor dinámicamente
+function createContainer() {
+  const container = document.createElement('div');
+  container.id = 'items-container'; // Cambiar el id a 'items-container'
+  document.body.appendChild(container);
+}
+
+createContainer();
+
 // Control para cambiar entre vista de tabla y tarjeta
 const switchButton = document.createElement('button');
 switchButton.textContent = 'Cambiar a Vista de Tarjetas';
 switchButton.id = 'switch-view';
+//styles
+switchButton.style.marginTop = '20px';
+switchButton.style.backgroundColor = '#3f51b5';
+switchButton.style.color = 'white';
+switchButton.style.border = 'none';
+switchButton.style.padding = '10px 20px';
+switchButton.style.cursor = 'pointer';
+//fixed
+switchButton.style.position = 'fixed';
+switchButton.style.bottom = '20px';
+switchButton.style.right = '20px';
 document.body.appendChild(switchButton);
 
 let isTableView = true; // Estado inicial: vista de tabla
@@ -15,20 +35,15 @@ function render() {
   const state = store.getState();
   const items = state.items; // Obtener solo los items del estado
 
-  // Limpiar el contenido de #content antes de volver a renderizar
-  const content = document.getElementById('content');
-
-  const container = document.createElement('div');
-  container.id = 'items-container'; // Crear contenedor para los elementos
+  // Limpiar el contenedor antes de volver a renderizar
+  const container = document.getElementById('items-container');
+  container.innerHTML = '';
 
   if (isTableView) {
-    renderTable(items, content); // Pasar solo los items y el contenedor
+    renderTable(items); // Pasar solo los items
   } else {
-    renderCards(items, container); // Pasar solo los items y el contenedor
+    renderCards(items); // Pasar solo los items
   }
-
-  // Insertar el contenedor con los elementos renderizados en el #content
-  content.appendChild(container);
 }
 
 // Cambiar entre la vista de tabla y tarjeta
@@ -39,7 +54,6 @@ switchButton.addEventListener('click', () => {
     : 'Cambiar a Vista de Tabla';
   render(); // Actualizar vista
 });
-
 // Función para eliminar un usuario desde la API
 async function deleteUserFromAPI(userId) {
   try {
@@ -61,13 +75,19 @@ async function deleteUserFromAPI(userId) {
       throw new Error('No se pudo eliminar el usuario.');
     }
   } catch (error) {
-    console.error('Error al eliminar el usuario:', error);
+    // Verificar si la respuesta es HTML (página de error)
+    if (error.message.includes('<!DOCTYPE html>')) {
+      console.error(
+        'La respuesta del servidor no es JSON, parece ser una página de error HTML.'
+      );
+    } else {
+      console.error('Error al eliminar el usuario:', error);
+    }
   }
 }
-
 // Delegación de eventos: asignación de eventos a los botones dentro de #items-container
 document
-  .getElementById('content') // Ahora estamos escuchando en #content
+  .getElementById('items-container')
   .addEventListener('click', (event) => {
     const userId = event.target.closest('[data-id]').getAttribute('data-id');
     if (!userId) return;
@@ -122,7 +142,6 @@ document.getElementById('add-item').addEventListener('click', () => {
     payload: newItem,
   });
 });
-
 // Cargar los usuarios desde la API
 async function loadUsersFromAPI() {
   try {

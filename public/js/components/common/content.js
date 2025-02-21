@@ -13,7 +13,7 @@ export function adjustContentHeight() {
 
 export function setupContent() {
   const content = document.getElementById('content');
-  content.style.padding = '10vh 0 0 0';
+
   content.style.textAlign = 'center';
   content.style.backgroundColor = 'yellowGreen';
 
