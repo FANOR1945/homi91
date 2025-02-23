@@ -1,0 +1,36 @@
+{% extends "index.njk" %} {% block content %}
+<h1>Lista de Doctores (Usando JS)</h1>
+<div id="table-container"></div>
+
+<script type="module">
+  import { createTable } from './js/components/common/createTable.js';
+  import { apiFetch } from './js/api/apiFetch.js'; // Importamos la función reutilizable
+
+  async function loadDoctors() {
+    try {
+      const result = await apiFetch('/api/users'); // Usa apiFetch en lugar de fetch
+      console.log('✅ Respuesta de la API:', result);
+
+      const doctors = Array.isArray(result) ? result : result.data;
+
+      if (!Array.isArray(doctors)) {
+        throw new Error('Los datos recibidos no son un array válido');
+      }
+
+      const columns = [
+        { key: 'nombre', header: 'Nombre' },
+        { key: 'email', header: 'Correo Electrónico' },
+        { key: 'especialidades', header: 'Especialidades' },
+      ];
+
+      const table = createTable(doctors, columns);
+      document.getElementById('table-container').appendChild(table);
+    } catch (error) {
+      console.error('❌ Error al cargar los doctores:', error);
+    }
+  }
+
+  loadDoctors();
+</script>
+
+{% endblock %}

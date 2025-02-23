@@ -23,6 +23,7 @@ switchButton.style.border = 'none';
 switchButton.style.padding = '10px 20px';
 switchButton.style.cursor = 'pointer';
 //fixed
+switchButton.style.zIndex = '1500';
 switchButton.style.position = 'fixed';
 switchButton.style.bottom = '20px';
 switchButton.style.right = '20px';

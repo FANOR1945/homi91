@@ -1,7 +1,5 @@
 import './initializeElementsOnLoad.js';
 import './config/webSocket.js';
-import './components/common/content.js';
-// import './components/navbar.js';
 import './components/common/createTable.js';
 import { store } from './store/index.js';
 
