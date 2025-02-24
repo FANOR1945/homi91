@@ -23,15 +23,14 @@
     <!-- Navbar -->
     <nav id="navbar">
       <span id="menu-icon">☰</span>
-      <div id="menu">
-        {% for route in routes %}
-        <a href="{{ route.path }}">{{ route.title }}</a>
-        {% endfor %}
-      </div>
+      <div id="menu"></div>
     </nav>
 
     <!-- Contenido -->
-    <div id="content">
+    <div
+      id="content"
+      class="contentMain"
+    >
       {% block content %}
 
       <!-- Aquí irá el contenido dinámico -->

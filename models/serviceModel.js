@@ -9,6 +9,11 @@ const serviceSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  specialty: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Specialty', // Referencia a la especialidad
+
+  },
 });
 
 const Service = mongoose.model('Service', serviceSchema);

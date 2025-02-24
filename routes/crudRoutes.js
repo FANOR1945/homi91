@@ -12,24 +12,24 @@ const Specialty = require('../models/specialtyModel');
 const Service = require('../models/serviceModel');
 
 // Rutas CRUD para users
-router.post('/crear-user', createItem(User)); // Crear user
-router.get('/users', getAllItems(User)); // Obtener todos los users
+router.post('/create-user', createItem(User)); // Create user
+router.get('/getAll-user', getAllItems(User)); // Obtener todos los users
 router.get('/user/:id', getItemById(User)); // Obtener user por ID
-router.put('/user/:id', updateItem(User)); // Actualizar user
+router.put('/update-user/:id', updateItem(User)); // Actualizar user
 router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
 
-// Rutas CRUD para especialidades
-router.post('/crear-especialidad', createItem(Specialty)); // Crear especialidad
-router.get('/especialidades', getAllItems(Specialty)); // Obtener todas las especialidades
-router.get('/especialidad/:id', getItemById(Specialty)); // Obtener especialidad por ID
-router.put('/especialidad/:id', updateItem(Specialty)); // Actualizar especialidad
-router.delete('/especialidad/:id', deleteItem(Specialty)); // Eliminar especialidad
+// Rutas CRUD para specialties
+router.post('/create-specialty', createItem(Specialty)); // Create specialty
+router.get('/getAll-specialty', getAllItems(Specialty)); // Obtener todas las specialties
+router.get('/specialty/:id', getItemById(Specialty)); // Obtener specialty por ID
+router.put('/update-specialty/:id', updateItem(Specialty)); // Actualizar specialty
+router.delete('/specialty/:id/delete', deleteItem(Specialty)); // Eliminar specialty
 
-// Rutas CRUD para servicios
-router.post('/crear-servicio', createItem(Service)); // Crear servicio
-router.get('/servicios', getAllItems(Service)); // Obtener todos los servicios
-router.get('/servicio/:id', getItemById(Service)); // Obtener servicio por ID
-router.put('/servicio/:id', updateItem(Service)); // Actualizar servicio
-router.delete('/servicio/:id', deleteItem(Service)); // Eliminar servicio
+// Rutas CRUD para services
+router.post('/create-service', createItem(Service)); // Create service
+router.get('/getAll-service', getAllItems(Service)); // Obtener todos los services
+router.get('/service/:id', getItemById(Service)); // Obtener service por ID
+router.put('/update-service/:id', updateItem(Service)); // Actualizar service
+router.delete('/service/:id/delete', deleteItem(Service)); // Eliminar service
 
 module.exports = router;

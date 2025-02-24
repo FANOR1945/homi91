@@ -1,0 +1,40 @@
+/* Mostrar scroll solo al pasar el cursor */
+.contentMain:hover {
+  overflow-y: auto;
+}
+
+/* Personalizar la barra de desplazamiento (oculta por defecto) */
+.contentMain::-webkit-scrollbar {
+  width: 10px;
+  background: transparent; /* Scroll invisible */
+  transition: background 0.3s, opacity 0.3s;
+  opacity: 0;
+}
+
+/* Cuando el usuario pasa el cursor, el scroll aparece */
+.contentMain:hover::-webkit-scrollbar {
+  background: rgba(0, 0, 0, 0.1); /* Fondo semitransparente */
+  opacity: 1;
+}
+
+/* Estilo del track (fondo de la barra de scroll) */
+.contentMain::-webkit-scrollbar-track {
+  background: transparent; /* Totalmente invisible */
+}
+
+/* Estilo del thumb (barra de desplazamiento) */
+.contentMain::-webkit-scrollbar-thumb {
+  background: transparent; /* Oculto por defecto */
+  border-radius: 3px;
+  transition: background 0.3s;
+}
+
+/* Cuando el usuario pasa el cursor, la barra de desplazamiento se hace visible */
+.contentMain:hover::-webkit-scrollbar-thumb {
+  background: #2c0d82; /* Color visible al acercarse */
+}
+
+/* Cuando el usuario pasa el cursor sobre la barra, cambia a un tono más oscuro */
+.contentMain:hover::-webkit-scrollbar-thumb:hover {
+  background: #2c0d82;
+}

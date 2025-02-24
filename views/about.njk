@@ -1,21 +1,14 @@
 {% extends "index.njk" %} {% block content %}
-<h1>Sobre Nosotros</h1>
+<h1>Especialidades</h1>
 
 <!-- Contenedor donde se renderizará la tabla -->
-
 <!-- Botones para agregar un nuevo usuario -->
-<button id="add-item">Añadir Especilsdaidad</button>
+<button id="add-item">Añadir Especialidad</button>
 <div id="items-container"></div>
-<!-- Contenedor para los elementos -->
 
+<!-- Inyectar el tipo de endpoint como un valor global -->
 <script>
-  // Declarar los mockItems directamente en Nunjucks (en el frontend)
-  const mockItems = [
-    { id: Date.now() + 1, name: 'Especialidad 1', active: true },
-    { id: Date.now() + 2, name: 'Especialdiad 2', active: false },
-    { id: Date.now() + 3, name: 'Especialdiad 3', active: true },
-    { id: Date.now() + 4, name: 'Especoaodad 4', active: true },
-  ];
+  window.apiEndpoint = 'specialty'; // Set the endpoint here
 </script>
 
 <script

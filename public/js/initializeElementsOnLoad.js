@@ -1,14 +1,17 @@
-import { setupNavbar } from './components/common/navbar.js';
 import { setupContent } from './components/common/content.js';
 import { setupFooter } from './components/common/footer.js';
 import {
   adjustStyles,
   adjustContentHeight,
   adjustDynamicHeight,
+  fetchRoutes,
 } from './utils/ajust.js';
+import { setupWebSocket } from './config/webSocket.js';
 // Inicializa posiciones y colores almacenados en los elementos al cargar la página
 export function initializeElementsOnLoad() {
-  setupNavbar();
+  setupWebSocket();
+  fetchRoutes();
+  // setupNavbar();
   setupContent();
   setupFooter();
   adjustStyles();
