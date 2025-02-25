@@ -1,8 +1,7 @@
-export function renderTable(state, container) {
-  container.innerHTML = ''; // Limpia el contenido anterior
-
-  if (!state || state.length === 0) {
-    console.error('El estado está vacío o no definido.');
+export function renderTable(items, container) {
+  if (!Array.isArray(items) || items.length === 0) {
+    console.warn('No hay ítems para mostrar en la tabla.');
+    container.innerHTML = '<p>No hay datos disponibles.</p>'; // Muestra un mensaje en lugar de error
     return;
   }
 
@@ -16,8 +15,8 @@ export function renderTable(state, container) {
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
 
-  // Obtener las claves del primer objeto de "state", excluyendo las claves no deseadas
-  const headers = Object.keys(state[0]).filter(
+  // Obtener las claves del primer objeto de "items", excluyendo las claves no deseadas
+  const headers = Object.keys(items[0]).filter(
     (key) => !excludedKeys.includes(key)
   );
 
@@ -38,7 +37,7 @@ export function renderTable(state, container) {
   const tbody = document.createElement('tbody');
 
   // Crear las filas de la tabla con los datos filtrados
-  state.forEach((item, index) => {
+  items.forEach((item, index) => {
     const row = document.createElement('tr');
 
     // Agregar las celdas de cada fila dependiendo de las claves filtradas

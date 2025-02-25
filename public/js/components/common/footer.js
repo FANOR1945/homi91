@@ -1,4 +1,4 @@
-export function setupFooter() {
+export function setupFooter(isPublic = false) {
   const footer = document.getElementById('footer');
 
   // Estilos generales del footer
@@ -9,15 +9,6 @@ export function setupFooter() {
   footer.style.borderTop = '1px solid #3f51b5';
   footer.style.padding = '20px 0'; // Añadido padding para separar del contenido
 
-  // Crear un array con los textos para cada columna
-  const footerTextArray = [
-    '© 2022 My Website. All rights te. All rights reserved.',
-    'Privacy Policy',
-    'Terms of Service',
-    'Contact Us',
-    'About Us',
-  ];
-
   // Crear un contenedor principal (envolver todo el contenido del footer)
   const footerContainer = document.createElement('div');
   footerContainer.style.maxWidth = '1200px'; // Controlar el ancho máximo
@@ -27,16 +18,45 @@ export function setupFooter() {
   footerContainer.style.justifyContent = 'center';
   footerContainer.style.gap = '20px'; // Espacio entre columnas
 
+  // Determinar los textos para el footer según isPublic
+  const footerTextArray = isPublic
+    ? [
+        '© 2022 My Website. All rights reserved.',
+        'Privacy Policy',
+        'Terms of Service',
+        'Contact Us',
+        'About Us',
+      ]
+    : [
+        'Download',
+        'View Statistics',
+        'Privacy Settings',
+        'Admin Dashboard',
+        'Log Out',
+      ];
+
   // Mapear el array y crear las columnas
   footerTextArray.map((text) => {
     const column = document.createElement('div');
     column.style.padding = '10px';
     column.style.flex = '1 1 200px'; // Flex para hacer que las columnas sean adaptables
-    column.textContent = text;
+
+    // Si es público, crear links, si no es público, solo texto
+    if (isPublic) {
+      const link = document.createElement('a');
+      link.href = '#'; // Puedes cambiar el href por las URLs correctas
+      link.textContent = text;
+      link.style.color = 'white';
+      link.style.textDecoration = 'none'; // Para que no tenga subrayado
+      column.appendChild(link);
+    } else {
+      column.textContent = text;
+    }
+
     footerContainer.appendChild(column);
   });
 
-  // Añadir el contenedor de columnas dentro de footer
+  // Añadir el contenedor de columnas dentro del footer
   footer.appendChild(footerContainer);
 
   // Estilos de la posición del footer

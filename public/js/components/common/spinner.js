@@ -18,7 +18,7 @@ export function showSpinner() {
     left: '0',
     width: '100%',
     height: `${availableHeight}px`, // Ajustado dinámicamente
-    backgroundColor: 'white', // Fondo oscuro semitransparente
+    backgroundColor: '#130242',
     display: 'flex',
     justifyContent: 'center',
 

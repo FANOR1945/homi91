@@ -1,20 +1,18 @@
+// Importa las funciones necesarias
 import { renderTable } from './renders/components/renderTable.js';
 import { renderCards } from './renders/components/renderCards.js';
 import { store } from './store/index.js';
+import { apiFetch } from './api/apiFetch.js';
 
+// Función para eliminar un ítem desde la API
 async function deleteItemFromAPI(apiEndpoint, itemId) {
   try {
-    const response = await fetch(`/api/${apiEndpoint}/${itemId}/delete`, {
-      method: 'DELETE',
-    });
+    const response = await apiFetch(
+      `/api/${apiEndpoint}/${itemId}/delete`,
+      'DELETE'
+    );
 
-    if (!response.ok) {
-      throw new Error(`Error al eliminar el ítem: ${response.statusText}`);
-    }
-
-    const result = await response.json();
-
-    if (result.success) {
+    if (response && response.success) {
       console.log(`Ítem con ID ${itemId} eliminado correctamente.`);
       return true;
     } else {
@@ -26,16 +24,12 @@ async function deleteItemFromAPI(apiEndpoint, itemId) {
   }
 }
 
-async function loadItemsFromAPI(apiEndpoint) {
+// Función para cargar ítems desde la API
+export async function loadItemsFromAPI(apiEndpoint) {
   try {
     const url = `/api/getAll-${apiEndpoint}`;
-    const response = await fetch(url);
+    const result = await apiFetch(url);
 
-    if (!response.ok) {
-      throw new Error(`Error al cargar los ítems: ${response.statusText}`);
-    }
-
-    const result = await response.json();
     console.log('fetch', result);
 
     if (!result.success || !result.data || result.data.length === 0) {
@@ -51,12 +45,10 @@ async function loadItemsFromAPI(apiEndpoint) {
   }
 }
 
-// Delegación de eventos en el contenedor de ítems
-// Delegación de eventos en el contenedor de ítems
+// Función para configurar los event listeners
 function setupEventListeners(apiEndpoint) {
   const contentElement = document.getElementById('content');
 
-  // Removemos cualquier event listener anterior para evitar duplicados
   contentElement.replaceWith(contentElement.cloneNode(true));
 
   document
@@ -86,7 +78,6 @@ function setupEventListeners(apiEndpoint) {
           });
         }
       } else if (event.target.classList.contains('delete-btn')) {
-        // Deshabilitamos el botón para evitar múltiples confirmaciones
         event.target.disabled = true;
 
         const confirmDelete = confirm(
@@ -106,29 +97,37 @@ function setupEventListeners(apiEndpoint) {
           }
         }
 
-        // Habilitamos el botón nuevamente después de la acción
         event.target.disabled = false;
       }
     });
 }
 
+// Función modular de renderizado
+function render(isTableView) {
+  const state = store.getState();
+  const items = state.items; // Obtener solo los items del estado
+  console.log('itemasinitApp', items);
+  const container = document.getElementById('content');
+
+  container.innerHTML = ''; // Limpiar antes de renderizar
+
+  // if (!items || items.length === 0) {
+  //   console.error('No hay ítems para mostrar.');
+  //   return;
+  // }
+
+  if (isTableView) {
+    renderTable(items, container);
+  } else {
+    renderCards(items, container);
+  }
+}
+
+// Función principal de inicialización
 export function initApp(apiEndpoint) {
   console.log('API Endpoint recibido:', apiEndpoint);
 
   let isTableView = true;
-
-  function render() {
-    const items = store.getState().items;
-    const container = document.getElementById('content');
-
-    container.innerHTML = ''; // Limpiar antes de renderizar
-
-    if (isTableView) {
-      renderTable(items, container);
-    } else {
-      renderCards(items, container);
-    }
-  }
 
   // Botón para cambiar entre vista de tabla y tarjetas
   const switchButton = document.createElement('button');
@@ -143,7 +142,7 @@ export function initApp(apiEndpoint) {
     cursor: 'pointer',
     zIndex: '1500',
     position: 'fixed',
-    bottom: '550px',
+    top: '10px',
     right: '20px',
   });
 
@@ -155,10 +154,14 @@ export function initApp(apiEndpoint) {
       ? 'Cambiar a Vista de Tarjetas'
       : 'Cambiar a Vista de Tabla';
 
-    render();
+    render(); // Usar la función render modular
   });
 
   setupEventListeners(apiEndpoint);
   loadItemsFromAPI(apiEndpoint);
-  store.subscribe(render);
+
+  // Suscribirse para renderizar cuando el estado cambie
+  store.subscribe(() => {
+    render(isTableView);
+  });
 }

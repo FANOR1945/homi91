@@ -5,15 +5,13 @@ import {
   rootReducer,
   setItemsForPath,
 } from './reducer.js';
-
-// Crear el store
 export function createStore(reducer) {
-  const savedPath = localStorage.getItem('currentPath') || '/'; // Ruta predeterminada si no hay nada guardado
-  const itemsForPath = getItemsForPath(savedPath); // Obtener los items de la ruta guardada
+  const savedPath = localStorage.getItem('currentPath') || '/';
+  const itemsForPath = getItemsForPath(savedPath);
 
   let state = {
-    currentPath: savedPath, // Agregar `currentPath` al estado global
-    items: itemsForPath,
+    currentPath: savedPath,
+    items: itemsForPath, // Asegúrate de que `itemsForPath` contiene datos válidos
   };
 
   const listeners = [];
@@ -24,11 +22,7 @@ export function createStore(reducer) {
 
   function dispatch(action) {
     state = reducer(state, action);
-
-    // Guardar en localStorage si cambia la ruta
-
-    setItemsForPath(state.currentPath, state.items); // Guardar los items en función de la ruta
-
+    setItemsForPath(state.currentPath, state.items); // Actualiza los items
     listeners.forEach((listener) => listener());
   }
 

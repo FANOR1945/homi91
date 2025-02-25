@@ -1,8 +1,9 @@
-export function renderCards(state, container) {
+export function renderCards(items, container) {
+  console.log('items', items);
   const cardContainer = document.createElement('div');
   cardContainer.classList.add('card-container');
 
-  state.forEach((item) => {
+  items.forEach((item) => {
     const card = document.createElement('div');
     card.classList.add('card');
     card.innerHTML = `
