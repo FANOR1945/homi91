@@ -1,49 +1,68 @@
 export function renderTable(state, container) {
-  // Crear la tabla
-  const table = document.createElement('table');
+  container.innerHTML = ''; // Limpia el contenido anterior
 
-  // Crear los encabezados de la tabla
+  if (!state || state.length === 0) {
+    console.error('El estado está vacío o no definido.');
+    return;
+  }
+
+  // Definir las claves que deseas excluir de la tabla
+  const excludedKeys = ['__v', '__proto__']; // Puedes agregar más claves a esta lista
+
+  const tableContainer = document.createElement('div'); // Contenedor para la tabla
+  tableContainer.classList.add('table-container');
+
+  const table = document.createElement('table');
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
-  const headers = ['#', 'ID', 'Nombre', 'Estado', 'Acciones']; // Nueva columna de numeración
 
-  // Agregar cada encabezado al row
+  // Obtener las claves del primer objeto de "state", excluyendo las claves no deseadas
+  const headers = Object.keys(state[0]).filter(
+    (key) => !excludedKeys.includes(key)
+  );
+
+  // Agregar los encabezados de las columnas
   headers.forEach((header) => {
     const th = document.createElement('th');
-    th.textContent = header;
+    th.textContent = header.charAt(0).toUpperCase() + header.slice(1); // Capitaliza la primera letra
     headerRow.appendChild(th);
   });
+
+  // Agregar la columna de "Acciones"
+  const thAcciones = document.createElement('th');
+  thAcciones.textContent = 'Acciones';
+  headerRow.appendChild(thAcciones);
+
   thead.appendChild(headerRow);
 
-  // Crear el cuerpo de la tabla
   const tbody = document.createElement('tbody');
-  tbody.id = 'usuarios-list';
 
-  // Agregar las filas de usuarios
+  // Crear las filas de la tabla con los datos filtrados
   state.forEach((item, index) => {
-    // Aquí `index` es el índice del elemento en el array
     const row = document.createElement('tr');
-    row.innerHTML = `
-      <td>${index + 1}</td> <!-- Numeración dinámica -->
-      <td>${item._id}</td> <!-- Usamos _id en lugar de id -->
-      <td>${item.nombre}</td> <!-- Usamos nombre en lugar de name -->
-    
-      <td>${
-        item.active ? 'Activo' : 'Desactivado'
-      }</td> <!-- Usamos active, ajusta si el nombre es diferente -->
-      <td>
-<button class="activate-btn" data-id="${item._id}">⚡</button>
-<button class="deactivate-btn" data-id="${item._id}">⛔</button>
-<button class="update-btn" data-id="${item._id}">✏️</button>
-<button class="delete-btn" data-id="${item._id}">🗑️</button>
 
-      </td>
+    // Agregar las celdas de cada fila dependiendo de las claves filtradas
+    headers.forEach((header) => {
+      const td = document.createElement('td');
+      td.textContent = item[header] || ''; // Si no existe el valor, se coloca un string vacío
+      row.appendChild(td);
+    });
+
+    // Agregar la columna de acciones con los botones para cada fila
+    const tdAcciones = document.createElement('td');
+    tdAcciones.innerHTML = `
+      <button class="activate-btn" data-id="${item._id}">⚡</button>
+      <button class="deactivate-btn" data-id="${item._id}">⛔</button>
+      <button class="update-btn" data-id="${item._id}">✏️</button>
+      <button class="delete-btn" data-id="${item._id}">🗑️</button>
     `;
+    row.appendChild(tdAcciones);
+
     tbody.appendChild(row);
   });
 
-  // Añadir la tabla al contenedor
   table.appendChild(thead);
   table.appendChild(tbody);
-  container.appendChild(table);
+  tableContainer.appendChild(table); // Agregar la tabla al contenedor
+  container.appendChild(tableContainer); // Agregar el contenedor al container principal
 }

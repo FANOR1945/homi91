@@ -18,7 +18,7 @@ export function showSpinner() {
     left: '0',
     width: '100%',
     height: `${availableHeight}px`, // Ajustado dinámicamente
-    backgroundColor: '#130242', // Fondo oscuro semitransparente
+    backgroundColor: 'white', // Fondo oscuro semitransparente
     display: 'flex',
     justifyContent: 'center',
 
@@ -57,6 +57,6 @@ export function hideSpinner() {
   const overlay = document.getElementById('loading-overlay');
   if (overlay) {
     overlay.style.opacity = '0'; // Animación de salida
-    setTimeout(() => overlay.remove(), 300); // Eliminar después de la animación
+    setTimeout(() => overlay.remove(), 2000); // Eliminar después de la animación
   }
 }

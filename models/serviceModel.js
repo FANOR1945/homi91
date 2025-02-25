@@ -9,10 +9,9 @@ const serviceSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  specialty: {
+  especialidad: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Specialty', // Referencia a la especialidad
-
   },
 });
 

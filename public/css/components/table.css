@@ -1,96 +1,116 @@
+/* Contenedor de la tabla */
 .table-container {
+  display: flex;
+  justify-content: center;
   padding: 10px;
-  background-color: #b7d016;
-  justify-content: center; /* Centra las tarjetas en la página */
-  margin: 0px 0px 20px 0px;
-
-  width: 100%;
-  max-height: 100%;
+  background-color: #353935;
+  margin-bottom: 20px;
+  overflow-x: auto; /* Permite scroll horizontal si es necesario */
 }
 
-/* Estilo para la tabla */
-table {
+/* Estilo de la tabla */
+.table-container table {
   width: 100%;
+  max-width: 900px;
   border-collapse: collapse;
-
-  background-color: #f9f9f9;
+  background-color: white;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Sombra para dar profundidad */
+  border-radius: 10px;
+  overflow: hidden;
 }
 
-/* Estilo para los encabezados de la tabla */
+/* Encabezado de la tabla */
 thead {
-  background-color: #4caf50;
+  background-color: #130242;
   color: white;
 }
 
-/* Estilo para las celdas de la tabla */
+thead th {
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: left;
+  border-bottom: 3px solid #5a189a;
+}
+
+/* Filas de la tabla */
+tbody tr {
+  transition: background-color 0.3s ease-in-out;
+}
+
+tbody tr:nth-child(odd) {
+  background-color: #f7f7f7;
+}
+
+tbody tr:hover {
+  background-color: #e3e3e3;
+}
+
+/* Celdas */
 th,
 td {
   text-align: left;
-  padding: 8px;
-  border: 1px solid #ddd;
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
 }
 
-/* Alternar colores de las filas */
-tbody tr:nth-child(odd) {
-  background-color: #f2f2f2;
+tbody tr:last-child td {
+  border-bottom: none;
 }
 
-/* Estilo para los botones */
+/* Botones */
 button {
-  background-color: #4caf50;
-  color: white;
   border: none;
-  padding: 8px 16px;
+  padding: 10px 16px;
   margin: 4px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 14px;
+  transition: all 0.3s ease-in-out;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+  color: white;
 }
 
-/* Efecto al pasar el mouse por los botones */
-button:hover {
-  background-color: #45a049;
-}
-
-/* Estilo para los botones desactivados */
-button:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-}
-
-/* Estilo para los botones específicos */
+/* Botones por tipo */
 .activate-btn {
   background-color: #28a745;
+}
+.activate-btn:hover {
+  background-color: #218838;
 }
 
 .deactivate-btn {
   background-color: #dc3545;
 }
+.deactivate-btn:hover {
+  background-color: #c82333;
+}
 
 .update-btn {
   background-color: #ffc107;
+  color: black;
+}
+.update-btn:hover {
+  background-color: #e0a800;
 }
 
 .delete-btn {
-  background-color: #007bff;
+  background-color: #ff3b3b;
+}
+.delete-btn:hover {
+  background-color: #d32f2f;
 }
 
-/* Estilo para la fila seleccionada al pasar el mouse */
-tbody tr:hover {
-  background-color: #eaeaea;
-}
-
-/* Agregar un poco de espaciado entre el contenedor de la tabla y el botón */
+/* Botón de agregar usuario */
 #add-user {
   margin-top: 20px;
-  padding: 10px 20px;
+  padding: 12px 24px;
   background-color: #007bff;
-  color: white;
-  border: none;
-  cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
+  font-size: 16px;
 }
 
 #add-user:hover {
   background-color: #0056b3;
+  transform: scale(1.05);
 }

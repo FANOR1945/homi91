@@ -41,7 +41,7 @@ export function setupFooter() {
 
   // Estilos de la posición del footer
   footer.style.position = 'sticky';
-  footer.style.bottom = '10';
+  footer.style.bottom = '0';
 
   // Cambié 'sticky' por 'relative'
   footer.style.width = '100%';

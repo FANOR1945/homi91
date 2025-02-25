@@ -26,7 +26,7 @@ const generateServices = () => {
   return serviceNames.map((name) => ({
     nombre: name,
     descripcion: `${name} Descripción`, // Puedes añadir una descripción más detallada si lo deseas
-    specialty: null, // El campo specialty comienza vacío
+    especialidad: null, // El campo specialty comienza vacío
   }));
 };
 
