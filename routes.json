@@ -7,7 +7,7 @@
     },
     {
       "path": "/about",
-      "title": "Acerca de",
+      "title": "Especialaides",
       "view": "about.njk"
     },
     {
@@ -17,7 +17,7 @@
     },
     {
       "path": "/contact",
-      "title": "Contacto",
+      "title": "Servicios",
       "view": "contact.njk"
     }
   ]

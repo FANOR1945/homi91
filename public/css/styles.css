@@ -6,6 +6,19 @@
 
 body {
   margin: 0;
+  padding: 0;
   overflow: hidden;
   font-family: Arial, sans-serif;
+}
+p {
+  color: #f7f7f8;
+  font-size: 18px;
+}
+.hidden {
+  display: none;
+}
+
+/* Mostrar el elemento (ya sea el spinner o el layout) */
+.visible {
+  display: flex;
 }

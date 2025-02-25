@@ -26,10 +26,6 @@ export function createStore(reducer) {
     state = reducer(state, action);
 
     // Guardar en localStorage si cambia la ruta
-    if (action.type === 'SET_CURRENT_PATH') {
-      localStorage.setItem('currentPath', action.payload);
-      state.currentPath = action.payload;
-    }
 
     setItemsForPath(state.currentPath, state.items); // Guardar los items en función de la ruta
 

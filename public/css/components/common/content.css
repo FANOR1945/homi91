@@ -1,6 +1,6 @@
 /* Mostrar scroll solo al pasar el cursor */
 .contentMain:hover {
-  overflow-y: auto;
+  overflow: auto;
 }
 
 /* Personalizar la barra de desplazamiento (oculta por defecto) */
@@ -31,7 +31,7 @@
 
 /* Cuando el usuario pasa el cursor, la barra de desplazamiento se hace visible */
 .contentMain:hover::-webkit-scrollbar-thumb {
-  background: #2c0d82; /* Color visible al acercarse */
+  background: white; /* Color visible al acercarse */
 }
 
 /* Cuando el usuario pasa el cursor sobre la barra, cambia a un tono más oscuro */

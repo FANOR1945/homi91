@@ -1,18 +1,9 @@
 {% extends "index.njk" %} {% block content %}
-<h1>Servicioss</h1>
 
-<!-- Contenedor donde se renderizará la tabla -->
-<!-- Botones para agregar un nuevo usuario -->
-<button id="add-item">Añadir EServicio</button>
-<div id="items-container"></div>
-
-<!-- Inyectar el tipo de endpoint como un valor global -->
-<script>
-  window.apiEndpoint = 'service'; // Set the endpoint here
+{%set apiEndpoint = 'service'%}
+<!-- Pasar `apiEndpoint` directamente al script -->
+<script type="module">
+  import { initApp } from '/js/app.js';
+  initApp('{{ apiEndpoint|lower }}');
 </script>
-
-<script
-  type="module"
-  src="/js/app.js"
-></script>
 {% endblock %}

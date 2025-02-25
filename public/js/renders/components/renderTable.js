@@ -1,10 +1,4 @@
-export function renderTable(state) {
-  // Selecciona el contenedor donde se agregará la tabla
-  const container = document.getElementById('items-container');
-
-  // Limpiar el contenedor antes de agregar la tabla nuevamente
-  container.innerHTML = '';
-
+export function renderTable(state, container) {
   // Crear la tabla
   const table = document.createElement('table');
 

@@ -1,3 +1,4 @@
+import { hideSpinner, showSpinner } from '../components/common/spinner.js';
 import { store } from '../store/index.js';
 
 export function handleActiveLink(link, path) {
@@ -52,47 +53,35 @@ export const executeScripts = (container) => {
   scripts.forEach((script) => {
     const newScript = document.createElement('script');
     newScript.type = script.type || 'text/javascript';
-
-    // Si el script tiene un src, copiamos el src y añadimos el evento de carga
     if (script.src) {
       newScript.src = script.src;
-      newScript.onload = () => {
-        console.log(`${script.src} cargado correctamente.`);
-      };
-      newScript.onerror = (e) => {
-        console.error(`Error al cargar el script: ${script.src}`, e);
-      };
+      newScript.onload = () => console.log(`${script.src} loaded.`);
     } else {
-      // Si no tiene un src, copiamos el texto del script directamente
       newScript.text = script.textContent || script.innerHTML;
     }
-
-    // Añadir el nuevo script al body o donde sea necesario
     document.body.appendChild(newScript);
   });
 };
-export const loadContent = async (url, addToHistory = false) => {
+
+export const loadPageContent = async (url, addToHistory = false) => {
+  showSpinner(); // Mostrar el spinner antes de cargar el contenido
+
+  const MIN_SPINNER_TIME = 1000; // Tiempo mínimo de visualización (1s)
+  const startTime = Date.now();
+
   try {
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    const contentType = response.headers.get('content-type');
 
-    if (contentType.includes('application/json')) {
-      const data = await response.json();
-      console.log('data contentLoad', data);
-      document.getElementById('content').innerHTML = data.content;
-      document.title = data.title || url;
-    } else {
-      const text = await response.text();
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = text;
-      document.getElementById('content').innerHTML =
-        tempDiv.querySelector('#content').innerHTML;
-      document.title = tempDiv.querySelector('title')?.innerText || url;
-      executeScripts(tempDiv);
-    }
+    const text = await response.text();
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = text;
+    document.getElementById('content').innerHTML =
+      tempDiv.querySelector('#content').innerHTML;
+    document.title = tempDiv.querySelector('title')?.innerText || url;
+    executeScripts(tempDiv);
 
     if (addToHistory) {
       history.pushState({ url: url }, '', url);
@@ -105,5 +94,12 @@ export const loadContent = async (url, addToHistory = false) => {
     }
   } catch (error) {
     console.error('Error al cargar contenido:', error);
+  } finally {
+    const elapsedTime = Date.now() - startTime;
+    const remainingTime = Math.max(0, MIN_SPINNER_TIME - elapsedTime);
+
+    setTimeout(() => {
+      hideSpinner();
+    }, remainingTime);
   }
 };

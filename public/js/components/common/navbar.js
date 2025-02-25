@@ -5,6 +5,7 @@ import { adjustStyles } from '../../utils/ajust.js';
 import {
   handleActiveLink,
   handleHoverEffect,
+  loadPageContent,
 } from '../../utils/storageUtils.js';
 
 // Función para agregar los enlaces al menú
@@ -38,6 +39,7 @@ function addLinksToMenu(routes, menu) {
       link.classList.add('active');
 
       store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
+      loadPageContent(route.path); // Carga el contenido dinámicamente
     });
 
     menu.appendChild(link); // Agregar el enlace al menú
@@ -60,7 +62,7 @@ export function setupNavbar(routes) {
 
   // Estilos del navbar
   navbar.style.position = 'sticky';
-  navbar.style.top = '0';
+
   navbar.style.width = '100%';
   navbar.style.backgroundColor = '#130242';
   navbar.style.textAlign = 'left';

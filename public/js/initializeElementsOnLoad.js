@@ -7,6 +7,7 @@ import {
   fetchRoutes,
 } from './utils/ajust.js';
 import { setupWebSocket } from './config/webSocket.js';
+
 // Inicializa posiciones y colores almacenados en los elementos al cargar la página
 export function initializeElementsOnLoad() {
   setupWebSocket();
@@ -20,7 +21,6 @@ export function initializeElementsOnLoad() {
 
 window.addEventListener('resize', () => {
   adjustStyles();
-  adjustDynamicHeight('content', ['navbar', 'footer']);
 });
 
 // Llamar a initi
