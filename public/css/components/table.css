@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   padding: 10px;
-  background-color: #353935;
+  background-color: #06cc06;
   margin-bottom: 20px;
   overflow-x: auto; /* Permite scroll horizontal si es necesario */
 }

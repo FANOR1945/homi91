@@ -21,6 +21,7 @@ export function initializeElementsOnLoad() {
 
 window.addEventListener('resize', () => {
   adjustStyles();
+  adjustContentHeight();
 });
 
 // Llamar a initi
