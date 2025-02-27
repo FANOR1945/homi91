@@ -3,6 +3,7 @@ import { renderTable } from './renders/components/renderTable.js';
 import { renderCards } from './renders/components/renderCards.js';
 import { store } from './store/index.js';
 import { apiFetch } from './api/apiFetch.js';
+import { toggleModal } from './components/common/modal.js';
 
 // Función para eliminar un ítem desde la API
 async function deleteItemFromAPI(apiEndpoint, itemId) {
@@ -44,8 +45,9 @@ export async function loadItemsFromAPI(apiEndpoint) {
     console.error('Error al cargar los ítems:', error);
   }
 }
+// Función para manejar la apertura y cierre del modal
 
-// Función para configurar los event listeners
+// Modificar `setupEventListeners` para usar el modal
 function setupEventListeners(apiEndpoint) {
   const contentElement = document.getElementById('content');
 
@@ -60,44 +62,55 @@ function setupEventListeners(apiEndpoint) {
       const _id = itemElement.getAttribute('data-id');
 
       if (event.target.classList.contains('activate-btn')) {
-        store.dispatch({
-          type: 'ACTIVATE',
-          payload: { _id },
-        });
+        store.dispatch({ type: 'ACTIVATE', payload: { _id } });
       } else if (event.target.classList.contains('deactivate-btn')) {
-        store.dispatch({
-          type: 'DEACTIVATE',
-          payload: { _id },
-        });
+        store.dispatch({ type: 'DEACTIVATE', payload: { _id } });
       } else if (event.target.classList.contains('update-btn')) {
-        const newName = prompt('Nuevo nombre:');
-        if (newName) {
-          store.dispatch({
-            type: 'UPDATE',
-            payload: { _id, updates: { name: newName } },
-          });
-        }
-      } else if (event.target.classList.contains('delete-btn')) {
-        event.target.disabled = true;
-
-        const confirmDelete = confirm(
-          '¿Seguro que quieres eliminar este ítem?'
+        toggleModal(
+          true,
+          `
+          <p>Editar nombre:</p>
+          <input type="text" id="new-name" placeholder="Nuevo nombre">
+          <button id="confirm-update">Actualizar</button>
+        `
         );
 
-        if (confirmDelete) {
-          const success = await deleteItemFromAPI(apiEndpoint, _id);
+        document
+          .getElementById('confirm-update')
+          .addEventListener('click', () => {
+            const newName = document.getElementById('new-name').value;
+            if (newName) {
+              store.dispatch({
+                type: 'UPDATE',
+                payload: { _id, updates: { name: newName } },
+              });
+              toggleModal(false);
+            }
+          });
+      } else if (event.target.classList.contains('delete-btn')) {
+        toggleModal(
+          true,
+          `
+          <p>¿Seguro que quieres eliminar este ítem?</p>
+          <button id="confirm-delete">Sí, eliminar</button>
+          <button id="cancel-delete">Cancelar</button>
+        `
+        );
 
-          if (success) {
-            store.dispatch({
-              type: 'DELETE',
-              payload: { _id },
-            });
+        document
+          .getElementById('confirm-delete')
+          .addEventListener('click', async () => {
+            const success = await deleteItemFromAPI(apiEndpoint, _id);
+            if (success) {
+              store.dispatch({ type: 'DELETE', payload: { _id } });
+              await loadItemsFromAPI(apiEndpoint);
+            }
+            toggleModal(false);
+          });
 
-            await loadItemsFromAPI(apiEndpoint); // Recargar datos actualizados
-          }
-        }
-
-        event.target.disabled = false;
+        document
+          .getElementById('cancel-delete')
+          .addEventListener('click', () => toggleModal(false));
       }
     });
 }
@@ -154,7 +167,7 @@ export function initApp(apiEndpoint) {
       ? 'Cambiar a Vista de Tarjetas'
       : 'Cambiar a Vista de Tabla';
 
-    render(); // Usar la función render modular
+    render(isTableView); // Usar la función render modular
   });
 
   setupEventListeners(apiEndpoint);
