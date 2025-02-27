@@ -3,22 +3,38 @@
     {
       "path": "/",
       "title": "Inicio",
-      "view": "home.njk"
+      "view": "home.njk",
+      "private": false
     },
     {
       "path": "/about",
-      "title": "Especialaides",
-      "view": "about.njk"
+      "title": "Especialidades",
+      "view": "about.njk",
+      "private": false
     },
     {
       "path": "/doctors",
       "title": "Doctores",
-      "view": "doctors.njk"
+      "view": "doctors.njk",
+      "private": true
     },
     {
       "path": "/contact",
       "title": "Servicios",
-      "view": "contact.njk"
+      "view": "contact.njk",
+      "private": false
+    },
+    {
+      "path": "/dashboard",
+      "title": "Dashboard",
+      "view": "dashboard.njk",
+      "private": true
+    },
+    {
+      "path": "/login",
+      "title": "Iniciar Sesion",
+      "view": "login.njk",
+      "private": false
     }
   ]
 }
