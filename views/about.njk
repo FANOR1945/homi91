@@ -1,12 +1,4 @@
 {% extends "index.njk" %} {% block content %}
-
-
-<!-- Inyectar el tipo de endpoint como un valor global -->
-
-{%set apiEndpoint = 'specialty'%}
-<!-- Pasar `apiEndpoint` directamente al script -->
-<script type="module">
-  import { initApp } from '/js/app.js';
-  initApp('{{ apiEndpoint|lower }}');
-</script>
+<!-- Contenedor general para envolver todos los contenedores -->
+<h1 style="color: aliceblue">Sobre Nostros</h1>
 {% endblock %}

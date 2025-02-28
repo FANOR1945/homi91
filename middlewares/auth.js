@@ -1,3 +1,4 @@
+// auth.js
 const isAuthenticated = (req, res, next) => {
   // Verificar si el usuario está autenticado (por ejemplo, usando sesiones o JWT)
   const isLoggedIn = req.session?.user || req.headers['authorization']; // Ejemplo básico

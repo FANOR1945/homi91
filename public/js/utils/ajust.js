@@ -59,3 +59,4 @@ export async function fetchRoutes() {
     console.error('❌ Error al cargar rutas desde la API:', error);
   }
 }
+

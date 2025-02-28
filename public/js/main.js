@@ -3,6 +3,7 @@ import './initializeElementsOnLoad.js';
 import './components/common/createTable.js';
 import { store } from './store/index.js';
 
+
 // 🔹 Obtener `currentPath` desde `window.location.pathname` y sincronizar con localStorage
 const savedPath = window.location.pathname;
 localStorage.setItem('currentPath', savedPath); // Asegurar que se guarde en localStorage
@@ -32,3 +33,4 @@ export function navigateTo(path) {
   localStorage.setItem('currentPath', path); // Guardar en localStorage
   window.history.pushState({}, '', path);
 }
+// Obtener el tiempo de sesión y manejarlo

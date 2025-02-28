@@ -7,7 +7,6 @@
       content="width=device-width, initial-scale=1.0"
     />
     <title>{{ title }}</title>
-
     <link
       rel="stylesheet"
       href="/css/styles.css"
@@ -18,7 +17,6 @@
       defer=""
     ></script>
   </head>
-
   <body>
     <!-- Navbar -->
     <nav id="navbar">
@@ -32,12 +30,77 @@
       class="contentMain"
     >
       {% block content %}
-
       <!-- Aquí irá el contenido dinámico -->
       {% endblock %}
     </div>
+    <p
+      id="sessionTime"
+      style="
+        position: fixed;
+        bottom: 20px;
+
+        color: rgb(107, 107, 127);
+        z-index: 1500;
+      "
+    ></p>
+    <!-- Botón de Logout -->
+    <button
+      id="logoutButton"
+      style="
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        color: blue;
+        z-index: 1500;
+      "
+    >
+      Cerrar sesión
+    </button>
 
     <!-- Footer -->
     <footer id="footer"></footer>
+
+    <script>
+      // Función para eliminar la cookie
+      function deleteCookie(name) {
+        document.cookie = name + '=; Max-Age=0; path=/'; // Esto eliminará la cookie
+      }
+
+      // Script para manejar el logout
+      document
+        .getElementById('logoutButton')
+        .addEventListener('click', async () => {
+          try {
+            const response = await fetch('/api/logout', {
+              method: 'POST', // Asumiendo que el logout es un POST
+              headers: {
+                'Content-Type': 'application/json',
+              },
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              // Eliminar el token de localStorage
+              if (localStorage.getItem('jwt')) {
+                localStorage.removeItem('jwt'); // Eliminar token de localStorage
+                console.log('Token eliminado de localStorage');
+              }
+
+              // Eliminar la cookie 'jwt'
+              deleteCookie('jwt'); // Eliminar token de cookies
+              console.log('Token eliminado de cookies');
+
+              // Redirigir a la página de login después del logout
+              window.location.href = '/login'; // Redirige al login
+            } else {
+              alert(data.error || 'Error al cerrar sesión');
+            }
+          } catch (error) {
+            console.error('Error al hacer logout:', error);
+            alert('Error al intentar cerrar sesión');
+          }
+        });
+    </script>
   </body>
 </html>

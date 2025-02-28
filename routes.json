@@ -1,27 +1,28 @@
 {
   "routes": [
     {
-      "path": "/",
+      "path": "/home",
       "title": "Inicio",
       "view": "home.njk",
       "private": false
     },
+
     {
       "path": "/about",
-      "title": "Especialidades",
+      "title": "Sobre Nosotros",
       "view": "about.njk",
       "private": false
     },
     {
-      "path": "/doctors",
-      "title": "Doctores",
-      "view": "doctors.njk",
-      "private": true
+      "path": "/contact",
+      "title": "Contacato",
+      "view": "contact.njk",
+      "private": false
     },
     {
-      "path": "/contact",
-      "title": "Servicios",
-      "view": "contact.njk",
+      "path": "/login",
+      "title": "Iniciar Sesion",
+      "view": "login.njk",
       "private": false
     },
     {
@@ -30,11 +31,25 @@
       "view": "dashboard.njk",
       "private": true
     },
+
     {
-      "path": "/login",
-      "title": "Iniciar Sesion",
-      "view": "login.njk",
+      "path": "/doctors",
+      "title": "Doctores",
+      "view": "doctors.njk",
       "private": false
+    },
+
+    {
+      "path": "/services",
+      "title": "Servicios",
+      "view": "service.njk",
+      "private": true
+    },
+    {
+      "path": "/specialites",
+      "title": "Especialidades",
+      "view": "specialty.njk",
+      "private": true
     }
   ]
 }

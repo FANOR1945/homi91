@@ -15,6 +15,11 @@ export function renderTable(items, container) {
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
 
+  // Agregar la columna de "N°" (numeración)
+  const thNumero = document.createElement('th');
+  thNumero.textContent = 'N°';
+  headerRow.appendChild(thNumero);
+
   // Obtener las claves del primer objeto de "items", excluyendo las claves no deseadas
   const headers = Object.keys(items[0]).filter(
     (key) => !excludedKeys.includes(key)
@@ -39,6 +44,11 @@ export function renderTable(items, container) {
   // Crear las filas de la tabla con los datos filtrados
   items.forEach((item, index) => {
     const row = document.createElement('tr');
+
+    // Agregar la celda de numeración (índice + 1 para que empiece desde 1)
+    const tdNumero = document.createElement('td');
+    tdNumero.textContent = index + 1;
+    row.appendChild(tdNumero);
 
     // Agregar las celdas de cada fila dependiendo de las claves filtradas
     headers.forEach((header) => {

@@ -1,9 +1,4 @@
 {% extends "index.njk" %} {% block content %}
-
-{%set apiEndpoint = 'service'%}
-<!-- Pasar `apiEndpoint` directamente al script -->
-<script type="module">
-  import { initApp } from '/js/app.js';
-  initApp('{{ apiEndpoint|lower }}');
-</script>
+<!-- Contenedor general para envolver todos los contenedores -->
+<h1 style="color: aliceblue">contacto</h1>
 {% endblock %}

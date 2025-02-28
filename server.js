@@ -3,27 +3,40 @@ const express = require('express');
 const cors = require('cors');
 const nunjucks = require('nunjucks');
 const { connectDB } = require('./config/db');
-const crudRoutes = require('./routes/crudRoutes');
-const fs = require('fs');
-const chokidar = require('chokidar');
-const http = require('http'); // Para unificar Express y WebSocket
+
+const http = require('http');
 const WebSocket = require('ws');
-const { isAuthenticated } = require('./middlewares/auth');
+const chokidar = require('chokidar');
+// Configurar sesiones
+const sessionConfig = require('./config/sessionConfig');
 
-// Cargar rutas desde routes.json
+// Importar rutas
+const authRoutes = require('./routes/authRoutes');
+const apiRoutes = require('./routes/apiRoutes');
+const crudRoutes = require('./routes/crudRoutes');
+const pageRoutes = require('./routes/pageRoutes');
+const { verifyToken } = require('./utils/authUtils');
 
+// Inicializar Express
 const app = express();
 const port = process.env.PORT || 3000;
+
+// Configurar sesiones
+app.use(sessionConfig());
+
+// Configurar middleware
 app.use(express.static('public'));
+app.use(express.json());
+app.use(cors());
 
 // Conectar a MongoDB
 connectDB();
 
-// Configurar Nunjucks para ver cambios en las plantillas
+// Configurar Nunjucks
 nunjucks.configure('views', {
   autoescape: true,
   express: app,
-  watch: true, // Activa el seguimiento de cambios
+  watch: true,
 });
 
 // Crear servidor HTTP compartido entre Express y WebSocket
@@ -38,7 +51,7 @@ wss.on('connection', (ws) => {
 
 // Monitorear cambios en archivos y notificar a WebSocket
 chokidar
-  .watch(['./views/**/*.njk', './public/js/**/*.js', './public/css/**/*.css']) // Observa solo carpetas relevantes
+  .watch(['./views/**/*.njk', './public/js/**/*.js', './public/css/**/*.css'])
   .on('change', (file) => {
     console.log(`📝 Archivo cambiado: ${file}`);
     wss.clients.forEach((client) => {
@@ -47,70 +60,37 @@ chokidar
       }
     });
   });
-
-// Middleware
-app.use(express.json());
-app.use(cors());
-
-// Cargar rutas desde routes.json de forma segura
-let routesData = { routes: [] };
-try {
-  routesData = JSON.parse(fs.readFileSync('routes.json', 'utf-8'));
-} catch (error) {
-  console.error('⚠️ Error al cargar routes.json:', error.message);
-}
-
-// Función para manejar respuestas en JSON o HTML
-const handleRoute = (req, res, route) => {
-  const currentPath = req.path;
-  if (req.headers.accept?.includes('application/json')) {
-    return res.json({
-      title: route.title,
-      path: route.path,
-      routes: routesData.routes,
-    });
-  }
-  return res.render(route.view, {
-    title: route.title,
-    routes: routesData.routes,
-    currentPath,
-  });
-};
-// Rutas dinámicas desde routes.json
-routesData.routes.forEach((route) => {
-  if (route.private) {
-    // Aplicar middleware de autenticación a rutas privadas
-    app.get(route.path, isAuthenticated, (req, res) =>
-      handleRoute(req, res, route)
-    );
-  } else {
-    // Rutas públicas
-    app.get(route.path, (req, res) => handleRoute(req, res, route));
-  }
-});
-
-// Ruta de login (ejemplo)
-app.get('/login', (req, res) => {
-  res.render('login.njk', { title: 'Login' });
-});
-
-// Ruta para autenticar (ejemplo)
-app.post('/login', (req, res) => {
-  const { username, password } = req.body;
-  // Lógica de autenticación (por ejemplo, verificar en la base de datos)
-  if (username === 'admin' && password === 'password') {
-    req.session.user = { username }; // Guardar sesión
+app.get('/', (req, res) => {
+  if (req.session && req.session.user) {
     return res.redirect('/dashboard');
+  } else {
+    return res.redirect('/home');
   }
-  res.status(401).send('Credenciales incorrectas');
 });
-// Nueva API para devolver las rutas en JSON
-app.get('/api/routes', (req, res) => {
-  res.json({ routes: routesData.routes });
+// Usar rutas modularizadas
+app.use('/api', apiRoutes, authRoutes, crudRoutes); // API de rutas
+
+app.use(pageRoutes); // Rutas dinámicas
+// Middleware para agregar tiempo restante de sesión en cada respuesta
+app.use((req, res, next) => {
+  if (req.session && req.session.cookie && req.session.cookie.expires) {
+    const currentTime = new Date();
+    const remainingTime = req.session.cookie.expires - currentTime;
+    res.locals.remainingSessionTime = remainingTime; // Guardamos en locals para acceso en plantillas
+  }
+  next();
 });
 
-// Rutas CRUD
-app.use('/api', crudRoutes);
+// Endpoint para obtener el tiempo restante de la sesión
+app.get('/session-time', (req, res) => {
+  if (req.session && req.session.cookie && req.session.cookie.expires) {
+    const currentTime = new Date();
+    const remainingTime = req.session.cookie.expires - currentTime;
+    return res.json({ remainingSessionTime: remainingTime });
+  } else {
+    return res.status(401).json({ error: 'Sesión no encontrada' });
+  }
+});
 
 // Manejo de rutas no encontradas
 app.use((req, res) => {

@@ -1,4 +1,79 @@
-{% extends "index.njk" %} {% block content %}
+{# {% extends "index.njk" %} {% block content %}
 <!-- Contenedor general para envolver todos los contenedores -->
-<h1 style="color: aliceblue">dashbiard</h1>
+<h1 style="color: aliceblue">Dashboard</h1>
+<p id="sessionTime"></p>
+
+<script>
+  function deleteCookie(name) {
+    document.cookie = name + '=; Max-Age=0; path=/'; // Esto eliminará la cookie
+  }
+  // Función que obtiene el tiempo restante de la sesión desde el servidor
+  fetch('/session-time')
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.remainingSessionTime) {
+        let remainingSeconds = Math.floor(data.remainingSessionTime / 1000); // Tiempo restante en segundos
+        let remainingMinutes = Math.floor(remainingSeconds / 60); // Convertir a minutos
+        let remainingSecs = remainingSeconds % 60; // Obtener los segundos restantes
+
+        // Mostrar el tiempo restante en la consola de manera más legible
+        console.log(
+          `Tiempo restante: ${remainingMinutes} minutos y ${remainingSecs} segundos`
+        );
+
+        // Mostrar el tiempo restante en el HTML
+        document.getElementById(
+          'sessionTime'
+        ).textContent = `Tiempo restante de la sesión: ${remainingMinutes} minutos y ${remainingSecs} segundos`;
+
+        // Crear un intervalo para actualizar el tiempo en el frontend
+        const countdownInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            // Actualizar los minutos y segundos
+            remainingSeconds--;
+            remainingMinutes = Math.floor(remainingSeconds / 60);
+            remainingSecs = remainingSeconds % 60;
+
+            // Mostrar el tiempo restante actualizado en la consola
+            console.log(
+              `Tiempo restante: ${remainingMinutes} minutos y ${remainingSecs} segundos`
+            );
+
+            // Actualizar el contenido en el HTML
+            document.getElementById(
+              'sessionTime'
+            ).textContent = `Tiempo restante de la sesión: ${remainingMinutes} minutos y ${remainingSecs} segundos`;
+          } else {
+            // La sesión ha expirado, eliminamos el token de localStorage y cookies
+            document.getElementById('sessionTime').textContent =
+              'La sesión ha expirado.';
+            console.log('La sesión ha expirado.');
+
+            // Eliminar el token de localStorage
+            if (localStorage.getItem('jwt')) {
+              localStorage.removeItem('jwt'); // Eliminar token de localStorage
+              console.log('Token eliminado de localStorage');
+            }
+
+            // Eliminar el token de las cookies
+            // Eliminar la cookie 'jwt'
+            deleteCookie('jwt'); // Eliminar token de cookies
+            console.log('Token eliminado de cookies');
+
+            // Eliminar el token de la cookie de sesión
+
+            // Redirigir al login después de la expiración
+            window.location.href = '/login'; // Redirige al login
+            clearInterval(countdownInterval); // Detener el intervalo
+          }
+        }, 1000);
+      }
+    })
+    .catch((error) =>
+      console.error('Error al obtener el tiempo restante de la sesión:', error)
+    );
+</script>
+{% endblock %} #} {% extends "index.njk" %} {% block content %}
+<!-- Contenedor general para envolver todos los contenedores -->
+<h1 style="color: aliceblue">Dashboard</h1>
 {% endblock %}

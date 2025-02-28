@@ -1,39 +1,59 @@
 const mongoose = require('mongoose');
-const User = require('../models/userModel'); // Ensure the path is correct
-const connectDB = require('./database'); // Import the connectDB function
+const User = require('../models/userModel'); // Asegúrate de que la ruta sea correcta
+const connectDB = require('./database'); // Importa la función connectDB
 
-// Generate 50 users dynamically
+// Función para eliminar acentos y caracteres especiales
+const normalizeEmail = (str) => {
+  return str
+    .normalize('NFD') // Normalizar caracteres Unicode
+    .replace(/[\u0300-\u036f]/g, '') // Eliminar diacríticos (acentos)
+    .replace(/[^a-zA-Z0-9._-]/g, ''); // Eliminar caracteres no permitidos
+};
+
+// Generar 50 usuarios dinámicamente
 const generateUsers = (numUsers) => {
   const users = [];
+  const domains = ['gmail.com', 'outlook.com', 'yahoo.com', 'hotmail.com']; // Dominios comunes
+
   for (let i = 1; i <= numUsers; i++) {
+    const lastName = ['Perez', 'Lopez', 'Ramirez', 'Gonzalez', 'Martinez'][
+      i % 5
+    ]; // Apellido sin acentos
+    const firstName = `Dr${i}`; // Nombre base
+    const domain = domains[i % domains.length]; // Dominio aleatorio
+
+    // Crear un correo electrónico válido
+    const email = `${normalizeEmail(firstName.toLowerCase())}.${normalizeEmail(
+      lastName.toLowerCase()
+    )}@${domain}`;
+
     users.push({
-      nombre: `Dr. ${i} ${
-        ['Pérez', 'López', 'Ramírez', 'González', 'Martínez'][i % 5]
-      }`, // Random name generation
-      email: `dr${i}@example.com`, // Generate unique email for each user
-      especialidades: [], // Empty specialties
+      nombre: `Dr. ${i} ${lastName}`, // Nombre completo
+      email: email, // Correo electrónico generado y normalizado
+      contraseña: 'password123', // Contraseña genérica para pruebas
+      especialidades: [], // Especialidades vacías
     });
   }
   return users;
 };
 
-// Function to register users in bulk
+// Función para registrar usuarios en masa
 const bulkRegisterUsers = async () => {
   try {
-    await connectDB(); // Establish DB connection
+    await connectDB(); // Establecer la conexión a la base de datos
 
-    const users = generateUsers(50); // Generate 50 users dynamically
+    const users = generateUsers(50); // Generar 50 usuarios dinámicamente
 
-    // Insert users into MongoDB
+    // Insertar usuarios en MongoDB
     const result = await User.insertMany(users);
-    console.log(`Successfully registered ${result.length} users.`);
+    console.log(`Se registraron exitosamente ${result.length} usuarios.`);
 
-    // Close the mongoose connection
+    // Cerrar la conexión de Mongoose
     mongoose.connection.close();
   } catch (error) {
-    console.error('Error registering users:', error);
+    console.error('Error al registrar usuarios:', error);
     mongoose.connection.close();
   }
 };
 
-bulkRegisterUsers(); // Call the function to register users
+bulkRegisterUsers(); // Llamar a la función para registrar usuarios
