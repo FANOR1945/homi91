@@ -6,7 +6,7 @@ export function renderTable(items, container) {
   }
 
   // Definir las claves que deseas excluir de la tabla
-  const excludedKeys = ['__v', '__proto__']; // Puedes agregar más claves a esta lista
+  const excludedKeys = ['__v', '__proto__', '_id']; // Puedes agregar más claves a esta lista
 
   const tableContainer = document.createElement('div'); // Contenedor para la tabla
   tableContainer.classList.add('table-container');

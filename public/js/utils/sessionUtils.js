@@ -1,4 +1,3 @@
-// Función para eliminar una cookie
 // Función para eliminar una cookie correctamente
 function deleteCookie(name) {
   document.cookie = `${name}=; Max-Age=0; path=/; domain=${window.location.hostname}; Secure; HttpOnly`;
@@ -18,6 +17,7 @@ if (!token) {
 }
 //obtener token de cookie
 console.log('tokenCookie:', token); // Log del token obtenido
+
 // Función que obtiene el tiempo restante de la sesión desde el servidor
 async function getSessionTime() {
   try {
@@ -53,20 +53,16 @@ async function getSessionTime() {
 
 // Función para manejar la expiración de la sesión
 function handleSessionExpiration(remainingSeconds) {
-  let remainingMinutes = Math.floor(remainingSeconds / 60);
-  let remainingSecs = remainingSeconds % 60;
-
-  // Mostrar el tiempo restante en la página
-  updateSessionTimeDisplay(remainingMinutes, remainingSecs);
-
   const countdownInterval = setInterval(() => {
     if (remainingSeconds > 0) {
-      remainingSeconds--;
-      remainingMinutes = Math.floor(remainingSeconds / 60);
-      remainingSecs = remainingSeconds % 60;
+      const hours = Math.floor(remainingSeconds / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
 
       // Actualizar el tiempo en pantalla
-      updateSessionTimeDisplay(remainingMinutes, remainingSecs);
+      updateSessionTimeDisplay(hours, minutes, seconds);
+
+      remainingSeconds--;
     } else {
       // La sesión ha expirado, eliminar tokens y redirigir
       sessionExpired();
@@ -76,14 +72,17 @@ function handleSessionExpiration(remainingSeconds) {
 }
 
 // Función para actualizar la visualización del tiempo de sesión en HTML
-function updateSessionTimeDisplay(minutes, seconds) {
+function updateSessionTimeDisplay(hours, minutes, seconds) {
   const sessionTimeElement = document.getElementById('sessionTime');
   if (sessionTimeElement) {
-    sessionTimeElement.textContent = `Tiempo restante de la sesión: ${minutes} minutos y ${seconds} segundos`;
+    // Formatear el tiempo como 00:00:00
+    const formattedTime = `${String(hours).padStart(2, '0')}:${String(
+      minutes
+    ).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    sessionTimeElement.textContent = `Time sesión: ${formattedTime}`;
   }
 }
 
-// Función para manejar la expiración de la sesión
 // Función para manejar la expiración de la sesión
 function sessionExpired() {
   console.log('La sesión ha expirado.');
@@ -120,3 +119,4 @@ export async function initSessionManagement() {
 }
 
 // Ejecutar la inicialización al cargar la página
+initSessionManagement();

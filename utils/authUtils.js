@@ -11,7 +11,7 @@ const generateToken = (user) => {
       roles: user.roles,
     },
     SECRET_KEY,
-    { expiresIn: '1m' }
+    { expiresIn: '1h' }
   );
 
   return token;

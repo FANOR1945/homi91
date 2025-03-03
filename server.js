@@ -3,10 +3,11 @@ const express = require('express');
 const cors = require('cors');
 const nunjucks = require('nunjucks');
 const { connectDB } = require('./config/db');
-
 const http = require('http');
-const WebSocket = require('ws');
-const chokidar = require('chokidar');
+
+// Importar la función de configuración de WebSocket
+const setupWebSocket = require('./webSocket');
+
 // Configurar sesiones
 const sessionConfig = require('./config/sessionConfig');
 
@@ -15,7 +16,6 @@ const authRoutes = require('./routes/authRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const crudRoutes = require('./routes/crudRoutes');
 const pageRoutes = require('./routes/pageRoutes');
-const { verifyToken } = require('./utils/authUtils');
 
 // Inicializar Express
 const app = express();
@@ -41,25 +41,11 @@ nunjucks.configure('views', {
 
 // Crear servidor HTTP compartido entre Express y WebSocket
 const server = http.createServer(app);
-const wss = new WebSocket.Server({ server });
 
-// Manejar conexiones WebSocket
-wss.on('connection', (ws) => {
-  console.log('🔗 Cliente WebSocket conectado');
-  ws.send('Conexión establecida con WebSocket');
-});
+// Configurar WebSocket
+setupWebSocket(server);
 
-// Monitorear cambios en archivos y notificar a WebSocket
-chokidar
-  .watch(['./views/**/*.njk', './public/js/**/*.js', './public/css/**/*.css'])
-  .on('change', (file) => {
-    console.log(`📝 Archivo cambiado: ${file}`);
-    wss.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        client.send('reload');
-      }
-    });
-  });
+// Rutas
 app.get('/', (req, res) => {
   if (req.session && req.session.user) {
     return res.redirect('/dashboard');
@@ -67,10 +53,11 @@ app.get('/', (req, res) => {
     return res.redirect('/home');
   }
 });
+
 // Usar rutas modularizadas
 app.use('/api', apiRoutes, authRoutes, crudRoutes); // API de rutas
-
 app.use(pageRoutes); // Rutas dinámicas
+
 // Middleware para agregar tiempo restante de sesión en cada respuesta
 app.use((req, res, next) => {
   if (req.session && req.session.cookie && req.session.cookie.expires) {

@@ -10,8 +10,7 @@
     {
       "path": "/about",
       "title": "Sobre Nosotros",
-      "view": "about.njk",
-      "private": false
+      "view": "about.njk"
     },
     {
       "path": "/contact",
