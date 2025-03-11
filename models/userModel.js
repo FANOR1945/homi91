@@ -1,19 +1,31 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
 
+// Esquema de usuario con nuevos campos: ciudad y nacionalidad
 const userSchema = new mongoose.Schema({
   nombre: {
     type: String,
     required: true,
   },
-  email: {
+  apellido: {
     type: String,
     required: true,
-    unique: true,
   },
-  contraseña: {
+  dni: {
     type: String,
     required: true,
+    unique: true, // DNI único por cada usuario
+  },
+  nacionalidad: {
+    type: String,
+    required: true, // La nacionalidad es obligatoria
+  },
+  ciudad: {
+    type: String,
+    required: true, // La ciudad es obligatoria
+  },
+  active: {
+    type: Boolean,
+    default: true, // Si el usuario está activo o no
   },
   especialidades: [
     {
@@ -21,20 +33,14 @@ const userSchema = new mongoose.Schema({
       ref: 'Specialty',
     },
   ],
+  // Relación con las cuentas, un usuario puede tener múltiples cuentas
+  cuentas: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Account', // Relación con el modelo Account
+    },
+  ],
 });
-
-// Hashear la contraseña antes de guardar el usuario
-userSchema.pre('save', async function (next) {
-  if (this.isModified('contraseña')) {
-    this.contraseña = await bcrypt.hash(this.contraseña, 10); // 10 es el número de rondas de hashing
-  }
-  next();
-});
-
-// Método para comparar contraseñas
-userSchema.methods.comparePassword = async function (candidatePassword) {
-  return await bcrypt.compare(candidatePassword, this.contraseña);
-};
 
 const User = mongoose.model('User', userSchema);
 

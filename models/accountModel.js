@@ -1,12 +1,21 @@
+// models/accountModel.js
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
 const accountSchema = new mongoose.Schema({
-  email: { type: String, required: true, unique: true },
-  contraseña: { type: String, required: true },
-  usuario: {
+  email: {
+    type: String,
+    required: true,
+    unique: true, // El email debe ser único
+  },
+  contraseña: {
+    type: String,
+    required: true,
+  },
+  // Relación con el usuario, para saber a qué usuario pertenece la cuenta
+  user: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+    ref: 'User', // Relación con el modelo User
     required: true,
   },
 });
@@ -25,4 +34,5 @@ accountSchema.methods.comparePassword = async function (candidatePassword) {
 };
 
 const Account = mongoose.model('Account', accountSchema);
+
 module.exports = Account;

@@ -8,6 +8,7 @@ const {
   deleteItem,
 } = require('../middlewares/crudMiddleware');
 const User = require('../models/userModel');
+const Account = require('../models/accountModel');
 const Specialty = require('../models/specialtyModel');
 const Service = require('../models/serviceModel');
 
@@ -18,6 +19,7 @@ router.get('/user/:id', getItemById(User)); // Obtener user por ID
 router.put('/update-user/:id', updateItem(User)); // Actualizar user
 router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
 
+router.get('/getAll-account', getAllItems(Account)); // Esta es la ruta para obtener todas las cuentas
 // Rutas CRUD para specialties
 router.post('/create-specialty', createItem(Specialty)); // Create specialty
 router.get('/getAll-specialty', getAllItems(Specialty)); // Obtener todas las specialties

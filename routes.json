@@ -42,6 +42,12 @@
       "view": "profile.njk",
       "private": true
     },
+    {
+      "path": "/accounts",
+      "title": "Cuentas",
+      "view": "account.njk",
+      "private": false
+    },
 
     {
       "path": "/doctors",

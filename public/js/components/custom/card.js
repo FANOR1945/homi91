@@ -38,7 +38,6 @@ export function CreateCard(
     },
     body: {
       padding: '25px ',
-      backgroundColor: 'greenYellow',
     },
     footer: {
       padding: '10px',

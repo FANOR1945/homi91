@@ -1,4 +1,5 @@
-const User = require('../models/userModel');
+const Account = require('../models/accountModel'); // Modelo Account
+const User = require('../models/userModel'); // Modelo User
 const { generateToken } = require('../utils/authUtils');
 const bcrypt = require('bcryptjs'); // Para el hashing de contraseñas
 
@@ -8,24 +9,31 @@ const authController = {
     res.render('login.njk', { title: 'Login' });
   },
 
-  // Método para autenticar al usuario
   login: async (req, res) => {
     const { email, password } = req.body;
 
     try {
-      const user = await User.findOne({ email });
+      // Buscar la cuenta asociada al email
+      const account = await Account.findOne({ email }).populate('user'); // Usamos populate para obtener los detalles del usuario
 
-      if (!user) {
+      if (!account) {
         return res.status(401).json({ error: 'Email incorrecto' });
       }
 
-      if (!(await user.comparePassword(password))) {
+      // Verificar la contraseña de la cuenta
+      const isPasswordValid = await bcrypt.compare(
+        password,
+        account.contraseña
+      );
+      if (!isPasswordValid) {
         return res.status(401).json({ error: 'Contraseña incorrecta' });
       }
 
-      req.session.user = { id: user._id, email: user.email };
-      const token = generateToken(user);
+      // Si la autenticación es exitosa, establecer los datos en la sesión
+      req.session.user = { id: account.user._id, email: account.email }; // Guardamos el id y email del usuario
+      const token = generateToken(account.user); // Generamos el token usando el modelo User
 
+      // Guardar el token en una cookie
       res.cookie('jwt', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -35,7 +43,7 @@ const authController = {
 
       return res.json({
         message: 'Autenticación exitosa',
-        user: { id: user._id, email: user.email },
+        user: { id: account.user._id, email: account.email }, // Retornar la información del usuario
         token,
       });
     } catch (error) {
