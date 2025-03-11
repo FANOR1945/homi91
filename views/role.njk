@@ -1,0 +1,11 @@
+{% extends "index.njk" %} {% block content %}
+
+<!-- Inyectar el tipo de endpoint como un valor global -->
+
+{%set apiEndpoint = 'role'%}
+<!-- Pasar `apiEndpoint` directamente al script -->
+<script type="module">
+  import { initApp } from '/js/app.js';
+  initApp('{{ apiEndpoint|lower }}');
+</script>
+{% endblock %}

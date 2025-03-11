@@ -8,7 +8,8 @@
 <div id="buttons-container"></div>
 
 <script type="module">
-  // Importar la función CreateButton
+  // Importar la función filterItemData
+  import { filterItemData } from '/js/utils/filterUtils.js';
   import { CreateButton } from '/js/components/controls/button.js';
 
   // Función para cargar los datos del perfil
@@ -25,12 +26,18 @@
       // Guardar los datos del perfil en localStorage para facilitar el acceso
       localStorage.setItem('userProfile', JSON.stringify(user));
 
-      // Mostrar los datos del perfil como texto
-      const profileDataHTML = Object.keys(user)
-        .filter((key) => key !== '_id' && key !== 'id') // Filtrar el campo 'id'
+      // Filtrar los datos básicos del perfil (filtrando las referencias)
+      const profileDataHTML = filterItemData(user, [
+        '_id',
+        'id',
+        'cuentas',
+        'especialidades',
+      ])
         .map(
           (key) =>
-            `<p><strong>${key}:</strong> <span id="profile-${key}">${user[key]}</span></p>`
+            `<p><strong>${
+              key.charAt(0).toUpperCase() + key.slice(1)
+            }:</strong> <span id="profile-${key}">${user[key]}</span></p>`
         )
         .join('');
       document.getElementById('profile-data').innerHTML = profileDataHTML;
@@ -50,7 +57,7 @@
     }
   }
 
-  // Función para convertir los campos de texto en campos de formulario
+  // Función para convertir los campos de texto en campos de formulario (modo de edición)
   function enableEditMode() {
     const user = JSON.parse(localStorage.getItem('userProfile'));
 
@@ -70,13 +77,13 @@
     document.getElementById('buttons-container').appendChild(cancelButton);
 
     // Convertir cada campo de texto en un campo de formulario
-    Object.keys(user)
-      .filter((key) => key !== '_id' && key !== 'id') // Filtrar el campo 'id'
-      .forEach((key) => {
+    filterItemData(user, ['_id', 'id', 'cuentas', 'especialidades']).forEach(
+      (key) => {
         const value = user[key];
         const spanElement = document.getElementById(`profile-${key}`);
         spanElement.innerHTML = `<input type="text" id="edit-${key}" value="${value}" />`;
-      });
+      }
+    );
   }
 
   // Función para desactivar el modo de edición y volver a la vista de solo lectura
@@ -95,13 +102,13 @@
     document.getElementById('buttons-container').appendChild(editButton);
 
     // Restaurar los campos a su estado original (solo lectura)
-    Object.keys(user)
-      .filter((key) => key !== '_id' && key !== 'id') // Filtrar el campo 'id'
-      .forEach((key) => {
+    filterItemData(user, ['_id', 'id', 'cuentas', 'especialidades']).forEach(
+      (key) => {
         const value = user[key];
         const spanElement = document.getElementById(`profile-${key}`);
         spanElement.innerHTML = value; // Restaurar el valor original
-      });
+      }
+    );
   }
 
   // Función para actualizar el perfil
@@ -110,11 +117,11 @@
     const updatedData = {};
 
     // Recopilar los datos editados
-    Object.keys(user)
-      .filter((key) => key !== '_id' && key !== 'id') // Filtrar el campo 'id'
-      .forEach((key) => {
+    filterItemData(user, ['_id', 'id', 'cuentas', 'especialidades']).forEach(
+      (key) => {
         updatedData[key] = document.getElementById(`edit-${key}`).value;
-      });
+      }
+    );
 
     try {
       const response = await fetch('/api/updateProfile', {
@@ -132,6 +139,7 @@
       const data = await response.json();
       alert(data.message);
       disableEditMode(); // Volver a la vista de solo lectura
+      loadProfile(); // Recargar los datos actualizados del perfil
     } catch (error) {
       console.error('Error:', error);
       alert(error.message);
@@ -141,4 +149,5 @@
   // Cargar los datos del perfil al cargar la página
   loadProfile();
 </script>
+
 {% endblock %}

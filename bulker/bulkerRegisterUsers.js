@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
-const connectDB = require('./database'); // Asegúrate de que la conexión esté configurada correctamente
+const connectDB = require('./database'); // Conexión a MongoDB
 const User = require('../models/userModel');
+const Role = require('../models/roleModel'); // Importamos el modelo de roles
 
 // Lista de países sudamericanos para asignar una nacionalidad aleatoria
 const sudAmericaCountries = [
@@ -18,7 +19,7 @@ const sudAmericaCountries = [
   'Belice',
 ];
 
-// Lista de departamentos y ciudades para cada país
+// Lista de ciudades por país
 const citiesByCountry = {
   Argentina: ['Buenos Aires', 'Córdoba', 'Rosario', 'Mendoza', 'La Plata'],
   Bolivia: [
@@ -51,81 +52,77 @@ const citiesByCountry = {
   ],
 };
 
-// Generar DNI boliviano aleatorio, asociado a un departamento
-const generateBolivianDNI = (department) => {
-  const departmentCodes = {
-    'La Paz': '1',
-    'Santa Cruz': '2',
-    Cochabamba: '3',
-    Oruro: '4',
-    Potosí: '5',
-    Sucre: '6',
-    Tarija: '7',
-    Beni: '8',
-    Pando: '9',
-  };
+// Generar DNI aleatorio
+const generateDNI = () =>
+  Math.floor(Math.random() * 1000000000)
+    .toString()
+    .padStart(9, '0');
 
-  const departmentCode = departmentCodes[department];
-  const number = Math.floor(Math.random() * 10000000); // Generar un número de 7 dígitos
-  return `${departmentCode}${number.toString().padStart(7, '0')}`; // Combinación de código de departamento y número
-};
-
-// Generar 50 usuarios dinámicamente con ciudad, nacionalidad y DNI
-const generateUsers = (numUsers) => {
+// 🔹 **Generar usuarios con roles aleatorios**
+const generateUsers = (numUsers, roleIds) => {
   const users = [];
-  const apellidos = ['Perez', 'Lopez', 'Ramirez', 'Gonzalez', 'Martinez']; // Apellidos de ejemplo
+  const apellidos = ['Perez', 'Lopez', 'Ramirez', 'Gonzalez', 'Martinez']; // Lista de apellidos
 
   for (let i = 1; i <= numUsers; i++) {
-    const apellido = apellidos[i % apellidos.length]; // Apellido aleatorio
+    const apellido = apellidos[i % apellidos.length];
     const nationality =
       sudAmericaCountries[
         Math.floor(Math.random() * sudAmericaCountries.length)
-      ]; // Nacionalidad aleatoria de Sudamérica
+      ];
+    const city =
+      citiesByCountry[nationality][
+        Math.floor(Math.random() * citiesByCountry[nationality].length)
+      ];
 
-    // Obtener una ciudad según la nacionalidad
-    const cities = citiesByCountry[nationality];
-    const city = cities[Math.floor(Math.random() * cities.length)]; // Ciudad aleatoria del país seleccionado
-
-    // Generar DNI boliviano si la nacionalidad es Bolivia, o un DNI genérico para otros países
-    let dni;
-    if (nationality === 'Bolivia') {
-      dni = generateBolivianDNI(city); // Generar un DNI boliviano relacionado con la ciudad
-    } else {
-      dni = Math.floor(Math.random() * 1000000000)
-        .toString()
-        .padStart(9, '0'); // DNI genérico de 9 dígitos
+    // Asignar roles aleatorios al usuario (1 a 2 roles por usuario)
+    const userRoles = [];
+    const numRoles = Math.floor(Math.random() * 2) + 1; // 1 o 2 roles por usuario
+    for (let j = 0; j < numRoles; j++) {
+      const randomRole = roleIds[Math.floor(Math.random() * roleIds.length)];
+      if (!userRoles.includes(randomRole)) userRoles.push(randomRole);
     }
 
     users.push({
-      nombre: `Dr. ${i}`, // Nombre base
-      apellido: apellido, // Apellido
-      dni: dni, // DNI generado
-      nacionalidad: nationality, // Nacionalidad aleatoria de Sudamérica
-      ciudad: city, // Ciudad aleatoria del país
-      especialidades: [], // Especialidades vacías
-      cuentas: [], // Cuentas vacías
+      nombre: `Dr. ${i}`,
+      apellido: apellido,
+      dni: generateDNI(),
+      nacionalidad: nationality,
+      ciudad: city,
+      roles: userRoles, // Asignamos roles al usuario
+      especialidades: [],
+      cuentas: [],
     });
   }
   return users;
 };
 
-// Función para registrar usuarios en masa
+// 🔹 **Función para registrar usuarios con roles**
 const bulkRegisterUsers = async () => {
   try {
-    await connectDB(); // Establecer la conexión a la base de datos
+    await connectDB(); // Conectar a la base de datos
 
-    const users = generateUsers(50); // Generar 50 usuarios dinámicamente
+    const roles = await Role.find(); // Obtener todos los roles de la base de datos
+    if (roles.length === 0) {
+      console.log(
+        'No hay roles en la base de datos. Asegúrate de crearlos antes.'
+      );
+      return;
+    }
 
-    // Insertar usuarios en MongoDB
-    const result = await User.insertMany(users);
-    console.log(`Se registraron exitosamente ${result.length} usuarios.`);
+    const roleIds = roles.map((role) => role._id); // Extraer los IDs de los roles
 
-    // Cerrar la conexión de Mongoose
+    const users = generateUsers(50, roleIds); // Generar 50 usuarios con roles asignados
+
+    const result = await User.insertMany(users); // Insertar en la base de datos
+    console.log(
+      `✅ Se registraron exitosamente ${result.length} usuarios con roles.`
+    );
+
     mongoose.connection.close();
   } catch (error) {
-    console.error('Error al registrar usuarios:', error);
+    console.error('❌ Error al registrar usuarios:', error);
     mongoose.connection.close();
   }
 };
 
-bulkRegisterUsers(); // Llamar a la función para registrar usuarios
+bulkRegisterUsers(); // Ejecutar la función

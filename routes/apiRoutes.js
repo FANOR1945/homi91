@@ -13,10 +13,39 @@ try {
 
 // Nueva API para devolver las rutas en JSON
 router.get('/routes', (req, res) => {
-  const filteredRoutes = routesData.routes.filter(
-    (route) => (req.session.user ? route.private : !route.private) // Filtrar según sesión
-  );
+  const filteredRoutes = routesData.routes.filter((route) => {
+    // Si la ruta no tiene la propiedad 'private', debe ser accesible tanto para público como privado
+    if (route.private === undefined || !route.private) {
+      // Si la ruta es pública y no tiene roleAlias, solo se debe mostrar cuando el usuario no esté autenticado
+      if (!route.roleAlias) {
+        return !req.session.user; // Solo se muestra si el usuario no está autenticado
+      }
+      return true; // Si tiene roleAlias, se muestra siempre
+    }
 
+    // Si la ruta es privada pero no tiene 'roleAlias', se muestra solo si el usuario está autenticado
+    if (route.private && !route.roleAlias) {
+      return req.session.user ? true : false; // Solo si el usuario está autenticado
+    }
+
+    // Si la ruta tiene 'private' y 'roleAlias', verificar si el usuario está autenticado y tiene el rol adecuado
+    if (route.private && route.roleAlias) {
+      if (!req.session.user) {
+        return false; // Si no está autenticado, no mostrar
+      }
+
+      const userRoles = req.session.user.roles || [];
+      const hasValidRole = route.roleAlias.some((roleAlias) =>
+        userRoles.includes(roleAlias)
+      );
+
+      return hasValidRole; // Mostrar solo si el usuario tiene un rol válido
+    }
+
+    return true; // Si no es privada, la ruta es accesible
+  });
+
+  // Devolver las rutas filtradas
   res.json({ routes: filteredRoutes });
 });
 

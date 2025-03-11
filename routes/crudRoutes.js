@@ -9,16 +9,23 @@ const {
 } = require('../middlewares/crudMiddleware');
 const User = require('../models/userModel');
 const Account = require('../models/accountModel');
+const Role = require('../models/roleModel');
 const Specialty = require('../models/specialtyModel');
 const Service = require('../models/serviceModel');
 
 // Rutas CRUD para users
 router.post('/create-user', createItem(User)); // Create user
-router.get('/getAll-user', getAllItems(User)); // Obtener todos los users
+router.get(
+  '/getAll-user',
+  getAllItems(User, ['roles', 'cuentas', 'especialidades'])
+);
 router.get('/user/:id', getItemById(User)); // Obtener user por ID
 router.put('/update-user/:id', updateItem(User)); // Actualizar user
 router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
 
+//roles
+router.get('/getAll-role', getAllItems(Role)); // Obtener todos los users
+//accounts
 router.get('/getAll-account', getAllItems(Account)); // Esta es la ruta para obtener todas las cuentas
 // Rutas CRUD para specialties
 router.post('/create-specialty', createItem(Specialty)); // Create specialty

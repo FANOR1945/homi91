@@ -12,16 +12,25 @@ const createItem = (Model) => async (req, res) => {
   }
 };
 
-const getAllItems = (Model) => async (req, res) => {
-  try {
-    const items = await Model.find();
-    res.status(200).json({ success: true, data: items });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ error: `Error obteniendo los elementos: ${error.message}` });
-  }
-};
+const getAllItems =
+  (Model, populateFields = []) =>
+  async (req, res) => {
+    try {
+      const query = Model.find();
+
+      // Aplicar populate dinámicamente si hay campos de referencia
+      if (populateFields.length > 0) {
+        populateFields.forEach((field) => query.populate(field));
+      }
+
+      const items = await query;
+      res.status(200).json({ success: true, data: items });
+    } catch (error) {
+      res
+        .status(500)
+        .json({ error: `Error obteniendo los elementos: ${error.message}` });
+    }
+  };
 
 const getItemById = (Model) => async (req, res) => {
   try {

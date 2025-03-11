@@ -12,14 +12,27 @@ try {
   console.error('⚠️ Error al cargar routes.json:', error.message);
 }
 
-// Función para manejar respuestas en JSON o HTML
 const handleRoute = (req, res, route) => {
   const currentPath = req.path;
 
-  if (route.private && !req.session.user) {
-    return res.redirect('/login');
+  // Verificar si la ruta es privada y si el usuario tiene un rol que coincida
+  if (route.private) {
+    if (!req.session.user) {
+      return res.redirect('/login');
+    }
+
+    // Verificar si el usuario tiene al menos uno de los roles necesarios
+    if (
+      route.roleAlias &&
+      !route.roleAlias.some((roleAlias) =>
+        req.session.user.roles.includes(roleAlias)
+      )
+    ) {
+      return res.status(403).send('Acceso denegado'); // 403 Forbidden
+    }
   }
 
+  // Si la solicitud es para JSON
   if (req.headers.accept?.includes('application/json')) {
     return res.json({
       title: route.title,
@@ -28,6 +41,7 @@ const handleRoute = (req, res, route) => {
     });
   }
 
+  // Si la solicitud es HTML, se renderiza la vista
   return res.render(route.view, {
     title: route.title,
     routes: routesData.routes.filter((r) => !r.private || req.session.user),

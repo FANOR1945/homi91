@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true, // La nacionalidad es obligatoria
   },
+
   ciudad: {
     type: String,
     required: true, // La ciudad es obligatoria
@@ -27,17 +28,19 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: true, // Si el usuario está activo o no
   },
-  especialidades: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Specialty',
-    },
-  ],
+  roles: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Role' }],
+
   // Relación con las cuentas, un usuario puede tener múltiples cuentas
   cuentas: [
     {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Account', // Relación con el modelo Account
+    },
+  ],
+  especialidades: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Specialty',
     },
   ],
 });

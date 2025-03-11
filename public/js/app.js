@@ -121,7 +121,7 @@ function render(isTableView) {
   const items = state.items; // Obtener solo los items del estado
   console.log('itemasinitApp', items);
   const container = document.getElementById('content');
-
+  const allowedKeys = ['name', 'email']; // Las claves que queremos mostrar para los subobjetos
   container.innerHTML = ''; // Limpiar antes de renderizar
 
   // if (!items || items.length === 0) {
@@ -130,7 +130,7 @@ function render(isTableView) {
   // }
 
   if (isTableView) {
-    renderTable(items, container);
+    renderTable(items, container, allowedKeys);
   } else {
     renderCards(items, container);
   }

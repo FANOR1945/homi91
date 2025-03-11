@@ -25,6 +25,7 @@
 
   // Función de validación
   const validate = (values) => {
+    console.log('Validando valores:', values); // Log de los valores del formulario
     const errors = {};
 
     if (!values.email) {
@@ -39,11 +40,14 @@
       errors.password = 'La contraseña debe tener al menos 6 caracteres';
     }
 
+    console.log('Errores encontrados:', errors); // Log de los errores de validación
     return errors;
   };
 
   // Función para manejar el envío del formulario
   const onSubmit = async (values) => {
+    console.log('Formulario enviado con valores:', values); // Log de los valores al enviar el formulario
+
     try {
       const response = await fetch('/api/login', {
         method: 'POST',
@@ -54,16 +58,22 @@
       });
 
       const data = await response.json();
+      console.log('Respuesta de la API:', data); // Log de la respuesta de la API
 
       if (response.ok) {
+        // Almacenamos tanto el token como los roles en localStorage
         localStorage.setItem('jwt', data.token);
+        localStorage.setItem('userRoles', JSON.stringify(data.user.roles)); // Almacenamos los roles en localStorage
+
+        console.log('Redirigiendo al dashboard...');
         window.location.href = '/dashboard';
       } else {
         document.getElementById('errorMessage').textContent = data.error;
         document.getElementById('errorMessage').style.display = 'block';
+        console.log('Error en la autenticación:', data.error); // Log del error de autenticación
       }
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error de conexión:', error); // Log de error de conexión
       document.getElementById('errorMessage').textContent = 'Error de conexión';
       document.getElementById('errorMessage').style.display = 'block';
     }
@@ -91,6 +101,7 @@
 
   // Suscribirse a cambios en los errores
   formState.subscribeErrors((errors) => {
+    console.log('Errores actuales:', errors); // Log de errores después de la validación
     emailInput.updateError(errors.email || '');
     passwordInput.updateError(errors.password || '');
   });
@@ -124,5 +135,8 @@
 
   // Agregar la tarjeta al contenedor
   document.getElementById('formContainer').appendChild(loginCard.cardContainer);
+
+  // Log al final para confirmar que el script fue cargado
+  console.log('Formulario de login cargado y listo para usar.');
 </script>
 {% endblock %}

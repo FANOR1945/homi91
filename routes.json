@@ -6,11 +6,11 @@
       "view": "home.njk",
       "private": false
     },
-
     {
       "path": "/about",
       "title": "Sobre Nosotros",
-      "view": "about.njk"
+      "view": "about.njk",
+      "private": false
     },
     {
       "path": "/contact",
@@ -34,39 +34,47 @@
       "path": "/dashboard",
       "title": "Dashboard",
       "view": "dashboard.njk",
-      "private": true
+      "private": true,
+      "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/profile",
       "title": "Perfil",
       "view": "profile.njk",
-      "private": true
+      "private": true,
+      "roleAlias": ["admin", "doctor"]
+    },
+    {
+      "path": "/roles",
+      "title": "Roles",
+      "view": "role.njk",
+      "private": true,
+      "roleAlias": ["admin"]
     },
     {
       "path": "/accounts",
       "title": "Cuentas",
       "view": "account.njk",
-      "private": false
+      "private": true,
+      "roleAlias": ["admin", "doctor"]
     },
-
     {
-      "path": "/doctors",
-      "title": "Doctores",
+      "path": "/users",
+      "title": "Usuarios",
       "view": "doctors.njk",
-      "private": false
+      "roleAlias": ["admin", "doctor"]
     },
-
     {
       "path": "/services",
       "title": "Servicios",
       "view": "service.njk",
-      "private": true
+      "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/specialites",
       "title": "Especialidades",
       "view": "specialty.njk",
-      "private": true
+      "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/examples",
