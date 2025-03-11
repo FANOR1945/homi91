@@ -13,6 +13,7 @@ const sessionConfig = require('./config/sessionConfig');
 
 // Importar rutas
 const authRoutes = require('./routes/authRoutes');
+const profileRoutes = require('./routes/profileRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const crudRoutes = require('./routes/crudRoutes');
 const pageRoutes = require('./routes/pageRoutes');
@@ -55,7 +56,7 @@ app.get('/', (req, res) => {
 });
 
 // Usar rutas modularizadas
-app.use('/api', apiRoutes, authRoutes, crudRoutes); // API de rutas
+app.use('/api', apiRoutes, authRoutes,profileRoutes, crudRoutes); // API de rutas
 app.use(pageRoutes); // Rutas dinámicas
 
 // Middleware para agregar tiempo restante de sesión en cada respuesta

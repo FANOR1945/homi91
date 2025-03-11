@@ -25,9 +25,21 @@
       "private": false
     },
     {
+      "path": "/register",
+      "title": "Registrarse",
+      "view": "register.njk",
+      "private": false
+    },
+    {
       "path": "/dashboard",
       "title": "Dashboard",
       "view": "dashboard.njk",
+      "private": true
+    },
+    {
+      "path": "/profile",
+      "title": "Perfil",
+      "view": "profile.njk",
       "private": true
     },
 
@@ -49,6 +61,12 @@
       "title": "Especialidades",
       "view": "specialty.njk",
       "private": true
+    },
+    {
+      "path": "/examples",
+      "title": "Ejemplos",
+      "view": "examples.njk",
+      "private": false
     }
   ]
 }

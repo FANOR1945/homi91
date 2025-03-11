@@ -1,5 +1,6 @@
-const User = require('../models/userModel'); // Importar el modelo de usuario
+const User = require('../models/userModel');
 const { generateToken } = require('../utils/authUtils');
+const bcrypt = require('bcryptjs'); // Para el hashing de contraseñas
 
 const authController = {
   // Método para mostrar la página de login
@@ -12,31 +13,26 @@ const authController = {
     const { email, password } = req.body;
 
     try {
-      // Buscar al usuario en la base de datos
       const user = await User.findOne({ email });
 
-      // Verificar si el usuario existe
       if (!user) {
         return res.status(401).json({ error: 'Email incorrecto' });
       }
 
-      // Verificar si la contraseña es correcta
       if (!(await user.comparePassword(password))) {
         return res.status(401).json({ error: 'Contraseña incorrecta' });
       }
 
-      // Guardar sesión
       req.session.user = { id: user._id, email: user.email };
       const token = generateToken(user);
 
-      // Almacenar el token en la cookie
       res.cookie('jwt', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 1000 * 60 * 1, // 1 hora de duración del token en la cookie
+        maxAge: 1000 * 60 * 60, // 1 hora de duración del token en la cookie
       });
-      // Responder con JSON
+
       return res.json({
         message: 'Autenticación exitosa',
         user: { id: user._id, email: user.email },
@@ -48,18 +44,56 @@ const authController = {
     }
   },
 
+  // Método para registrar un nuevo usuario
+  register: async (req, res) => {
+    const { name, email, password } = req.body;
+
+    try {
+      // Verificar si el usuario ya existe
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return res
+          .status(400)
+          .json({ error: 'El correo electrónico ya está en uso' });
+      }
+
+      // Crear un nuevo usuario
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const newUser = new User({ name, email, password: hashedPassword });
+
+      await newUser.save();
+      const token = generateToken(newUser);
+
+      req.session.user = { id: newUser._id, email: newUser.email };
+
+      // Almacenar el token en la cookie
+      res.cookie('jwt', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 1000 * 60 * 60, // 1 hora
+      });
+
+      return res.json({
+        message: 'Registro exitoso',
+        user: { id: newUser._id, email: newUser.email },
+        token,
+      });
+    } catch (error) {
+      console.error('Error al registrar el usuario:', error);
+      return res.status(500).json({ error: 'Error interno del servidor' });
+    }
+  },
+
   // Método para cerrar sesión
   logout: (req, res) => {
-    // Eliminar la sesión
     req.session.destroy((err) => {
       if (err) {
         return res.status(500).json({ error: 'Error al cerrar sesión' });
       }
 
-      // Eliminar el token de la cookie
       res.clearCookie('jwt', {
         httpOnly: true,
-
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
       });

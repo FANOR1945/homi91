@@ -1,67 +1,128 @@
 {% extends "index.njk" %} {% block content %}
 <h1 style="color: aliceblue">Iniciar Sesión</h1>
-<form id="loginForm">
-  <div>
-    <label for="email">Email:</label>
-    <input
-      type="email"
-      id="email"
-      name="email"
-      required
-    />
-  </div>
-  <div>
-    <label for="password">Contraseña:</label>
-    <input
-      type="password"
-      id="password"
-      name="password"
-      required
-    />
-  </div>
-  <button type="submit">Iniciar Sesión</button>
-</form>
+
+<!-- Contenedor para el formulario -->
+<div id="formContainer"></div>
+
 <p
   id="errorMessage"
   style="color: red; display: none"
 ></p>
-<script>
-  document
-    .getElementById('loginForm')
-    .addEventListener('submit', async (event) => {
-      event.preventDefault(); // Evitar el envío tradicional del formulario
 
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
+<script type="module">
+  // Script principal
+  import { CreateButton } from '/js/components/controls/button.js';
+  import { CreateInput } from '/js/components/controls/input.js';
+  import { Form } from '/js/components/controls/form.js';
+  import { CreateCard } from '/js/components/custom/card.js'; // Importar CreateCard
+  import useForm from '/js/hooks/useForm.js';
 
-      try {
-        const response = await fetch('/api/login', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
-        });
+  // Valores iniciales del formulario
+  const initialValues = {
+    email: '',
+    password: '',
+  };
 
-        const data = await response.json();
+  // Función de validación
+  const validate = (values) => {
+    const errors = {};
 
-        if (response.ok) {
-          // Almacenar el JWT en localStorage
-          localStorage.setItem('jwt', data.token);
+    if (!values.email) {
+      errors.email = 'El email es requerido';
+    } else if (!/\S+@\S+\.\S+/.test(values.email)) {
+      errors.email = 'El email no es válido';
+    }
 
-          // Redirigir al dashboard si la autenticación es exitosa
-          window.location.href = '/dashboard';
-        } else {
-          // Mostrar mensaje de error
-          document.getElementById('errorMessage').textContent = data.error;
-          document.getElementById('errorMessage').style.display = 'block';
-        }
-      } catch (error) {
-        console.error('Error:', error);
-        document.getElementById('errorMessage').textContent =
-          'Error de conexión';
+    if (!values.password) {
+      errors.password = 'La contraseña es requerida';
+    } else if (values.password.length < 6) {
+      errors.password = 'La contraseña debe tener al menos 6 caracteres';
+    }
+
+    return errors;
+  };
+
+  // Función para manejar el envío del formulario
+  const onSubmit = async (values) => {
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem('jwt', data.token);
+        window.location.href = '/dashboard';
+      } else {
+        document.getElementById('errorMessage').textContent = data.error;
         document.getElementById('errorMessage').style.display = 'block';
       }
-    });
+    } catch (error) {
+      console.error('Error:', error);
+      document.getElementById('errorMessage').textContent = 'Error de conexión';
+      document.getElementById('errorMessage').style.display = 'block';
+    }
+  };
+
+  // Inicializar el formulario
+  const formState = useForm(initialValues, validate, onSubmit);
+
+  // Crear campos de entrada
+  const emailInput = CreateInput(
+    'email',
+    'email',
+    'Email', // Placeholder para el campo de email
+    (value) => formState.handleChange({ target: { name: 'email', value } }),
+    formState.errors.email
+  );
+
+  const passwordInput = CreateInput(
+    'password',
+    'password',
+    'Contraseña', // Placeholder para el campo de contraseña
+    (value) => formState.handleChange({ target: { name: 'password', value } }),
+    formState.errors.password
+  );
+
+  // Suscribirse a cambios en los errores
+  formState.subscribeErrors((errors) => {
+    emailInput.updateError(errors.email || '');
+    passwordInput.updateError(errors.password || '');
+  });
+
+  // Crear el botón de inicio de sesión
+  const loginButton = CreateButton('Iniciar Sesión', {
+    backgroundColor: '#28a745',
+    padding: '12px 24px',
+    fontSize: '18px',
+  });
+
+  // Crear el formulario
+  const loginForm = Form({
+    className: 'login-form',
+    onSubmit: formState.handleSubmit,
+    children: [emailInput.container, passwordInput.container, loginButton],
+  });
+
+  // Crear la tarjeta con el formulario como cuerpo
+  const loginCard = CreateCard(
+    {
+      cardHeader: 'Iniciar Sesión', // Encabezado de la tarjeta
+      cardBody: loginForm, // El formulario como cuerpo de la tarjeta
+    },
+    {
+      card: {
+        width: '450px', // Ajusta el ancho de la tarjeta
+      },
+    }
+  );
+
+  // Agregar la tarjeta al contenedor
+  document.getElementById('formContainer').appendChild(loginCard.cardContainer);
 </script>
 {% endblock %}

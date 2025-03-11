@@ -3,7 +3,7 @@
 @import './components/table.css';
 @import './components/card.css';
 @import './components/common/spinner.css';
-
+@import './components/custom/customCard.css';
 body {
   margin: 0;
   padding: 0;
