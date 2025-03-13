@@ -5,6 +5,21 @@ a.active {
   font-weight: bold; /* Hacer el texto en negrita */
   text-decoration: underline; /* Subrayar el enlace activo */
 }
+
+/* Contenedor para logo y menú */
+#logo-menu-container {
+  display: flex; /* Usamos Flexbox para alinear el logo y el ícono */
+  width: 250px;
+  justify-content: space-between; /* Alinear el logo y el ícono alineados en la izquierda */
+  align-items: center; /* Centra el logo y el ícono en la línea */
+}
+
+#logo {
+  width: 200px;
+  height: 60px;
+  border-radius: 5px;
+}
+
 #menu-icon {
   display: block;
   font-size: 30px;
@@ -29,22 +44,14 @@ a.active {
     border: 1px solid white;
     flex-direction: column;
     position: absolute;
-    background: #130242;
-    width: 50%;
-    top: 0;
+
     left: 0;
-    text-align: center;
-    z-index: 1000; /* Menú con z-index 1000 */
   }
 
   #menu a {
     color: white;
     text-decoration: none;
     font-size: 18px;
-  }
-
-  #menu a:hover {
-    background-color: #555;
   }
 
   /* Menú hamburguesa solo visible en móviles */

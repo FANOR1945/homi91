@@ -7,8 +7,9 @@ import {
 } from '../../../utils/storageUtils.js';
 import { createDropdownLinkNavigate } from './dropdownLink.js'; // Importar el dropdown
 
-// Función para agregar enlaces al menú
 function addLinksToMenu(routes, menu) {
+  const isMobile = window.innerWidth <= 768; // Solo necesitamos saber si es móvil
+
   routes.forEach((route) => {
     if (route.subroutes && route.subroutes.length > 0) {
       // Si tiene subrutas, usa el dropdown
@@ -32,6 +33,12 @@ function addLinksToMenu(routes, menu) {
         e.preventDefault();
         store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
         loadPageContent(route.path);
+
+        // Si es móvil, cerramos el menú siempre
+        if (isMobile) {
+          menu.style.display = 'none';
+          document.getElementById('content').style.marginLeft = '0';
+        }
       });
 
       menu.appendChild(link);
@@ -58,9 +65,6 @@ export function setupNavbar(routes) {
   navbar.style.width = '100%';
   navbar.style.backgroundColor = '#130242';
   navbar.style.zIndex = '1000';
-
-  menu.style.alignItems = 'center';
-  menu.style.gap = '2px';
 
   addLinksToMenu(routes, menu);
 

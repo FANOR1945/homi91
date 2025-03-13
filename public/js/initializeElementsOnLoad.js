@@ -4,6 +4,7 @@ import {
   adjustStyles,
   adjustContentHeight,
   adjustDynamicHeight,
+  
   fetchRoutes,
 } from './utils/ajust.js';
 import { setupWebSocket } from './config/webSocket.js';
@@ -25,6 +26,7 @@ export function initializeElementsOnLoad() {
 window.addEventListener('resize', () => {
   adjustStyles();
   adjustContentHeight();
+
 });
 
 // Llamar a initi
