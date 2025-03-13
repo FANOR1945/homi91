@@ -7,6 +7,7 @@ import {
 } from '../../../utils/storageUtils.js';
 import { createDropdownLinkNavigate } from './dropdownLink.js'; // Importar el dropdown
 
+// Función para agregar enlaces al menú
 function addLinksToMenu(routes, menu) {
   const isMobile = window.innerWidth <= 768; // Solo necesitamos saber si es móvil
 
@@ -37,7 +38,7 @@ function addLinksToMenu(routes, menu) {
         // Si es móvil, cerramos el menú siempre
         if (isMobile) {
           menu.style.display = 'none';
-          document.getElementById('content').style.marginLeft = '0';
+          adjustStyles();
         }
       });
 
@@ -50,6 +51,8 @@ export function setupNavbar(routes) {
   const menuIcon = document.getElementById('menu-icon');
   const menu = document.getElementById('menu');
   const navbar = document.getElementById('navbar');
+  const content = document.getElementById('content');
+  const isMobile = window.innerWidth <= 768;
 
   if (!menu || !navbar) {
     console.error('❌ Error: No se encontró el menu o navbar.');
@@ -69,13 +72,16 @@ export function setupNavbar(routes) {
   addLinksToMenu(routes, menu);
 
   menuIcon.addEventListener('click', function () {
-    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-    const isMobile = window.innerWidth <= 768;
-
-    if (isAuthenticated && isMobile) {
-      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    // En escritorio, simplemente ocultamos el menú
+    menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    if (isMobile) {
+      // Cambiar la posición del menú (deslizarlo)
+      menu.style.left = menu.style.left === '0px' ? '0' : '250px';
+      content.style.marginLeft = menu.style.left === '-250px' ? '-250px' : '0'; // Ajustar el margen del contenido
     } else {
-      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+      // En escritorio, simplemente ocultamos el menú
+
+      content.style.marginLeft = menu.style.display === 'none' ? '0' : '250px'; // Ajustar el contenido cuando el menú se cierra
     }
   });
 

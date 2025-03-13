@@ -17,7 +17,7 @@ export function setupContent() {
   // content.style.textTransform = 'uppercase';
   // content.style.cursor = 'pointer';
   // content.style.borderRadius = '5px';
-  // content.style.border = '1px solid #3f51b5';
+  content.style.border = '1px solid white';
   content.style.textAlign = 'center';
   content.style.backgroundColor = '#130242';
   content.style.padding = '0px 10px';

@@ -22,7 +22,7 @@ export function adjustStyles() {
   }
 
   // Aplicar estilos al sidebar (menú)
-  function applySidebarStyles() {
+  function applySidebarStyles(isMobile, isAuthenticated) {
     menu.style.position = 'fixed'; // Fijar el menú en su lugar
     menu.style.top = `${navbar.offsetHeight}px`; // Comienza debajo del navbar
     menu.style.left = '0'; // Alineado al lado izquierdo
@@ -34,15 +34,15 @@ export function adjustStyles() {
     menu.style.zIndex = '1000';
     menu.style.flexDirection = 'column';
     menu.style.padding = '20px';
+
     menu.style.boxShadow = '2px 0 5px rgba(0, 0, 0, 0.5)';
   }
 
   // Mostrar el menú en sidebar si es móvil o si está autenticado
   function toggleMenuVisibility() {
     if (isAuthenticated || isMobile) {
-      applySidebarStyles();
+      applySidebarStyles(isMobile, isAuthenticated);
       menu.style.display = isMobile ? 'none' : 'flex';
-      content.style.marginLeft = menu.style.display === 'none' ? '0' : '250px';
     } else {
       menu.style.position = 'static';
       menu.style.width = 'auto';
@@ -60,25 +60,6 @@ export function adjustStyles() {
   toggleMenuVisibility();
 
   // Manejar la apertura y cierre del sidebar
-  menuIcon.addEventListener('click', function () {
-    if (isMobile) {
-      // Cambiar la posición del menú (deslizarlo)
-      menu.style.left = menu.style.left === '-250px' ? '0' : '-250px';
-      content.style.marginLeft = menu.style.left === '-250px' ? '250px' : '0'; // Ajustar el margen del contenido
-    } else {
-      // En escritorio, simplemente ocultamos el menú
-      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
-      content.style.marginLeft = menu.style.display === 'none' ? '0' : '250px'; // Ajustar el contenido cuando el menú se cierra
-    }
-  });
-
-  // Cerrar el menú si el usuario hace clic fuera de él
-  document.addEventListener('click', function (event) {
-    if (isMobile && !menu.contains(event.target) && event.target !== menuIcon) {
-      menu.style.display = 'none';
-      content.style.marginLeft = '0';
-    }
-  });
 }
 
 export function adjustContentHeight() {
