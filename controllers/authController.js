@@ -46,7 +46,7 @@ const authController = {
       // Extraemos solo los alias de los roles
       const roleAliases = user.roles.map((role) => role.alias);
       console.log('Aliases de los roles:', roleAliases);
-
+      req.session.isAuthenticated = true;
       // Si la autenticación es exitosa, establecer los datos en la sesión
       req.session.user = {
         id: user._id,
@@ -70,6 +70,7 @@ const authController = {
         message: 'Autenticación exitosa',
         user: { id: user._id, email: account.email, roles: roleAliases }, // Ahora retornamos solo los alias de los roles
         token,
+        isAuthenticated: req.session.isAuthenticated,
       });
     } catch (error) {
       console.error('Error al autenticar:', error);

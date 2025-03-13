@@ -59,18 +59,18 @@
 
       const data = await response.json();
       console.log('Respuesta de la API:', data); // Log de la respuesta de la API
-
       if (response.ok) {
         // Almacenamos tanto el token como los roles en localStorage
         localStorage.setItem('jwt', data.token);
         localStorage.setItem('userRoles', JSON.stringify(data.user.roles)); // Almacenamos los roles en localStorage
+        localStorage.setItem('isAuthenticated', data.isAuthenticated); // Almacenamos el estado de autenticación como 'true'
 
         console.log('Redirigiendo al dashboard...');
-        window.location.href = '/dashboard';
+        window.location.href = '/dashboard'; // Redirigimos al dashboard
       } else {
+        // Si ocurre un error, mostrarlo en el frontend
         document.getElementById('errorMessage').textContent = data.error;
         document.getElementById('errorMessage').style.display = 'block';
-        console.log('Error en la autenticación:', data.error); // Log del error de autenticación
       }
     } catch (error) {
       console.error('Error de conexión:', error); // Log de error de conexión

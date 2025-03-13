@@ -5,9 +5,16 @@ a.active {
   font-weight: bold; /* Hacer el texto en negrita */
   text-decoration: underline; /* Subrayar el enlace activo */
 }
-
+#menu-icon {
+  display: block;
+  font-size: 30px;
+  cursor: pointer;
+  color: white;
+  z-index: 2000; /* Asegura que el ícono del menú esté por encima del menú */
+}
 @media (max-width: 768px) {
   #navbar {
+    border: 1px solid white;
     position: fixed;
     top: 0;
     width: 100%;
@@ -19,19 +26,18 @@ a.active {
 
   #menu {
     display: none;
+    border: 1px solid white;
     flex-direction: column;
     position: absolute;
     background: #130242;
-    width: 100%;
-    top: 60px;
+    width: 50%;
+    top: 0;
     left: 0;
     text-align: center;
-    z-index: 1000;
+    z-index: 1000; /* Menú con z-index 1000 */
   }
 
   #menu a {
-    padding: 15px;
-    border-bottom: 1px solid #555;
     color: white;
     text-decoration: none;
     font-size: 18px;
@@ -42,12 +48,6 @@ a.active {
   }
 
   /* Menú hamburguesa solo visible en móviles */
-  #menu-icon {
-    display: block;
-    font-size: 30px;
-    cursor: pointer;
-    color: white;
-  }
 
   #content {
     padding: 60px 20px 20px;
@@ -64,5 +64,4 @@ a.active {
     bottom: 0;
     width: 100%;
   }
-  /* Ocultar el ícono del menú en pantallas grandes (escritorio) */
 }

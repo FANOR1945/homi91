@@ -12,6 +12,26 @@ try {
   console.error('⚠️ Error al cargar routes.json:', error.message);
 }
 
+// Función recursiva para configurar rutas y subrutas
+const configureRoutes = (routes) => {
+  routes.forEach((route) => {
+    // Verificamos si es una ruta privada o pública y configuramos la autenticación
+    if (route.private) {
+      router.get(route.path, isAuthenticated, (req, res) =>
+        handleRoute(req, res, route)
+      );
+    } else {
+      router.get(route.path, (req, res) => handleRoute(req, res, route));
+    }
+
+    // Si la ruta tiene subrutas, configurarlas también de forma recursiva
+    if (route.subroutes) {
+      configureRoutes(route.subroutes);
+    }
+  });
+};
+
+// Función para manejar las rutas
 const handleRoute = (req, res, route) => {
   const currentPath = req.path;
 
@@ -28,7 +48,7 @@ const handleRoute = (req, res, route) => {
         req.session.user.roles.includes(roleAlias)
       )
     ) {
-      return res.status(403).send('Acceso denegado'); // 403 Forbidden
+      return res.status(403).send('Acceso denegado');
     }
   }
 
@@ -49,15 +69,7 @@ const handleRoute = (req, res, route) => {
   });
 };
 
-// Configurar rutas dinámicas
-routesData.routes.forEach((route) => {
-  if (route.private) {
-    router.get(route.path, isAuthenticated, (req, res) =>
-      handleRoute(req, res, route)
-    );
-  } else {
-    router.get(route.path, (req, res) => handleRoute(req, res, route));
-  }
-});
+// Configurar todas las rutas y subrutas recursivamente
+configureRoutes(routesData.routes);
 
 module.exports = router;

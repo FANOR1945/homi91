@@ -8,6 +8,7 @@ import {
 } from './utils/ajust.js';
 import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
+import { setupNavbar } from './components/common/navigate/navbar.js';
 
 // Inicializa posiciones y colores almacenados en los elementos al cargar la página
 export function initializeElementsOnLoad() {

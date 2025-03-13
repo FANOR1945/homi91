@@ -29,7 +29,7 @@ const sessionConfig = () => {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       // maxAge: 1000 * 60 * 60 * 1, // Establecer a 5 horas
-   maxAge: 1000 * 60 * 5, // Expira en 2 minutos
+      maxAge: 1000 * 60 * 30, // Expira en 30 minutos
 
       sameSite: 'lax',
     },

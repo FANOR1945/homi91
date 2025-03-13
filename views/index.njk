@@ -59,11 +59,10 @@
 
     <!-- Footer -->
     <footer id="footer"></footer>
-
     <script>
-      // Función para eliminar la cookie
+      // Función para eliminar una cookie
       function deleteCookie(name) {
-        document.cookie = name + '=; Max-Age=0; path=/'; // Esto eliminará la cookie
+        document.cookie = name + '=; Max-Age=0; path=/'; // Elimina la cookie
       }
 
       // Script para manejar el logout
@@ -72,7 +71,7 @@
         .addEventListener('click', async () => {
           try {
             const response = await fetch('/api/logout', {
-              method: 'POST', // Asumiendo que el logout es un POST
+              method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
               },
@@ -81,23 +80,24 @@
             const data = await response.json();
 
             if (response.ok) {
-              // Eliminar el token de localStorage
-              if (localStorage.getItem('jwt')) {
-                localStorage.removeItem('jwt'); // Eliminar token de localStorage
-                console.log('Token eliminado de localStorage');
-              }
+              // 🛑 Eliminar datos del usuario de localStorage
+              localStorage.removeItem('jwt'); // Eliminar token
+              localStorage.removeItem('isAuthenticated'); // Eliminar estado de autenticación
+              localStorage.removeItem('userRoles'); // Eliminar roles del usuario
 
-              // Eliminar la cookie 'jwt'
-              deleteCookie('jwt'); // Eliminar token de cookies
-              console.log('Token eliminado de cookies');
+              console.log('✅ Datos eliminados de localStorage');
 
-              // Redirigir a la página de login después del logout
-              window.location.href = '/login'; // Redirige al login
+              // 🛑 Eliminar cookie 'jwt'
+              deleteCookie('jwt');
+              console.log('✅ Token eliminado de cookies');
+
+              // 🔄 Redirigir al login
+              window.location.href = '/login';
             } else {
               alert(data.error || 'Error al cerrar sesión');
             }
           } catch (error) {
-            console.error('Error al hacer logout:', error);
+            console.error('❌ Error al hacer logout:', error);
             alert('Error al intentar cerrar sesión');
           }
         });

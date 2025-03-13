@@ -1,22 +1,4 @@
 {% extends "index.njk" %} {% block content %}
-<h1>Sobre Nosotros</h1>
-
-<!-- Contenedor donde se renderizará la tabla -->
-
-<!-- Botones para agregar un nuevo usuario -->
-<button id="add-item">Añadir Especilsaidad</button>
-<div id="items-container"></div>
-<!-- Contenedor para los elementos -->
-
-<script>
-  // Declarar los mockItems directamente en Nunjucks (en el frontend)
-  const mockItems = [
-    { id: Date.now() + 1, name: 'Especialidad 1', active: true },
-    { id: Date.now() + 2, name: 'Especialdiad 2', active: false },
-    { id: Date.now() + 3, name: 'Especialdiad 3', active: true },
-    { id: Date.now() + 4, name: 'Especoaodad 4', active: true },
-  ];
-</script>
-
-
+<!-- Contenedor general para envolver todos los contenedores -->
+<h1 style="color: aliceblue">Sobre Nostros</h1>
 {% endblock %}

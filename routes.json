@@ -3,83 +3,156 @@
     {
       "path": "/home",
       "title": "Inicio",
-      "view": "home.njk",
+      "view": "pages/publicPages/home.njk",
       "private": false
     },
     {
       "path": "/about",
       "title": "Sobre Nosotros",
-      "view": "about.njk",
+      "view": "pages/publicPages/about.njk",
       "private": false
     },
     {
       "path": "/contact",
       "title": "Contacato",
-      "view": "contact.njk",
+      "view": "pages/publicPages/contact.njk",
       "private": false
     },
     {
       "path": "/login",
       "title": "Iniciar Sesion",
-      "view": "login.njk",
+      "view": "pages/publicPages/login.njk",
       "private": false
     },
     {
       "path": "/register",
       "title": "Registrarse",
-      "view": "register.njk",
+      "view": "pages/publicPages/register.njk",
       "private": false
     },
     {
       "path": "/dashboard",
       "title": "Dashboard",
-      "view": "dashboard.njk",
+      "view": "pages/privatePages/dashboard.njk",
       "private": true,
       "roleAlias": ["admin", "doctor"]
     },
     {
-      "path": "/profile",
-      "title": "Perfil",
-      "view": "profile.njk",
+      "path": "/config",
+      "title": "Configuración",
+      "view": "pages/privatePages/config.njk",
       "private": true,
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["admin", "doctor"],
+      "subroutes": [
+        {
+          "path": "/config/profile",
+          "title": "Perfil",
+          "view": "pages/privatePages/profile.njk",
+          "private": true,
+          "roleAlias": ["admin", "doctor"],
+          "subroutes": [
+            {
+              "path": "/config/profile/upload",
+              "title": "Análisis General",
+              "view": "pages/privatePages/uploadProfile.njk",
+              "private": true,
+              "roleAlias": ["admin", "doctor"],
+              "subroutes": [
+                {
+                  "path": "/dashboard/overview/analytics/details",
+                  "title": "Detalles del Análisis",
+                  "view": "dashboard_overview_analytics_details.njk",
+                  "private": true,
+                  "roleAlias": ["admin"]
+                },
+                {
+                  "path": "/dashboard/overview/analytics/trends",
+                  "title": "Tendencias del Análisis",
+                  "view": "dashboard_overview_analytics_trends.njk",
+                  "private": true,
+                  "roleAlias": ["admin"]
+                }
+              ]
+            },
+            {
+              "path": "/dashboard/overview/summary",
+              "title": "Settings",
+              "view": "pages/privatePages/personalization.njk",
+              "private": true,
+              "roleAlias": ["admin", "doctor"]
+            }
+          ]
+        },
+        {
+          "path": "/dashboard/overview/summary",
+          "title": "Personalization",
+          "view": "pages/privatePages/personalization.njk",
+          "private": true,
+          "roleAlias": ["admin", "doctor"],
+          "subroutes": [
+            {
+              "path": "/dashboard/settings/preferences",
+              "title": "Preferencias",
+              "view": "dashboard_settings_preferences.njk",
+              "private": true,
+              "roleAlias": ["admin"],
+              "subroutes": [
+                {
+                  "path": "/dashboard/settings/preferences/notifications",
+                  "title": "Notificaciones",
+                  "view": "dashboard_settings_preferences_notifications.njk",
+                  "private": true,
+                  "roleAlias": ["admin"]
+                },
+                {
+                  "path": "/dashboard/settings/preferences/language",
+                  "title": "Idioma",
+                  "view": "dashboard_settings_preferences_language.njk",
+                  "private": true,
+                  "roleAlias": ["admin"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "path": "/roles",
       "title": "Roles",
-      "view": "role.njk",
+      "view": "pages/privatePages/role.njk",
       "private": true,
       "roleAlias": ["admin"]
     },
     {
       "path": "/accounts",
       "title": "Cuentas",
-      "view": "account.njk",
+      "view": "pages/privatePages/account.njk",
       "private": true,
       "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/users",
       "title": "Usuarios",
-      "view": "doctors.njk",
+      "view": "pages/doctors.njk",
       "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/services",
       "title": "Servicios",
-      "view": "service.njk",
+      "view": "pages/service.njk",
       "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/specialites",
       "title": "Especialidades",
-      "view": "specialty.njk",
+      "view": "pages/specialty.njk",
       "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/examples",
       "title": "Ejemplos",
-      "view": "examples.njk",
+      "view": "pages/examples.njk",
       "private": false
     }
   ]
