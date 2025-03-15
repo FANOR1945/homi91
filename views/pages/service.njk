@@ -1,9 +1,3 @@
-{% extends "index.njk" %} {% block content %}
-
-{%set apiEndpoint = 'service'%}
+{% extends "index.njk" %} {% block content %} {%set apiEndpoint = 'service'%}
 <!-- Pasar `apiEndpoint` directamente al script -->
-<script type="module">
-  import { initApp } from '/js/app.js';
-  initApp('{{ apiEndpoint|lower }}');
-</script>
-{% endblock %}
+{% include "pages/privatePages/index.njk" %} {% endblock %}

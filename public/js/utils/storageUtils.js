@@ -27,7 +27,6 @@ export function handleHoverEffect(link, path) {
     }
   });
 }
-
 // Función para desplazar la vista a un elemento con un hash
 export const scrollToHash = (hash) => {
   const offset = 70; // Ajusta el offset según el header

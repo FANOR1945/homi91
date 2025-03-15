@@ -25,6 +25,8 @@ router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
 
 //roles
 router.get('/getAll-role', getAllItems(Role)); // Obtener todos los users
+//eliminar roles
+router.delete('/role/:id/delete', deleteItem(Role)); // Eliminar roles
 //accounts
 router.get('/getAll-account', getAllItems(Account)); // Esta es la ruta para obtener todas las cuentas
 // Rutas CRUD para specialties

@@ -1,0 +1,6 @@
+<div id="data-container"></div>
+<!-- Pasar `apiEndpoint` directamente al script -->
+<script type="module">
+  import { initApp } from '/js/app.js';
+  initApp('{{ apiEndpoint|lower }}');
+</script>

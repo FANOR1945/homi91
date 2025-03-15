@@ -1,12 +1,11 @@
-import { setupNavbar } from '../components/common/navigate/navbar.js';
+import { setupNavbar } from '../components/common/navigate/index.js';
+import { setupSidebar } from '../components/common/navigate/sidebar.js';
 export function adjustStyles() {
   const navbar = document.getElementById('navbar');
   const menu = document.getElementById('menu');
   const menuIcon = document.getElementById('menu-icon');
   const links = menu.getElementsByTagName('a');
-  const content = document.getElementById('content');
   const footer = document.getElementById('footer');
-
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   const isMobile = window.innerWidth <= 768;
 
@@ -22,10 +21,10 @@ export function adjustStyles() {
   }
 
   // Aplicar estilos al sidebar (menú)
-  function applySidebarStyles(isMobile, isAuthenticated) {
+  function applySidebarStyles() {
     menu.style.position = 'fixed'; // Fijar el menú en su lugar
     menu.style.top = `${navbar.offsetHeight}px`; // Comienza debajo del navbar
-    menu.style.left = '0'; // Alineado al lado izquierdo
+    menu.style.right = '0'; // Alineado al lado derecho
     menu.style.width = '250px'; // Ancho fijo para el sidebar
     menu.style.height = `calc(100vh - ${
       navbar.offsetHeight + footer.offsetHeight
@@ -34,63 +33,44 @@ export function adjustStyles() {
     menu.style.zIndex = '1000';
     menu.style.flexDirection = 'column';
     menu.style.padding = '20px';
-
     menu.style.boxShadow = '2px 0 5px rgba(0, 0, 0, 0.5)';
   }
 
   // Mostrar el menú en sidebar si es móvil o si está autenticado
   function toggleMenuVisibility() {
     if (isAuthenticated || isMobile) {
-      applySidebarStyles(isMobile, isAuthenticated);
-      menu.style.display = isMobile ? 'none' : 'flex';
+      applySidebarStyles();
     } else {
       menu.style.position = 'static';
       menu.style.width = 'auto';
       menu.style.height = 'auto';
       menu.style.display = 'flex';
-
       menu.style.flexDirection = 'row';
       menu.style.backgroundColor = 'transparent';
       menu.style.boxShadow = 'none';
-      content.style.marginLeft = '0'; // Sin margen cuando no está el menú
     }
   }
 
   // Aplicar los cambios en el menú
   toggleMenuVisibility();
-
-  // Manejar la apertura y cierre del sidebar
 }
-
-export function adjustContentHeight() {
+export function adjustContent() {
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
   const content = document.getElementById('content');
+  const menu = document.getElementById('menu');
 
-  if (navbar && footer && content) {
-    const navbarHeight = navbar.offsetHeight;
-    const footerHeight = footer.offsetHeight;
-    const availableHeight = window.innerHeight - (navbarHeight + footerHeight);
-
-    content.style.height = `${availableHeight}px`;
-    content.style.overflow = 'auto';
+  if (!navbar || !footer || !content || !menu) {
+    console.warn('❌ Uno o más elementos no fueron encontrados.');
+    return;
   }
-}
 
-export function adjustDynamicHeight(contentId, elementsToSubtract) {
-  const content = document.getElementById(contentId);
-  if (!content) return;
+  const navbarHeight =
+    navbar.style.display === 'none' ? 0 : navbar.offsetHeight;
+  const footerHeight = footer.offsetHeight;
 
-  let totalHeightToSubtract = 0;
+  const availableHeight = window.innerHeight - (navbarHeight + footerHeight);
 
-  elementsToSubtract.forEach((id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      totalHeightToSubtract += element.offsetHeight;
-    }
-  });
-
-  const availableHeight = window.innerHeight - totalHeightToSubtract;
   content.style.height = `${availableHeight}px`;
   content.style.overflow = 'auto';
 }
@@ -103,6 +83,7 @@ export async function fetchRoutes() {
 
     // Pasar las rutas a loadRoutes
     setupNavbar(data.routes);
+    setupSidebar(data.routes);
   } catch (error) {
     console.error('❌ Error al cargar rutas desde la API:', error);
   }

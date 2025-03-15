@@ -26,7 +26,18 @@ a.active {
   color: white;
   z-index: 2000; /* Asegura que el ícono del menú esté por encima del menú */
 }
+/* Estilo para el Navbar */
+
+/* Menú Lateral (Sidebar) */
+
 @media (max-width: 768px) {
+  #side {
+    position: fixed;
+    top: 50px;
+    right: 0;
+    width: 100%;
+    height: calc(100vh - 50px);
+  }
   #navbar {
     border: 1px solid white;
     position: fixed;
@@ -36,15 +47,6 @@ a.active {
     background-color: #0a0518;
     text-align: left;
     z-index: 1000;
-  }
-
-  #menu {
-    display: none;
-    border: 1px solid white;
-    flex-direction: column;
-    position: absolute;
-
-    left: 0;
   }
 
   #menu a {

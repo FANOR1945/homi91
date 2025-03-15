@@ -49,12 +49,12 @@ export async function loadItemsFromAPI(apiEndpoint) {
 
 // Modificar `setupEventListeners` para usar el modal
 function setupEventListeners(apiEndpoint) {
-  const contentElement = document.getElementById('content');
+  const contentElement = document.getElementById('data-container');
 
   contentElement.replaceWith(contentElement.cloneNode(true));
 
   document
-    .getElementById('content')
+    .getElementById('data-container')
     .addEventListener('click', async (event) => {
       const itemElement = event.target.closest('[data-id]');
       if (!itemElement) return;
@@ -120,10 +120,9 @@ function render(isTableView) {
   const state = store.getState();
   const items = state.items; // Obtener solo los items del estado
   console.log('itemasinitApp', items);
-  const container = document.getElementById('content');
+  const container = document.getElementById('data-container');
   const allowedKeys = ['name', 'email']; // Las claves que queremos mostrar para los subobjetos
-  container.innerHTML = ''; // Limpiar antes de renderizar
-
+  container.innerHTML = '';
   // if (!items || items.length === 0) {
   //   console.error('No hay ítems para mostrar.');
   //   return;

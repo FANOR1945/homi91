@@ -1,15 +1,8 @@
 import { setupContent } from './components/common/content.js';
 import { setupFooter } from './components/common/footer.js';
-import {
-  adjustStyles,
-  adjustContentHeight,
-  adjustDynamicHeight,
-  
-  fetchRoutes,
-} from './utils/ajust.js';
+import { adjustStyles, adjustContent, fetchRoutes } from './utils/ajust.js';
 import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
-import { setupNavbar } from './components/common/navigate/navbar.js';
 
 // Inicializa posiciones y colores almacenados en los elementos al cargar la página
 export function initializeElementsOnLoad() {
@@ -19,14 +12,13 @@ export function initializeElementsOnLoad() {
   setupContent();
   setupFooter();
   adjustStyles();
-  adjustContentHeight();
+  adjustContent();
   initSessionManagement();
 }
 
 window.addEventListener('resize', () => {
   adjustStyles();
-  adjustContentHeight();
-
+  adjustContent();
 });
 
 // Llamar a initi

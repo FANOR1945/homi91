@@ -122,7 +122,7 @@
       "title": "Roles",
       "view": "pages/privatePages/role.njk",
       "private": true,
-      "roleAlias": ["admin"]
+      "roleAlias": ["admin", "doctor"]
     },
     {
       "path": "/accounts",
