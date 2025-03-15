@@ -13,11 +13,13 @@ export function initializeElementsOnLoad() {
   setupFooter();
   adjustStyles();
   adjustContent();
+
   initSessionManagement();
 }
 
 window.addEventListener('resize', () => {
   adjustStyles();
+
   adjustContent();
 });
 

@@ -1,4 +1,4 @@
-import { toggleModal } from '../../components/common/modal.js';
+import { toggleModal } from '../../components/custom/modal/index.js';
 
 export function renderTable(items, container, allowedKeys) {
   if (!Array.isArray(items) || items.length === 0) {

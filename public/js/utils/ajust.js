@@ -74,6 +74,31 @@ export function adjustContent() {
   content.style.height = `${availableHeight}px`;
   content.style.overflow = 'auto';
 }
+export function adjustModalContent() {
+  const modal = document.getElementById('custom-modal');
+  const modalHeader = document.getElementById('.modal-header');
+  const modalFooter = document.getElementById('.modal-footer');
+  const modalBody = document.getElementById('.modal-body');
+
+  if (!modal || !modalHeader || !modalFooter || !modalBody) {
+    console.warn('❌ Uno o más elementos no fueron encontrados en el modal.');
+    return;
+  }
+
+  // Calcula la altura disponible para el contenido dentro del modal
+  const modalHeaderHeight = modalHeader.offsetHeight;
+  const modalFooterHeight = modalFooter.offsetHeight;
+
+  // La altura disponible será el total de la altura de la ventana menos la altura del header y del footer
+  const availableHeight =
+    window.innerHeight - modalHeaderHeight - modalFooterHeight;
+
+  // Ajusta la altura del modalBody para que ocupe el espacio restante
+  modalBody.style.height = `${availableHeight}px`;
+  modalBody.style.overflow = 'auto'; // Esto permite que el contenido se desplace si es necesario
+
+  // Si el contenido es más grande que el área disponible, se agregará una barra de desplazamiento
+}
 
 export async function fetchRoutes() {
   try {
