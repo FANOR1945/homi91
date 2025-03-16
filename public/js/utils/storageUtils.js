@@ -16,6 +16,7 @@ export function handleActiveLink(link, path) {
 export function handleHoverEffect(link, path) {
   link.addEventListener('mouseover', () => {
     link.style.color = 'yellow'; // Cambia el color al pasar el mouse
+    link.style.background = 'rgba(255, 255, 255, 0.2)';
   });
 
   link.addEventListener('mouseout', () => {

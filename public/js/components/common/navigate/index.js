@@ -62,13 +62,6 @@ export function setupNavbar(routes) {
     }
   });
 
-  // 🟢 Cerrar menú y ajustar content al hacer clic en una ruta
-  menu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', function () {
-      menu.style.display = 'none'; // Cerrar el menú al hacer clic en una ruta
-    });
-  });
-
   window.addEventListener('scroll', function () {
     navbar.style.backgroundColor = window.scrollY > 50 ? '#222' : '#333';
   });
@@ -96,7 +89,7 @@ function addLinksToMenu(routes, menu, isMobile) {
     rowContainer.style.flexDirection = 'row'; // Alinear horizontalmente (predeterminado)
 
     // Crear el ícono usando la nueva función
-    const iconContainer = createIcon(route.icon, 30); // Pasamos el tamaño y el ícono
+    const iconContainer = createIcon(route.icon, 24); // Pasamos el tamaño y el ícono
 
     // Crear el texto del enlace
     const textContainer = document.createElement('span');

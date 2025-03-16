@@ -1,7 +1,9 @@
-// setupSidebar.js
 import { store } from '../../../store/index.js';
+import { applySidebarStyles } from '../../../styles/components/common/sidebarStyles.js';
 import { loadPageContent } from '../../../utils/storageUtils.js';
 import { createIcon } from '../icon.js';
+import { createDropdownLinkNavigate } from './dropdownLink.js';
+import { applyHoverEffect, setActiveLink } from '../../../utils/hoverEffect.js'; // Importamos la nueva función
 
 export function setupSidebar(routes) {
   const side = document.getElementById('side'); // Sidebar
@@ -9,53 +11,19 @@ export function setupSidebar(routes) {
   const content = document.getElementById('content'); // Contenido principal
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
+  const isMobile = window.innerWidth <= 768; // Verificar si es móvil
+
   let isSidebarOpen =
-    window.innerWidth > 768 &&
-    localStorage.getItem('isAuthenticated') === 'true'; // Abierto solo si está autenticado y en escritorio
+    !isMobile && localStorage.getItem('isAuthenticated') === 'true'; // Abierto solo si está autenticado y no en móvil
 
   // Verificar si el usuario está autenticado
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-
-  // Aplicar estilos iniciales
-  function applySidebarStyles() {
-    const isMobile = window.innerWidth <= 768;
-
-    side.style.position = 'fixed'; // Sidebar siempre fijo en la pantalla
-    side.style.left = '0'; // Sidebar alineado a la izquierda
-    side.style.width = '250px'; // Ancho fijo
-    side.style.top = `${navbar.offsetHeight}px`;
-    side.style.height = `calc(100vh - ${
-      navbar.offsetHeight + footer.offsetHeight
-    }px)`;
-    side.style.zIndex = '1000';
-    side.style.backgroundColor = '#130242';
-    side.style.flexDirection = 'column';
-    side.style.transform = 'translateX(-250px)'; // Estar oculto por defecto
-
-    // Si el usuario está autenticado y en escritorio, el sidebar se muestra
-    if (isAuthenticated && window.innerWidth > 768) {
-      side.style.transform = 'translateX(0)';
-      content.style.marginLeft = '250px'; // Mover el contenido en escritorio
-    } else {
-      content.style.marginLeft = '0'; // El contenido no se moverá en móviles
-    }
-
-    console.log(
-      'applySidebarStyles: content.style.marginLeft',
-      content.style.marginLeft
-    );
-  }
 
   // Función para abrir el sidebar
   function openSidebar() {
     console.log('openSidebar: Abriendo el sidebar');
     side.style.transform = 'translateX(0)'; // Mostrar sidebar
-    if (window.innerWidth > 768) {
-      content.style.marginLeft = '250px'; // Mover el contenido hacia la derecha en escritorio
-    } else {
-      content.style.marginLeft = '0'; // No mover el contenido en móvil
-    }
-    // El contenido no se moverá en móvil
+    content.style.marginLeft = isMobile ? '0' : '270px'; // Mover el contenido en escritorio
     isSidebarOpen = true;
     console.log(
       'openSidebar: content.style.marginLeft',
@@ -66,7 +34,7 @@ export function setupSidebar(routes) {
   // Función para cerrar el sidebar
   function closeSidebar() {
     console.log('closeSidebar: Cerrando el sidebar');
-    side.style.transform = 'translateX(-250px)'; // Ocultar sidebar
+    side.style.transform = 'translateX(-270px)'; // Ocultar sidebar
     content.style.marginLeft = '0'; // El contenido vuelve a su lugar
     isSidebarOpen = false;
     console.log(
@@ -81,8 +49,6 @@ export function setupSidebar(routes) {
   // Función para abrir/cerrar el sidebar
   function toggleSidebar() {
     console.log('toggleSidebar: isSidebarOpen before', isSidebarOpen);
-
-    const isMobile = window.innerWidth <= 768;
 
     // Si no está autenticado en móvil, no se puede abrir el sidebar
     if (isMobile && !isAuthenticated) {
@@ -100,58 +66,76 @@ export function setupSidebar(routes) {
     }
   }
 
-  // Agregar enlaces al sidebar
+  // Agregar enlaces al sidebar con dropdown si hay subrutas
   function addLinksToSidebar(routes, sidebar) {
     sidebar.innerHTML = ''; // Limpiar contenido previo
+
     routes.forEach((route) => {
-      const link = document.createElement('a');
-      link.href = route.path;
-      link.style.color = 'white';
-      link.style.textDecoration = 'none';
-      link.style.fontSize = '18px';
-      link.style.padding = '10px';
-      link.style.display = 'flex';
-      link.style.alignItems = 'center';
-      link.style.gap = '10px';
-      link.style.transition = 'background 0.3s';
-      link.style.borderRadius = '5px';
+      // Si la ruta tiene subrutas, crear un dropdown
+      if (route.subroutes && route.subroutes.length > 0) {
+        const dropdownLink = createDropdownLinkNavigate(route);
+        sidebar.appendChild(dropdownLink); // Agregar dropdown al sidebar
+      } else {
+        // Si no tiene subrutas, crear un enlace simple
+        const link = document.createElement('a');
+        link.href = route.path;
+        link.style.color = 'white';
+        link.style.textDecoration = 'none';
+        link.style.fontSize = '18px';
+        link.style.padding = '10px';
+        link.style.display = 'flex';
+        link.style.alignItems = 'center';
+        link.style.gap = '10px';
+        link.style.transition = 'background 0.3s';
+        link.style.borderRadius = '5px';
+        link.classList.add('sidebar-link'); // Agregamos la clase para poder seleccionar el enlace
 
-      // Efecto hover
-      link.addEventListener('mouseover', () => {
-        link.style.background = 'rgba(255, 255, 255, 0.2)';
-      });
-      link.addEventListener('mouseout', () => {
-        link.style.background = 'transparent';
-      });
+        // Aplicar efecto hover desde la función externa
+        applyHoverEffect(link);
 
-      // Crear ícono
-      const iconContainer = createIcon(route.icon, 24);
+        // Crear ícono
+        const iconContainer = createIcon(route.icon, 24);
 
-      // Crear texto del enlace
-      const textContainer = document.createElement('span');
-      textContainer.textContent = route.title;
-      textContainer.style.fontSize = '18px';
-      textContainer.style.color = 'white';
+        // Crear texto del enlace
+        const textContainer = document.createElement('span');
+        textContainer.textContent = route.title;
+        textContainer.style.fontSize = '18px';
+        textContainer.style.color = 'white';
 
-      // Agregar ícono y texto al enlace
-      link.appendChild(iconContainer);
-      link.appendChild(textContainer);
+        // Agregar ícono y texto al enlace
+        link.appendChild(iconContainer);
+        link.appendChild(textContainer);
 
-      // Agregar evento para manejar la navegación y cerrar el sidebar
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
-        loadPageContent(route.path);
+        // Agregar evento para manejar la navegación y cerrar el sidebar
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
+          loadPageContent(route.path);
 
-        // Cerrar el sidebar después del clic en móviles
-        if (window.innerWidth <= 768) {
-          closeSidebar();
-        }
-      });
+          // Marcar este enlace como activo y guardar la ruta en localStorage
+          setActiveLink(link, route.path);
 
-      // Agregar enlace al sidebar
-      sidebar.appendChild(link);
+          // Cerrar el sidebar después del clic en móviles
+          if (isMobile) {
+            closeSidebar();
+          }
+        });
+
+        // Agregar enlace al sidebar
+        sidebar.appendChild(link);
+      }
     });
+
+    // Recuperar el enlace activo después de recargar la página
+    const activeRoute = localStorage.getItem('activeRoute');
+    if (activeRoute) {
+      const activeLink = document.querySelector(
+        `.sidebar-link[href='${activeRoute}']`
+      );
+      if (activeLink) {
+        setActiveLink(activeLink, activeRoute); // Establecer el enlace activo después de la recarga
+      }
+    }
   }
 
   // Evento de cambio de tamaño (resize)
@@ -184,6 +168,6 @@ export function setupSidebar(routes) {
   });
 
   // Inicialización
-  applySidebarStyles();
+  applySidebarStyles(side, content, navbar, footer, isSidebarOpen, isMobile); // Llamamos a la función externa para aplicar estilos
   addLinksToSidebar(routes, side);
 }

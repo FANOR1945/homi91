@@ -4,31 +4,32 @@ export function adjustStyles() {
   const navbar = document.getElementById('navbar');
   const menu = document.getElementById('menu');
   const menuIcon = document.getElementById('menu-icon');
-  const links = menu.getElementsByTagName('a');
   const footer = document.getElementById('footer');
+
+  if (!navbar || !menu || !menuIcon || !footer) {
+    console.error('❌ Error: Elementos no encontrados en adjustStyles.');
+    return;
+  }
+
+  const links = menu.getElementsByTagName('a');
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   const isMobile = window.innerWidth <= 768;
 
-  // Ajustar padding del navbar
   navbar.style.padding = isMobile || isAuthenticated ? '15px' : '25px 15px';
-
-  // Mostrar u ocultar el icono del menú
   menuIcon.style.display = isMobile || isAuthenticated ? 'block' : 'none';
 
-  // Ajustar márgenes de los enlaces
   for (let link of links) {
     link.style.margin = '10px';
   }
 
-  // Aplicar estilos al sidebar (menú)
   function applySidebarStyles() {
-    menu.style.position = 'fixed'; // Fijar el menú en su lugar
-    menu.style.top = `${navbar.offsetHeight}px`; // Comienza debajo del navbar
-    menu.style.right = '0'; // Alineado al lado derecho
-    menu.style.width = '250px'; // Ancho fijo para el sidebar
+    menu.style.position = 'fixed';
+    menu.style.top = `${navbar.offsetHeight}px`;
+    menu.style.right = '0';
+    menu.style.width = '250px';
     menu.style.height = `calc(100vh - ${
       navbar.offsetHeight + footer.offsetHeight
-    }px)`; // Altura ajustada
+    }px)`;
     menu.style.backgroundColor = '#130242';
     menu.style.zIndex = '1000';
     menu.style.flexDirection = 'column';
@@ -36,7 +37,6 @@ export function adjustStyles() {
     menu.style.boxShadow = '2px 0 5px rgba(0, 0, 0, 0.5)';
   }
 
-  // Mostrar el menú en sidebar si es móvil o si está autenticado
   function toggleMenuVisibility() {
     if (isAuthenticated || isMobile) {
       applySidebarStyles();
@@ -51,7 +51,6 @@ export function adjustStyles() {
     }
   }
 
-  // Aplicar los cambios en el menú
   toggleMenuVisibility();
 }
 export function adjustContent() {

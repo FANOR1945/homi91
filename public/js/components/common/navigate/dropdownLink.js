@@ -1,3 +1,4 @@
+import { applyHoverEffect } from '../../../utils/hoverEffect.js';
 import {
   handleActiveLink,
   handleHoverEffect,
@@ -25,7 +26,7 @@ export function createDropdownLinkNavigate(
   dropdownContainer.style.display = 'flex';
   dropdownContainer.style.alignItems = 'center';
   dropdownContainer.style.gap = '2px';
-  dropdownContainer.style.padding = '8px 0px';
+  dropdownContainer.style.padding = '10px';
   dropdownContainer.style.borderRadius = '5px';
 
   // Crear un contenedor para el ícono y el enlace
@@ -45,13 +46,14 @@ export function createDropdownLinkNavigate(
   link.style.padding = '5px 10px';
 
   // Crear el ícono y envolverlo con el enlace
-  const iconContainer = createIcon(route.icon, 20); // Usar la función para crear el ícono
+  const iconContainer = createIcon(route.icon, 24); // Usar la función para crear el ícono
   linkContainer.appendChild(iconContainer); // Añadir el ícono
   linkContainer.appendChild(link); // Añadir el enlace
 
   // Aplicar las interacciones
   handleActiveLink(link, route.path);
   handleHoverEffect(link);
+  applyHoverEffect(dropdownContainer);
 
   link.addEventListener('click', (e) => {
     e.preventDefault();
@@ -111,10 +113,6 @@ export function createDropdownLinkNavigate(
     const subMenu = currentDropdown.querySelector('.submenu');
     if (subMenu) {
       subMenu.style.display = 'none';
-    }
-    const arrow = currentDropdown.querySelector('span');
-    if (arrow) {
-      arrow.textContent = ' ▶';
     }
 
     const parentDropdown = currentDropdown.parentElement.closest(

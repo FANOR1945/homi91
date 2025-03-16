@@ -4,7 +4,37 @@
       "path": "/home",
       "title": "Inicio",
       "view": "pages/publicPages/home.njk",
-      "private": false
+      "private": false,
+      "subroutes": [
+        {
+          "path": "/specialites",
+          "title": "Especialidades",
+          "view": "pages/specialty.njk",
+          "roleAlias": ["admin", "doctor"],
+          "private": false
+        },
+        {
+          "path": "/specialites",
+          "title": "Servicios",
+          "view": "pages/specialty.njk",
+          "roleAlias": ["admin", "doctor"],
+          "private": false
+        },
+        {
+          "path": "/practices",
+          "title": "Prácticas",
+          "view": "pages/doctors.njk",
+          "roleAlias": ["admin", "doctor"],
+          "private": false
+        },
+        {
+          "path": "/doctors",
+          "title": "Médicos",
+          "view": "pages/doctors.njk",
+          "roleAlias": ["admin", "doctor"],
+          "private": false
+        }
+      ]
     },
     {
       "path": "/about",
@@ -135,25 +165,22 @@
       "path": "/users",
       "title": "Usuarios",
       "view": "pages/doctors.njk",
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["admin", "doctor"],
+      "private": true
     },
     {
       "path": "/services",
       "title": "Servicios",
       "view": "pages/service.njk",
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["admin", "doctor"],
+      "private": true
     },
     {
       "path": "/specialites",
       "title": "Especialidades",
       "view": "pages/specialty.njk",
-      "roleAlias": ["admin", "doctor"]
-    },
-    {
-      "path": "/examples",
-      "title": "Ejemplos",
-      "view": "pages/examples.njk",
-      "private": false
+      "roleAlias": ["admin", "doctor"],
+      "private": true
     }
   ]
 }
