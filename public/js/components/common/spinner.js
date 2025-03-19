@@ -1,11 +1,13 @@
 export function showSpinner() {
-  // Obtener alturas de navbar y footer
+  // Obtener alturas de navbar, footer y sidebar
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
+  const side = document.getElementById('side'); // Sidebar
 
   const navbarHeight = navbar ? navbar.offsetHeight : 0;
   const footerHeight = footer ? footer.offsetHeight : 0;
-
+  const sideWidth = side ? side.offsetWidth : 0; // Ancho del sidebar
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   // Calcular altura disponible
   const availableHeight = window.innerHeight - (navbarHeight + footerHeight);
 
@@ -15,17 +17,22 @@ export function showSpinner() {
   Object.assign(overlay.style, {
     position: 'absolute', // Ahora es relativo al contenido y no cubre todo el viewport
     top: `${navbarHeight}px`, // Comienza después del navbar
-    left: '0',
-    width: '100%',
+    left: '0', // Empieza desde el lado izquierdo de la ventana
+    width: '100%', // Ocupa todo el ancho si es móvil
     height: `${availableHeight}px`, // Ajustado dinámicamente
     backgroundColor: '#130242',
     display: 'flex',
     justifyContent: 'center',
-
     alignItems: 'center',
     zIndex: '2000',
     transition: 'opacity 0.3s ease-in-out',
   });
+
+  // Si el ancho de la ventana es mayor a 768px, restamos el ancho del sidebar
+  if (window.innerWidth > 768 &&isAuthenticated) {
+    overlay.style.left = `${sideWidth}px`; // Inicia después del sidebar
+    overlay.style.width = `calc(100% - ${sideWidth}px)`; // Resta el ancho del sidebar
+  }
 
   // Crear spinner dentro del overlay
   const spinner = document.createElement('div');

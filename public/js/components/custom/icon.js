@@ -13,6 +13,7 @@ export function createIcon(
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    border: '1px solid white ',
     fontSize: `${size * 0.6}px`, // Tamaño del ícono
     cursor: 'pointer',
     ...customStyles, // Permite estilos personalizados

@@ -1,58 +1,6 @@
 import { setupNavbar } from '../components/common/navigate/index.js';
 import { setupSidebar } from '../components/common/navigate/sidebar.js';
-export function adjustStyles() {
-  const navbar = document.getElementById('navbar');
-  const menu = document.getElementById('menu');
-  const menuIcon = document.getElementById('menu-icon');
-  const footer = document.getElementById('footer');
 
-  if (!navbar || !menu || !menuIcon || !footer) {
-    console.error('❌ Error: Elementos no encontrados en adjustStyles.');
-    return;
-  }
-
-  const links = menu.getElementsByTagName('a');
-  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-  const isMobile = window.innerWidth <= 768;
-
-  navbar.style.padding = isMobile || isAuthenticated ? '15px' : '25px 15px';
-  menuIcon.style.display = isMobile || isAuthenticated ? 'block' : 'none';
-
-  for (let link of links) {
-    link.style.margin = '10px';
-  }
-
-  function applySidebarStyles() {
-    menu.style.position = 'fixed';
-    menu.style.top = `${navbar.offsetHeight}px`;
-    menu.style.right = '0';
-    menu.style.width = '250px';
-    menu.style.height = `calc(100vh - ${
-      navbar.offsetHeight + footer.offsetHeight
-    }px)`;
-    menu.style.backgroundColor = '#130242';
-    menu.style.zIndex = '1000';
-    menu.style.flexDirection = 'column';
-    menu.style.padding = '20px';
-    menu.style.boxShadow = '2px 0 5px rgba(0, 0, 0, 0.5)';
-  }
-
-  function toggleMenuVisibility() {
-    if (isAuthenticated || isMobile) {
-      applySidebarStyles();
-    } else {
-      menu.style.position = 'static';
-      menu.style.width = 'auto';
-      menu.style.height = 'auto';
-      menu.style.display = 'flex';
-      menu.style.flexDirection = 'row';
-      menu.style.backgroundColor = 'transparent';
-      menu.style.boxShadow = 'none';
-    }
-  }
-
-  toggleMenuVisibility();
-}
 export function adjustContent() {
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');

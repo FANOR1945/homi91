@@ -1,34 +1,36 @@
-// src/utils/hoverEffect.js
-
-export function applyHoverEffect(element) {
+export function applyHoverEffect(element, applyBackground = true) {
   element.addEventListener('mouseover', () => {
-    // Si no tiene la clase "active", aplicar hover
     if (!element.classList.contains('active')) {
-      element.style.background = 'rgba(255, 255, 255, 0.2)';
+      if (applyBackground) {
+        element.style.background = 'rgba(255, 255, 255, 0.2)';
+      }
+   
     }
   });
 
   element.addEventListener('mouseout', () => {
-    // Solo eliminar el fondo si no está activo
     if (!element.classList.contains('active')) {
-      element.style.background = 'transparent';
+      if (applyBackground) {
+        element.style.background = 'transparent';
+      }
+     
     }
   });
 }
 
-// Función para manejar el estado activo
-export function setActiveLink(link, routePath) {
+// ✅ Asegura que solo un enlace esté activo a la vez
+export function setActiveLink(link, routePath, elementSelector) {
   // Guardar la ruta activa en el localStorage
   localStorage.setItem('activeRoute', routePath);
 
-  // Quitar la clase 'active' de todos los enlaces
-  const links = document.querySelectorAll('.sidebar-link');
+  // ❌ Quitar 'active' de todos los enlaces antes de agregarlo al actual
+  const links = document.querySelectorAll(elementSelector);
   links.forEach((item) => {
     item.classList.remove('active');
-    item.style.background = 'transparent'; // Resetear fondo a transparente
+    item.style.background = 'transparent';
   });
 
-  // Agregar la clase 'active' al enlace clickeado
+  // ✅ Agregar la clase 'active' al enlace clickeado
   link.classList.add('active');
-  link.style.background = 'rgba(255, 255, 255, 0.2)'; // Fondo activo
+  link.style.background = 'rgba(255, 255, 255, 0.2)'; // ✅ Fondo activo
 }

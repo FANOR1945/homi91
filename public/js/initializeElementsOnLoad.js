@@ -1,6 +1,6 @@
 import { setupContent } from './components/common/content.js';
 import { setupFooter } from './components/common/footer.js';
-import { adjustStyles, adjustContent, fetchRoutes } from './utils/ajust.js';
+import {  adjustContent, fetchRoutes } from './utils/ajust.js';
 import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
 
@@ -11,14 +11,14 @@ export function initializeElementsOnLoad() {
   // setupNavbar();
   setupContent();
   setupFooter();
-  adjustStyles();
+
   adjustContent();
 
   initSessionManagement();
 }
 
 window.addEventListener('resize', () => {
-  adjustStyles();
+  
 
   adjustContent();
 });

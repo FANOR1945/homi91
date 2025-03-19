@@ -1,13 +1,10 @@
 import { store } from '../../../store/index.js';
-import { adjustContent, adjustStyles } from '../../../utils/ajust.js';
-import {
-  handleActiveLink,
-  handleHoverEffect,
-  loadPageContent,
-} from '../../../utils/storageUtils.js';
+import { applyHoverEffect } from '../../../utils/hoverEffect.js';
+import { loadPageContent } from '../../../utils/storageUtils.js';
 import { createToggleIcon } from '../../custom/toogleIcon.js';
 import { createIcon } from '../icon.js';
 import { createDropdownLinkNavigate } from './dropdownLink.js'; // Importar el dropdown
+import { toggleElement } from './utils/index.js';
 
 export function setupNavbar(routes) {
   const menuIcon = document.getElementById('menu-icon');
@@ -25,9 +22,6 @@ export function setupNavbar(routes) {
     return;
   }
 
-  // Crear el icono de toggle usando la función importada
-  createToggleIcon(navbar);
-
   // Configuración de la navbar
   navbar.style.display = 'flex';
   navbar.style.alignItems = 'center';
@@ -39,39 +33,38 @@ export function setupNavbar(routes) {
   navbar.style.backgroundColor = '#130242';
   navbar.style.zIndex = '1000';
 
-  addLinksToMenu(routes, menu, isMobile);
+  // Condición para mostrar el ícono del menú:
+  // 1. En dispositivos móviles siempre se muestra.
+  // 2. En dispositivos de escritorio, solo se muestra si el usuario está autenticado.
+  if (isMobile) {
+    menuIcon.style.display = 'block'; // Siempre mostrar el ícono de menú en móvil
+  } else {
+    if (isAuthenticated) {
+      menuIcon.style.display = 'block'; // Mostrar el ícono de menú si está autenticado
+    } else {
+      menuIcon.style.display = 'none'; // Ocultar el ícono de menú si no está autenticado
+    }
+  }
 
   // Inicialmente ocultar el menú
-  menu.style.display = 'none'; // El menú está oculto por defecto
+  let isSidebarOpen = !isMobile && !isAuthenticated;
 
-  // 🟢 Abrir/Cerrar menú lateral
+  function setIsSidebarOpen(status) {
+    isSidebarOpen = status;
+  }
+
+  // 🟢 Abrir/Cerrar menú lateral usando toggleElement
   menuIcon.addEventListener('click', function () {
-    // Bloquear el clic en el menú si el usuario está autenticado y no es móvil
-    if (!isMobile && isAuthenticated) {
-      // Si está autenticado y en escritorio, no hacer nada al hacer clic en el ícono
-      return;
-    }
-
-    const isMenuOpen = menu.style.display === 'flex';
-    if (isAuthenticated) {
-      // Si está autenticado, no permitir abrir el menú en escritorio
-      menu.style.display = 'none'; // Asegurarse de que el menú esté cerrado en escritorio
-    } else {
-      // Alternar la visibilidad del menú si no está autenticado
-      menu.style.display = isMenuOpen ? 'none' : 'flex';
-    }
+    toggleElement(menu, content, isMobile, isSidebarOpen, setIsSidebarOpen);
   });
 
-  window.addEventListener('scroll', function () {
-    navbar.style.backgroundColor = window.scrollY > 50 ? '#222' : '#333';
-  });
+  // Agregar enlaces al menú
+  addLinksToMenu(routes, navbar, isMobile);
 
-  adjustStyles(navbar, menu, menuIcon, footer, isMobile, isAuthenticated);
-  adjustContent();
   console.log('✅ Navbar y menú configurados correctamente.');
 }
 
-function addLinksToMenu(routes, menu, isMobile) {
+function addLinksToMenu(routes, navbar, isMobile) {
   routes.forEach((route) => {
     const link = document.createElement('a');
     link.href = route.path;
@@ -104,16 +97,15 @@ function addLinksToMenu(routes, menu, isMobile) {
     // Añadir el contenedor 'row' al enlace
     link.appendChild(rowContainer);
 
-    handleActiveLink(link, route.path);
-    handleHoverEffect(link);
+    applyHoverEffect(link);
 
     // Si la ruta tiene subrutas, las agregamos como un dropdown
     if (route.subroutes && route.subroutes.length > 0) {
       const dropdown = createDropdownLinkNavigate(route);
-      menu.appendChild(dropdown);
+      navbar.appendChild(dropdown);
     } else {
       // Si la ruta no tiene subrutas, solo añadimos el enlace
-      menu.appendChild(link);
+      navbar.appendChild(link);
     }
 
     // Cuando se hace clic en un enlace, se cierra el menú solo si es móvil o si el menú está en formato columna

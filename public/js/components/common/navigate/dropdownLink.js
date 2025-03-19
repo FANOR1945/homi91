@@ -1,10 +1,11 @@
-import { applyHoverEffect } from '../../../utils/hoverEffect.js';
-import {
-  handleActiveLink,
-  handleHoverEffect,
-  loadPageContent, // Función que maneja la carga de contenido
-} from '../../../utils/storageUtils.js';
+
+
+import { applyHoverEffect} from '../../../utils/hoverEffect.js';
+import { loadPageContent } from '../../../utils/storageUtils.js';
 import { createIcon } from '../icon.js';
+import { createSubMenu } from './dropdwnNavigate/subMenu.js';
+import { toggleSubMenu } from './utils/index.js';
+import { createArrow, createLink } from './utils/elements.js';
 
 /**
  * Crea un dropdown de navegación de forma recursiva.
@@ -25,90 +26,54 @@ export function createDropdownLinkNavigate(
   dropdownContainer.style.position = 'relative';
   dropdownContainer.style.display = 'flex';
   dropdownContainer.style.alignItems = 'center';
-  dropdownContainer.style.gap = '2px';
+  dropdownContainer.style.border = '1px solid white';
+  dropdownContainer.style.marginBottom = '5px';
   dropdownContainer.style.padding = '10px';
   dropdownContainer.style.borderRadius = '5px';
+  dropdownContainer.style.cursor = 'pointer';
 
-  // Crear un contenedor para el ícono y el enlace
-  const linkContainer = document.createElement('div');
-  linkContainer.style.display = 'flex';
-  linkContainer.style.alignItems = 'center';
-  linkContainer.style.gap = '10px'; // Espacio entre el ícono y el texto
+  // Crear un contenedor para el icono, el enlace y la flecha
+  const linkContent = document.createElement('div');
+  linkContent.style.display = 'flex';
+  linkContent.style.alignItems = 'center';
+  linkContent.style.flexGrow = 1; // Esto asegura que ocupe el espacio disponible
 
-  // Crear el enlace principal
-  const link = document.createElement('a');
-  link.href = route.path;
-  link.textContent = route.title;
-  link.style.color = 'white';
-  link.style.textDecoration = 'none';
-  link.style.fontSize = '18px';
-  link.style.display = 'inline-block';
-  link.style.padding = '5px 10px';
-
+  const link = createLink(route); // Crear el enlace principal
   // Crear el ícono y envolverlo con el enlace
   const iconContainer = createIcon(route.icon, 24); // Usar la función para crear el ícono
-  linkContainer.appendChild(iconContainer); // Añadir el ícono
-  linkContainer.appendChild(link); // Añadir el enlace
-
-  // Aplicar las interacciones
-  handleActiveLink(link, route.path);
-  handleHoverEffect(link);
+  linkContent.appendChild(iconContainer); // Añadir el ícono
+  linkContent.appendChild(link); // Añadir el enlace
+  applyHoverEffect(link, false);
   applyHoverEffect(dropdownContainer);
 
+  // Crear la flecha para el submenú, solo si la ruta tiene subrutas
+  const { arrow, arrowContainer } = createArrow(
+    route.subroutes && route.subroutes.length > 0
+  ); // Crear flecha
+  const subMenu = createSubMenu(
+    route,
+    isMouseEnterEnabled,
+    isMouseLeaveEnabled,
+    level
+  );
+  // Submenú contenedor, solo si la ruta tiene subrutas
+
+  // Manejar el clic en el contenedor principal (solo redirige a la ruta)
   link.addEventListener('click', (e) => {
     e.preventDefault();
     loadPageContent(route.path);
     closeSubmenusUpwards(dropdownContainer);
   });
 
-  // Crear la flecha para el submenú, solo si la ruta tiene subrutas
-  const arrow = document.createElement('span');
-  if (route.subroutes && route.subroutes.length > 0) {
-    arrow.textContent = ' ▶';
-    arrow.style.fontSize = '15px';
-    arrow.style.position = 'absolute';
-    arrow.style.right = '0px';
-    arrow.style.transform = 'rotate(0deg)';
-    arrow.style.transition = 'transform 0.3s ease';
-    arrow.style.transformOrigin = 'center';
-    arrow.style.cursor = 'pointer';
-    arrow.style.padding = '5px';
-    arrow.style.color = 'white';
-    handleHoverEffect(arrow);
-    handleActiveLink(arrow, route.path);
-  }
-
-  // Submenú contenedor, solo si la ruta tiene subrutas
-  const subMenu = document.createElement('div');
-  if (route.subroutes && route.subroutes.length > 0) {
-    subMenu.classList.add('submenu');
-    subMenu.style.display = 'none';
-    subMenu.style.position = 'absolute';
-    subMenu.style.top = '100%';
-    subMenu.style.left = '0';
-    subMenu.style.padding = '5px 0px';
-    subMenu.style.borderRadius = '5px';
-    subMenu.style.zIndex = '1000';
-    subMenu.style.width = '100%';
-
-    // Colores de fondo
-    const backgroundColors = ['#222', '#333', '#444', '#555', '#666'];
-    subMenu.style.backgroundColor =
-      backgroundColors[level] || backgroundColors[backgroundColors.length - 1];
-
-    // Recursión para manejar subrutas y submenús
-    route.subroutes.forEach((subroute) => {
-      const nestedDropdown = createDropdownLinkNavigate(
-        subroute,
-        isMouseEnterEnabled,
-        isMouseLeaveEnabled,
-        level + 1
-      );
-      subMenu.appendChild(nestedDropdown);
+  // Manejar el clic en el ícono de flecha (abre/cierra el submenú)
+  if (arrow) {
+    arrow.addEventListener('click', (e) => {
+      e.stopPropagation(); // Evitar que el evento se propague
+      toggleSubMenu(subMenu, arrow); // Abrir/cerrar el submenú al hacer clic en el ícono de flecha
     });
   }
 
-  // Propagación de eventos de clic
+  // Función para cerrar submenús superiores
   function closeSubmenusUpwards(currentDropdown) {
     const subMenu = currentDropdown.querySelector('.submenu');
     if (subMenu) {
@@ -123,52 +88,10 @@ export function createDropdownLinkNavigate(
     }
   }
 
-  // Habilitar la propagación en mouse enter / leave
-  if (isMouseEnterEnabled) {
-    dropdownContainer.addEventListener('mouseenter', () => {
-      if (subMenu) subMenu.style.display = 'block';
-      if (arrow) arrow.textContent = ' ▼';
-    });
-
-    if (isMouseLeaveEnabled) {
-      dropdownContainer.addEventListener('mouseleave', () => {
-        closeSubmenusUpwards(dropdownContainer);
-      });
-
-      if (subMenu) {
-        subMenu.addEventListener('mouseenter', () => {
-          subMenu.style.display = 'block';
-          arrow.textContent = ' ▼';
-        });
-
-        subMenu.addEventListener('mouseleave', () => {
-          closeSubmenusUpwards(dropdownContainer);
-        });
-      }
-    }
-  } else {
-    if (arrow) {
-      arrow.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (subMenu) {
-          subMenu.style.display =
-            subMenu.style.display === 'block' ? 'none' : 'block';
-          arrow.textContent = subMenu.style.display === 'block' ? ' ▼' : ' ▶';
-        }
-      });
-    }
-  }
-
-  // Manejo del mouse out
-  dropdownContainer.addEventListener('mouseleave', () => {
-    if (isMouseEnterEnabled && isMouseLeaveEnabled) {
-      closeSubmenusUpwards(dropdownContainer);
-    }
-  });
-
   // Añadir a contenedor principal
-  dropdownContainer.appendChild(linkContainer);
-  if (arrow) dropdownContainer.appendChild(arrow); // Solo añadir flecha si tiene subrutas
+  dropdownContainer.appendChild(linkContent);
+  if (arrow) arrowContainer.appendChild(arrow); // Solo añadir flecha si tiene subrutas
+  if (arrow) dropdownContainer.appendChild(arrowContainer); // Añadir el contenedor de la flecha
   if (subMenu) dropdownContainer.appendChild(subMenu); // Solo añadir submenú si tiene subrutas
 
   return dropdownContainer;
