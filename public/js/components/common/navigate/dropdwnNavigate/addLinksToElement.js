@@ -1,14 +1,9 @@
-// addLinksToElement.js
-
-
-
 import { createLinkContainer } from './linkContainer.js';
 import { store } from '../../../../store/index.js';
 import { loadPageContent } from '../../../../utils/storageUtils.js';
 import { setActiveLink } from '../../../../utils/hoverEffect.js';
 import { closeElement } from '../utils/index.js';
 import { closeParentMenus } from './closeParenthSubMenus.js';
-import { closeAllSubmenus } from './closeAllSubMenus.js';
 
 /**
  * Agrega los enlaces a un contenedor de elementos.
@@ -54,22 +49,17 @@ export function addLinksToElement(
 
       linkContainer.addEventListener('click', (e) => {
         if (e.target === arrowIcon) {
-          console.log('Clic en la flecha');
+          console.log('Clic en la flecha'); // Depuración cuando se hace clic en la flecha
           e.preventDefault();
           const isOpen = subroutesContainer.style.display === 'block';
           console.log('isOpen', isOpen);
 
-          if (isOpen) {
-            closeAllSubmenus(subroutesContainer);
-            console.log('Submenú cerrado:', subroutesContainer);
-          } else {
-            console.log('Submenú abierto:', subroutesContainer);
-          }
-
+          // Alterna la visibilidad y rotación de la flecha
           subroutesContainer.style.display = isOpen ? 'none' : 'block';
           arrowIcon.style.transform = isOpen
             ? 'rotate(0deg)'
             : 'rotate(180deg)';
+            
         } else {
           e.preventDefault();
           store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
@@ -84,12 +74,16 @@ export function addLinksToElement(
       linkContainer.addEventListener('click', (e) => {
         console.log('Clic en enlace sin subrutas:', route.path);
         e.preventDefault();
+        // Alterna la visibilidad y rotación de la flecha
+ 
+        // Cierra todos los submenús abiertos antes de cambiar la ruta
+        closeParentMenus(linkContainer);
+
         store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
         loadPageContent(route.path);
         setActiveLink(linkContainer, route.path, `.${elementLink}`);
-        if (isMobile) closeElement(side, content, isMobile, setIsOpen);
 
-        closeParentMenus(linkContainer);
+        if (isMobile) closeElement(side, content, isMobile, setIsOpen);
       });
     }
   });
@@ -102,3 +96,4 @@ export function addLinksToElement(
     if (activeLink) setActiveLink(activeLink, activeRoute, `.${elementLink}`);
   }
 }
+

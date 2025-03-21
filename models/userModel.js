@@ -1,6 +1,7 @@
+// models/userModel.js
 const mongoose = require('mongoose');
+const Account = require('./accountModel'); // Importar el modelo Account
 
-// Esquema de usuario con nuevos campos: ciudad y nacionalidad
 const userSchema = new mongoose.Schema({
   nombre: {
     type: String,
@@ -13,28 +14,25 @@ const userSchema = new mongoose.Schema({
   dni: {
     type: String,
     required: true,
-    unique: true, // DNI único por cada usuario
+    unique: true,
   },
   nacionalidad: {
     type: String,
-    required: true, // La nacionalidad es obligatoria
+    required: true,
   },
-
   ciudad: {
     type: String,
-    required: true, // La ciudad es obligatoria
+    required: true,
   },
   active: {
     type: Boolean,
-    default: true, // Si el usuario está activo o no
+    default: true,
   },
   roles: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Role' }],
-
-  // Relación con las cuentas, un usuario puede tener múltiples cuentas
   cuentas: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Account', // Relación con el modelo Account
+      ref: 'Account',
     },
   ],
   especialidades: [
@@ -45,6 +43,38 @@ const userSchema = new mongoose.Schema({
   ],
 });
 
+// Middleware que se ejecuta después de la actualización del usuario
+userSchema.post('save', async function (doc) {
+  if (this.isModified()) {
+    // Si se ha modificado un campo de usuario, actualizar las cuentas asociadas
+    console.log('Actualizando cuentas asociadas...');
+    await Account.updateMany(
+      { user: doc._id },
+      {
+        // Aquí podemos actualizar lo que queramos de las cuentas asociadas
+        $set: {
+          // Ejemplo de actualización: actualizando el nombre del usuario
+          'user.nombre': doc.nombre,
+          'user.apellido': doc.apellido,
+        },
+      }
+    );
+  }
+});
+
+// Middleware para eliminar cuentas cuando un usuario es eliminado
+userSchema.pre('remove', async function (next) {
+  try {
+    // Eliminar todas las cuentas asociadas al usuario
+    await Account.deleteMany({ user: this._id });
+    console.log('Cuentas asociadas eliminadas');
+    next();
+  } catch (error) {
+    console.error('Error al eliminar cuentas asociadas:', error);
+    next(error);
+  }
+});
+
 const User = mongoose.model('User', userSchema);
 
-module.exports = User;
+module.exports = User
