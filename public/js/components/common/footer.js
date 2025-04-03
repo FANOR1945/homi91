@@ -1,69 +1,83 @@
-export function setupFooter(isPublic = false) {
+import { createModal } from '../custom/modal/index.js';
+import { applyFooterStyles } from '../../styles/components/common/footerStyles.js';
+import { logoutFromAPI } from '../../api/itemsApi.js';
+
+export function setupFooter() {
   const footer = document.getElementById('footer');
+  const footerContainer = applyFooterStyles(footer);
 
-  // Estilos generales del footer
-  footer.style.backgroundColor = '#130242';
-  footer.style.color = 'white';
-  footer.style.textAlign = 'center';
-  footer.style.fontSize = '14px';
-  footer.style.borderTop = '1px solid #3f51b5';
-  footer.style.padding = '20px 0'; // Añadido padding para separar del contenido
+  // Obtener el estado de autenticación desde localStorage
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
 
-  // Crear un contenedor principal (envolver todo el contenido del footer)
-  const footerContainer = document.createElement('div');
-  footerContainer.style.maxWidth = '1200px'; // Controlar el ancho máximo
-  footerContainer.style.margin = '0 auto'; // Centrar el contenido
-  footerContainer.style.display = 'flex';
-  footerContainer.style.flexWrap = 'wrap';
-  footerContainer.style.justifyContent = 'center';
-  footerContainer.style.gap = '20px'; // Espacio entre columnas
-
-  // Determinar los textos para el footer según isPublic
-  const footerTextArray = isPublic
+  const footerTextArray = isAuthenticated
     ? [
-        '© 2022 My Website. All rights reserved.',
-        'Privacy Policy',
-        'Terms of Service',
-        'Contact Us',
-        'About Us',
+        { text: 'Descargar', modalContent: 'Descarga nuestra app aquí.' },
+        {
+          text: 'Ver Estadísticas',
+          modalContent: 'Aquí puedes ver las estadísticas de tu cuenta.',
+        },
+        {
+          text: 'Configuración de Privacidad',
+          modalContent: 'Configura tu privacidad aquí.',
+        },
+        {
+          text: 'Cerrar Sesión',
+          modalContent: '¿Seguro que quieres cerrar sesión?',
+          actions: [
+            {
+              label: 'Cerrar sesión',
+              onClick: () => {
+                logoutFromAPI();
+              },
+            },
+            {
+              label: 'Cancelar',
+            },
+          ],
+        },
       ]
     : [
-        'Download',
-        'View Statistics',
-        'Privacy Settings',
-    
-        'Log Out',
+        {
+          text: 'Política de Privacidad',
+          modalContent: 'Aquí va la política de privacidad.',
+        },
+        {
+          text: 'Términos del Servicio',
+          modalContent: 'Estos son los términos del servicio.',
+        },
+        {
+          text: 'Contáctanos',
+          modalContent: 'Puedes contactarnos en support@example.com',
+        },
+        {
+          text: 'Sobre Nosotros',
+          modalContent: 'Somos una empresa innovadora en tecnología.',
+        },
       ];
 
-  // Mapear el array y crear las columnas
-  footerTextArray.map((text) => {
+  footerTextArray.forEach(({ text, modalContent, actions = null }) => {
     const column = document.createElement('div');
     column.style.padding = '10px';
-    column.style.flex = '1 1 200px'; // Flex para hacer que las columnas sean adaptables
+    column.style.flex = '1 1 200px';
 
-    // Si es público, crear links, si no es público, solo texto
-    if (isPublic) {
-      const link = document.createElement('a');
-      link.href = '#'; // Puedes cambiar el href por las URLs correctas
-      link.textContent = text;
-      link.style.color = 'white';
-      link.style.textDecoration = 'none'; // Para que no tenga subrayado
-      column.appendChild(link);
-    } else {
-      column.textContent = text;
-    }
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = text;
+    link.style.color = 'white';
+    link.style.textDecoration = 'none';
+    link.style.cursor = 'pointer';
 
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      createModal(text, modalContent, actions, 'small');
+    });
+
+    column.appendChild(link);
     footerContainer.appendChild(column);
   });
 
-  // Añadir el contenedor de columnas dentro del footer
   footer.appendChild(footerContainer);
-
-  // Estilos de la posición del footer
-  footer.style.position = 'sticky';
-  footer.style.bottom = '0';
-
-  // Cambié 'sticky' por 'relative'
+  footer.style.position = 'relative';
   footer.style.width = '100%';
   footer.style.zIndex = '1000';
 }

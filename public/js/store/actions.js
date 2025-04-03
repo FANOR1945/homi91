@@ -18,3 +18,11 @@ export function deleteItem(_id) {
 export function deleteItemsBulk(ids) {
   store.dispatch({ type: 'DELETE_BULK', payload: { ids } });
 }
+// actions.js
+
+export function logout() {
+  return { type: 'LOGOUT' };
+}
+export function deleteCookie(name) {
+  document.cookie = name + '=; Max-Age=0; path=/'; // Elimina la cookie
+}

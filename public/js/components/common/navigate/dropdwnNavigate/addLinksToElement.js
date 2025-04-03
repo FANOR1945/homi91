@@ -37,7 +37,9 @@ export function addLinksToElement(
       const subroutesContainer = document.createElement('div');
       subroutesContainer.style.cssText = `
         display: none;
-        padding-left: 20px;
+        flex-direction: column;
+        gap: 5px;
+        
         margin-top: 5px;
       `;
 
@@ -74,7 +76,6 @@ export function addLinksToElement(
             'Rotación final de arrowIcon:',
             arrowIcon.style.transform
           );
-         
         } else {
           e.preventDefault();
           store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });

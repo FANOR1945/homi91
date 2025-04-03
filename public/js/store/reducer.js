@@ -1,3 +1,5 @@
+import { deleteCookie } from './actions.js';
+
 // 1. Estado Inicial
 export const initialState = {
   items: [], // Estado vacío de ítems inicial
@@ -36,7 +38,7 @@ export function deleteItem(state, payload) {
 export function deleteItemsBulk(state, payload) {
   const updatedItems = state.filter((item) => !payload.ids.includes(item._id));
   setItemsForPath(state.currentPath, updatedItems);
-  
+
   return updatedItems;
 }
 
@@ -116,8 +118,9 @@ export function setCurrentPath(state, path) {
 
   return updatedState;
 }
+// reducer.js
 
-// 3. Reducer para manejar las acciones
+// Acción para manejar el logout
 export function rootReducer(state, action) {
   switch (action.type) {
     case 'CREATE':
@@ -138,6 +141,17 @@ export function rootReducer(state, action) {
       return { ...state, items: action.payload };
     case 'SET_LOADING':
       return { ...state, loading: action.payload }; // Actualizar el estado de `loading`
+
+    // Acción de logout
+    case 'LOGOUT':
+      // Limpiar el estado relacionado con la sesión
+      localStorage.removeItem('jwt');
+      localStorage.removeItem('isAuthenticated');
+      localStorage.removeItem('userRoles');
+      deleteCookie('jwt');
+
+      return { ...state, items: [], currentPath: '/login', loading: false };
+
     default:
       return state;
   }

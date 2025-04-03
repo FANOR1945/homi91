@@ -119,11 +119,13 @@ const authController = {
     }
   },
 
-  // Método para cerrar sesión
   logout: (req, res) => {
     req.session.destroy((err) => {
       if (err) {
-        return res.status(500).json({ error: 'Error al cerrar sesión' });
+        console.error('Error al cerrar sesión:', err);
+        return res
+          .status(500)
+          .json({ success: false, error: 'Error al cerrar sesión' });
       }
 
       res.clearCookie('jwt', {
@@ -132,7 +134,10 @@ const authController = {
         sameSite: 'lax',
       });
 
-      return res.json({ message: 'Sesión cerrada exitosamente' });
+      return res.json({
+        success: true,
+        message: 'Sesión cerrada exitosamente',
+      });
     });
   },
 };

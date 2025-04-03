@@ -1,6 +1,8 @@
 import { store } from '../store/index.js';
 import { apiFetch } from './apiFetch.js';
-
+import { logout } from '../store/actions.js';
+import { fetchRoutes } from '../utils/ajust.js';
+import { loadPageContent } from '../utils/storageUtils.js';
 export async function deleteItemFromAPI(apiEndpoint, itemId) {
   try {
     const response = await apiFetch(
@@ -32,8 +34,6 @@ export async function loadItemsFromAPI(apiEndpoint) {
       return;
     }
 
-   
-
     // ✅ Solo actualiza el store si hay datos
     store.dispatch({
       type: 'SET_ITEMS',
@@ -50,9 +50,9 @@ export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
     const response = await apiFetch(
       `/api/${apiEndpoint}/delete-bulk`,
       'POST',
-      { ids:itemIds } // Pasar el array de IDs en el cuerpo de la solicitud
+      { ids: itemIds } // Pasar el array de IDs en el cuerpo de la solicitud
     );
-    console.log('response',response)
+    console.log('response', response);
 
     if (response?.success) {
       console.log(`Ítems ${itemIds.join(', ')} eliminados.`);
@@ -62,6 +62,27 @@ export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
     }
   } catch (error) {
     console.error('Error al eliminar los ítems:', error);
+    return false;
+  }
+}
+export async function logoutFromAPI() {
+  try {
+    console.log('Saliendo de la sesión...');
+
+    const response = await apiFetch('/api/logout', 'POST');
+    console.log('Respuesta API logout:', response);
+
+    if (response?.success) {
+      store.dispatch(logout()); // Dispara la acción de logout
+
+      // Carga la página de login sin recargar todo el sitio
+      await loadPageContent('/login', true);
+      await fetchRoutes();
+    } else {
+      throw new Error(response?.error || 'No se pudo salir de la sesión.');
+    }
+  } catch (error) {
+    console.error('Error al cerrar sesión:', error);
     return false;
   }
 }

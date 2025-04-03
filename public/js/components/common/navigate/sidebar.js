@@ -48,16 +48,4 @@ export function setupSidebar(routes) {
     isMobile,
     isAuthenticated
   );
-
-  // 🔴 NUEVO: CERRAR SIDEBAR SI SE HACE CLIC EN UN ENLACE EN MÓVIL
-  document.querySelectorAll('.sidebar-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      console.log('Clic en un enlace del sidebar');
-      if (!isMobile) {
-        closeElement(side, content, isMobile, setIsSidebarOpen);
-      } else {
-        openElement(side, content, isMobile, setIsSidebarOpen);
-      }
-    });
-  });
 }

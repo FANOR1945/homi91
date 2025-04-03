@@ -5,7 +5,11 @@ import {
   deleteItem,
   deleteItemsBulk,
 } from '../store/actions.js';
-import { deleteItemFromAPI, deleteItemsFromAPI, loadItemsFromAPI } from '../api/itemsApi.js';
+import {
+  deleteItemFromAPI,
+  deleteItemsFromAPI,
+  loadItemsFromAPI,
+} from '../api/itemsApi.js';
 import { showConfirmationModal } from './modalHelpers.js';
 import { toggleModal } from '../components/custom/modal/index.js';
 import { updateSelectedCount } from './checkboks.js';
@@ -33,7 +37,6 @@ async function confirmAndDelete(apiEndpoint, _id) {
     ]);
   }
 }
-
 
 export function handleDelete(apiEndpoint, _id) {
   showConfirmationModal(
@@ -67,14 +70,13 @@ export async function handleBulkDelete(apiEndpoint, selectedItems) {
         });
 
         updateSelectedCount();
-              loadItemsFromAPI(apiEndpoint), // 🔄 Cargar lista
-                toggleModal(false); // Cerrar el modal sin recargar la API
+        loadItemsFromAPI(apiEndpoint), // 🔄 Cargar lista
+          toggleModal(false); // Cerrar el modal sin recargar la API
       }
     },
-    'large'
+    'small'
   );
 }
-
 
 // 📌 Configurar eventos para los botones
 export function setupEventListeners(apiEndpoint) {
