@@ -13,6 +13,11 @@ const serviceSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Specialty', // Referencia a la especialidad
   },
+  codigo: {
+    type: String,
+    required: true,
+    unique: true, // Aseguramos que el código sea único
+  },
 });
 
 const Service = mongoose.model('Service', serviceSchema);

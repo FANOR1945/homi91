@@ -6,6 +6,12 @@ const specialtySchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
+  codigo: {
+    // Agregamos el campo código
+    type: String,
+    required: true,
+    unique: true,
+  },
   servicios: [
     {
       type: mongoose.Schema.Types.ObjectId,

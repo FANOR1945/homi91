@@ -30,6 +30,9 @@ export function addLinksToElement(
     );
     element.appendChild(linkContainer);
 
+    // Depuración: Verifica si arrowIcon fue creado correctamente
+    console.log('arrowIcon creado:', arrowIcon);
+
     if (route.subroutes?.length) {
       const subroutesContainer = document.createElement('div');
       subroutesContainer.style.cssText = `
@@ -48,18 +51,30 @@ export function addLinksToElement(
       element.appendChild(subroutesContainer);
 
       linkContainer.addEventListener('click', (e) => {
+        console.log('Elemento clickeado:', e.target);
+        console.log('arrowIcon:', arrowIcon);
+
         if (e.target === arrowIcon) {
-          console.log('Clic en la flecha'); // Depuración cuando se hace clic en la flecha
+          console.log('Clic en la flecha detectado.');
           e.preventDefault();
-          const isOpen = subroutesContainer.style.display === 'block';
-          console.log('isOpen', isOpen);
+          const isOpenSubmenu = subroutesContainer.style.display === 'none';
+          console.log('isOpenSubmenu:', isOpenSubmenu);
 
           // Alterna la visibilidad y rotación de la flecha
-          subroutesContainer.style.display = isOpen ? 'none' : 'block';
-          arrowIcon.style.transform = isOpen
+          subroutesContainer.style.display = isOpenSubmenu ? 'flex' : 'none';
+          arrowIcon.style.transform = isOpenSubmenu
             ? 'rotate(0deg)'
             : 'rotate(180deg)';
-            
+
+          console.log(
+            'Estado final de subroutesContainer:',
+            subroutesContainer.style.display
+          );
+          console.log(
+            'Rotación final de arrowIcon:',
+            arrowIcon.style.transform
+          );
+         
         } else {
           e.preventDefault();
           store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
@@ -74,8 +89,7 @@ export function addLinksToElement(
       linkContainer.addEventListener('click', (e) => {
         console.log('Clic en enlace sin subrutas:', route.path);
         e.preventDefault();
-        // Alterna la visibilidad y rotación de la flecha
- 
+
         // Cierra todos los submenús abiertos antes de cambiar la ruta
         closeParentMenus(linkContainer);
 
@@ -96,4 +110,3 @@ export function addLinksToElement(
     if (activeLink) setActiveLink(activeLink, activeRoute, `.${elementLink}`);
   }
 }
-

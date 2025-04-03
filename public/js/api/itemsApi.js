@@ -27,15 +27,41 @@ export async function loadItemsFromAPI(apiEndpoint) {
 
     console.log('fetch', result);
 
-    if (!result.success || !result.data || result.data.length === 0) {
+    if (!result.success || !result.data) {
       console.error('No se pudieron cargar los ítems');
-    } else {
-      store.dispatch({
-        type: 'SET_ITEMS',
-        payload: result.data,
-      });
+      return;
     }
+
+   
+
+    // ✅ Solo actualiza el store si hay datos
+    store.dispatch({
+      type: 'SET_ITEMS',
+      payload: result.data,
+    });
   } catch (error) {
     console.error('Error al cargar los ítems:', error);
+  }
+}
+
+export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
+  console.log('itemsIds', itemIds);
+  try {
+    const response = await apiFetch(
+      `/api/${apiEndpoint}/delete-bulk`,
+      'POST',
+      { ids:itemIds } // Pasar el array de IDs en el cuerpo de la solicitud
+    );
+    console.log('response',response)
+
+    if (response?.success) {
+      console.log(`Ítems ${itemIds.join(', ')} eliminados.`);
+      return true;
+    } else {
+      throw new Error('No se pudieron eliminar los ítems.');
+    }
+  } catch (error) {
+    console.error('Error al eliminar los ítems:', error);
+    return false;
   }
 }

@@ -1,14 +1,16 @@
 import { createIcon } from '../icon.js';
 import { toggleModal } from './index.js';
 
-export function createModalHeader() {
+export function createModalHeader(modalId, title) {
   const modalHeader = document.createElement('div');
   modalHeader.classList.add('modal-header');
 
   const modalTitle = document.createElement('h2');
   modalTitle.classList.add('modal-title');
+  modalTitle.textContent = title;
   modalHeader.appendChild(modalTitle);
 
+  // Crear el botón de cierre usando createIcon con parámetros personalizados
   const closeIcon = createIcon('&times;', 24, '#fff', {
     width: '30px',
     height: '30px',
@@ -23,16 +25,13 @@ export function createModalHeader() {
   });
 
   closeIcon.addEventListener('click', (e) => {
-    e.stopPropagation(); // Evitar que el clic se propague al overlay y cierre el modal.
-    toggleModal(false); // Cerrar el modal cuando se hace clic en el ícono
+    e.stopPropagation(); // Evita que el clic se propague al overlay y cierre el modal.
+    toggleModal(false, '', '', '', [], modalId); // Cerrar el modal usando el modalId
   });
 
-  const closeIconContainer = document.createElement('span');
-  closeIconContainer.classList.add('modal-close-icon');
-  closeIconContainer.appendChild(closeIcon);
-  modalHeader.appendChild(closeIconContainer);
+  modalHeader.appendChild(closeIcon); // Añadir el ícono de cierre al encabezado
 
-  // Estilos del encabezado
+  // Estilos básicos para el modalHeader (puedes moverlo a CSS)
   Object.assign(modalHeader.style, {
     display: 'flex',
     justifyContent: 'space-between',

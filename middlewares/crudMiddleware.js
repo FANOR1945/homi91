@@ -11,21 +11,59 @@ const createItem = (Model) => async (req, res) => {
       .json({ error: `Error creando el elemento: ${error.message}` });
   }
 };
-
 const getAllItems =
-  (Model, populateFields = []) =>
+  (Model, refFields = []) =>
   async (req, res) => {
     try {
-      const query = Model.find();
+      // Obtener todas las propiedades del modelo
+      const modelFields = Object.keys(Model.schema.paths);
+      console.log('Campos del modelo:', modelFields); // Depuración
 
-      // Aplicar populate dinámicamente si hay campos de referencia
-      if (populateFields.length > 0) {
-        populateFields.forEach((field) => query.populate(field));
-      }
+      // Filtrar las referencias (campos que son Array o ObjectID con ref)
+      const referenceFields = modelFields.filter(
+        (field) =>
+          Model.schema.paths[field].instance === 'Array' ||
+          Model.schema.paths[field].instance === 'ObjectID'
+      );
+      console.log('Campos de referencia:', referenceFields); // Depuración
 
+      // Obtener solo las propiedades básicas (excluyendo las referencias)
+      const basicFields = modelFields.filter(
+        (field) => !referenceFields.includes(field)
+      );
+      console.log('Campos básicos:', basicFields); // Depuración
+
+      // Unir las propiedades básicas con las referencias solicitadas
+      const selectedFields = [...basicFields, ...refFields.flat()].join(' ');
+      console.log('Campos seleccionados para la consulta:', selectedFields); // Depuración
+
+      // Construir la consulta
+      let query = Model.find().select(selectedFields);
+
+      // Aplicar populate solo a las referencias permitidas
+      refFields.forEach((field) => {
+        console.log(`Aplicando populate a: ${field}`); // Depuración
+
+        if (Array.isArray(field)) {
+          // Si el campo es un array de referencias (como ['roles', 'permisos'])
+          const [mainField, subField] = field;
+          query.populate({
+            path: mainField, // Primer campo de referencia
+            populate: { path: subField }, // Segundo campo de referencia
+          });
+        } else {
+          // Si no hay anidación, solo aplicamos populate directamente
+          query.populate(field);
+        }
+      });
+
+      // Ejecutar la consulta
       const items = await query;
+      console.log('Elementos obtenidos:', items); // Depuración
+
       res.status(200).json({ success: true, data: items });
     } catch (error) {
+      console.error('Error al obtener los elementos:', error); // Depuración
       res
         .status(500)
         .json({ error: `Error obteniendo los elementos: ${error.message}` });

@@ -38,29 +38,7 @@ const createAccount = async (req, res) => {
   }
 };
 
-// Función para obtener todas las cuentas
-const getAllAccounts = async (req, res) => {
-  try {
-    // Obtener todas las cuentas de la base de datos
-    const accounts = await Account.find().populate('user', 'nombre apellido'); // Popula la información del usuario
-
-    // Si no hay cuentas, se responde con un mensaje de "No hay cuentas"
-    if (accounts.length === 0) {
-      return res.status(404).json({ message: 'No hay cuentas disponibles' });
-    }
-
-    // Responder con las cuentas obtenidas
-    res.status(200).json({
-      message: 'Cuentas obtenidas exitosamente',
-      accounts,
-    });
-  } catch (error) {
-    console.error('Error al obtener las cuentas:', error);
-    res.status(500).json({ message: 'Error al obtener las cuentas' });
-  }
-};
-
 module.exports = {
   createAccount,
-  getAllAccounts, // Exportamos la función para obtener todas las cuentas
+
 };

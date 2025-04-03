@@ -1,36 +1,51 @@
-{% extends "index.njk" %} {% block content %}
-<h1 style="color: aliceblue">Dashbsdadsadsadadsoard</h1>
+{% extends "index.njk" %} 
+{% block content %}
+<h1 style="color: aliceblue">Dashboard</h1>
 
 <!-- Contenedor donde se añadirá el botón creado dinámicamente -->
 <div id="modalContainer"></div>
 
 <script type="module">
   import { createModal } from '/js/components/custom/modal/index.js';
-  import { CreateButton } from '/js/components/controls/button.js'; // Importar CreateButton aquí
+  import { CreateButton } from '/js/components/controls/button.js';
+
+  // Función para abrir el segundo modal con tamaño "small"
+  function openSecondModal() {
+    createModal(
+      'Segundo Modal',
+      'Este es un segundo modal dentro del primero.',
+      [{ label: 'Cerrar', style: 'cancel', onClick: () => alert('Cerrando segundo modal') }],
+      'small' // Ahora el segundo modal será "small"
+    );
+  }
 
   // Crear el botón dinámicamente
   const button = CreateButton(
     'Abrir Modal',
     { backgroundColor: '#28a745' },
     () => {
-      // Accion para abrir el modal
+      // Crear un contenedor para el contenido del modal
+      const modalContent = document.createElement('div');
+      modalContent.innerHTML = `<p>Este es el contenido del modal.</p>`;
+
+      // Botón dentro del modal
+      const innerButton = CreateButton(
+        'Abrir Segundo Modal',
+        { backgroundColor: '#ff5733', color: 'white' },
+        openSecondModal
+      );
+
+      modalContent.appendChild(innerButton);
+
+      // Acciones del modal principal
       const actions = [
-        {
-          label: 'Confirmar',
-          style: 'confirm',
-          onClick: () => alert('Confirmado'),
-        },
-        {
-          label: 'Cancelar',
-          style: 'cancel',
-          onClick: () => alert('Cancelado'),
-        },
+        { label: 'Cerrar', style: 'cancel', onClick: () => alert('Cerrando modal principal') }
       ];
 
-      // Llamada a la función para abrir el modal
+      // Abrir el modal principal con tamaño "fullscreen"
       createModal(
         'Título del Modal',
-        'Contenido del modal aquí...',
+        modalContent,
         actions,
         'fullscreen'
       );

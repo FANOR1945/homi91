@@ -4,21 +4,28 @@ import { createModalFooter } from './modalFooter.js';
 import { createOverlay } from './modalOverlay.js';
 import { applyModalStyles } from '../../../styles/components/custom/modalStyles.js';
 
+function generateModalId() {
+  const timestamp = Date.now();
+  const randomId = Math.random().toString(36).substring(2, 7);
+  return `MODAL-${timestamp}-${randomId}`;
+}
+
 export function createModal(title, content, actions, sizeModal) {
-  toggleModal(true, content, title, sizeModal, actions);
+  const modalId = generateModalId();
+  toggleModal(true, content, title, sizeModal, actions, modalId);
 
   // Actualizar el título del modal
-  const modalTitle = document.querySelector('.modal-title');
+  const modalTitle = document.querySelector(`#${modalId} .modal-title`);
   if (modalTitle) {
     modalTitle.textContent = title;
   }
 
   // Crear el pie del modal
-  const modalFooter = createModalFooter(actions);
-  const modalBody = document.querySelector('.modal-body');
+  const modalFooter = createModalFooter(actions, modalId); // Ahora pasamos el modalId para que se pueda cerrar
+  const modalBody = document.querySelector(`#${modalId} .modal-body`);
 
   // Limpiar el footer antes de agregar uno nuevo
-  const existingFooter = document.querySelector('.modal-footer');
+  const existingFooter = document.querySelector(`#${modalId} .modal-footer`);
   if (existingFooter) {
     existingFooter.innerHTML = ''; // Limpiar el contenido anterior
     existingFooter.appendChild(modalFooter); // Agregar los botones nuevos
@@ -27,22 +34,27 @@ export function createModal(title, content, actions, sizeModal) {
   }
 }
 
-export function toggleModal(isOpen, content = '', title = '', sizeModal) {
-  console.log('sizeModal', sizeModal); // Depuración
-
-  let modal = document.getElementById('custom-modal');
+export function toggleModal(
+  isOpen,
+  content = '',
+  title = '',
+  sizeModal,
+  actions,
+  modalId
+) {
+  let modal = document.getElementById(modalId);
 
   // Si el modal no existe, crearlo
   if (!modal) {
     modal = document.createElement('div');
-    modal.id = 'custom-modal';
+    modal.id = modalId;
 
     const overlay = createOverlay(); // Crear la superposición
     const modalContent = document.createElement('div');
     modalContent.classList.add('modal-content');
 
     // Crear el encabezado
-    const modalHeader = createModalHeader();
+    const modalHeader = createModalHeader(modalId, title);
     modalContent.appendChild(modalHeader);
 
     // Crear el cuerpo del modal
@@ -59,10 +71,12 @@ export function toggleModal(isOpen, content = '', title = '', sizeModal) {
     document.body.appendChild(modal);
 
     // Aplicar los estilos con el tamaño dinámico
-    applyModalStyles(modal, modalContent, overlay, sizeModal); // Aquí pasamos sizeModal correctamente
+    applyModalStyles(modal, modalContent, overlay, sizeModal);
 
     // Añadir event listener para cerrar cuando se hace clic fuera del modal
-    overlay.addEventListener('click', () => toggleModal(false)); // Cerrar al hacer clic en el overlay
+    overlay.addEventListener('click', () =>
+      toggleModal(false, '', '', sizeModal, actions, modalId)
+    );
   }
 
   // Mostrar/Ocultar el modal
@@ -71,7 +85,6 @@ export function toggleModal(isOpen, content = '', title = '', sizeModal) {
   const modalContent = modal.querySelector('.modal-content');
 
   if (isOpen) {
-    // Sincronizar animación de la superposición (overlay) y el contenido
     setTimeout(() => {
       overlay.style.opacity = '1'; // El overlay aparece suavemente
     }, 10);
@@ -94,7 +107,6 @@ export function toggleModal(isOpen, content = '', title = '', sizeModal) {
   const modalBody = modal.querySelector('.modal-body');
   modalBody.innerHTML = ''; // Limpiar contenido previo
 
-  // Asegurarse de que el contenido no sea una cadena, sino un nodo HTML
   if (content instanceof HTMLElement) {
     modalBody.appendChild(content);
   } else {

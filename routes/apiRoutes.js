@@ -62,7 +62,7 @@ router.get('/routes', (req, res) => {
   const filteredRoutes = filterRoutes(routesData.routes, user);
 
   // Imprimir las rutas y subrutas filtradas en la consola
-  console.log('Rutas filtradas:', JSON.stringify(filteredRoutes, null, 2));
+  // console.log('Rutas filtradas:', JSON.stringify(filteredRoutes, null, 2));
 
   // Devolver las rutas filtradas
   res.json({ routes: filteredRoutes });

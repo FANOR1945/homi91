@@ -1,7 +1,6 @@
 // public/config.js
 window.env = {
-  BASE_URL_SOCKET:
-    'https://5000-fanor19481956-nunjucks-jqhf83bne53.ws-us117.gitpod.io',
+  BASE_URL_SOCKET: 'http://localhost:7000',
   API_URL: 'https://api.example.com',
   DEBUG: true,
   NODE_ENV: 'development',
@@ -17,6 +16,5 @@ window.env = {
   APP_LICENSE: 'MIT License',
   APP_LICENSE_URL: 'https://opensource.org/licenses/MIT',
   APP_COPYRIGHT_YEAR: new Date().getFullYear(),
-  BASE_URL_SOCKET:
-    'ws://5000-fanor19481956-nunjucks-jqhf83bne53.ws-us117.gitpod.io',
-};
+  BASE_URL_SOCKET: 'ws://localhost:7000'
+}

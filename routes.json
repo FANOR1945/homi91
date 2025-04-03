@@ -68,7 +68,7 @@
       "roleAlias": ["admin", "doctor"]
     },
     {
-      "path": "/config",
+      "path": "/configuration",
       "title": "Configuración",
       "view": "pages/privatePages/config.njk",
       "private": true,
@@ -154,6 +154,14 @@
       "private": true,
       "roleAlias": ["admin", "doctor"]
     },
+    {
+      "path": "/permissions",
+      "title": "Permisos",
+      "view": "pages/privatePages/permission.njk",
+      "private": true,
+      "roleAlias": ["admin", "doctor"]
+    },
+
     {
       "path": "/accounts",
       "title": "Cuentas",

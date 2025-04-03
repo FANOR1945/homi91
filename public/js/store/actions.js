@@ -15,3 +15,6 @@ export function updateItem(_id, updates) {
 export function deleteItem(_id) {
   store.dispatch({ type: 'DELETE', payload: { _id } });
 }
+export function deleteItemsBulk(ids) {
+  store.dispatch({ type: 'DELETE_BULK', payload: { ids } });
+}

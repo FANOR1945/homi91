@@ -19,8 +19,9 @@ export function applySidebarStyles(
   side.style.zIndex = '1000';
   //padding
   side.style.padding = ' 10px';
+  side.style.border='1px solid white'
 
-  side.style.backgroundColor = '#130242';
+  side.style.backgroundColor = 'red';
   side.style.flexDirection = 'column';
   side.style.transform = isSidebarOpen ? 'translateX(0)' : 'translateX(-270px)'; // Mostrar si está abierto
 

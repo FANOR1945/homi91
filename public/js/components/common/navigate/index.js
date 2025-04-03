@@ -1,28 +1,31 @@
-import { store } from '../../../store/index.js';
-import { applyHoverEffect } from '../../../utils/hoverEffect.js';
-import { loadPageContent } from '../../../utils/storageUtils.js';
-import { createToggleIcon } from '../../custom/toogleIcon.js';
-import { createIcon } from '../icon.js';
-import { createDropdownLinkNavigate } from './dropdownLink.js'; // Importar el dropdown
-import { toggleElement } from './utils/index.js';
+import { addLinksToElement } from './dropdwnNavigate/addLinksToElement.js';
 
 export function setupNavbar(routes) {
-  const menuIcon = document.getElementById('menu-icon');
   const menu = document.getElementById('menu');
   const navbar = document.getElementById('navbar');
   const content = document.getElementById('content');
   const footer = document.getElementById('footer');
-  const isMobile = window.innerWidth <= 768;
+  const menuIcon = document.getElementById('menu-icon');
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
 
-  if (!menu || !navbar || !footer || !content) {
-    console.error(
-      '❌ Error: No se encontró el menu, navbar, footer o content.'
-    );
+  if (!menu || !navbar || !footer || !content || !menuIcon) {
+    console.error('❌ Error: No se encontró un elemento necesario.');
     return;
   }
 
-  // Configuración de la navbar
+  function updateMenuVisibility() {
+    const isMobile = window.innerWidth <= 768;
+    menu.style.display = !isAuthenticated&&isMobile ? 'none' : 'flex';
+
+    // Ocultar o mostrar menuIcon dependiendo de la autenticación y el tamaño de pantalla
+    if (isMobile) {
+      menuIcon.style.display = 'block';
+    } else {
+      menuIcon.style.display = isAuthenticated ? 'block' : 'none';
+    }
+  }
+
+  // Configurar estilos de navbar
   navbar.style.display = 'flex';
   navbar.style.alignItems = 'center';
   navbar.style.justifyContent = 'space-between';
@@ -30,95 +33,26 @@ export function setupNavbar(routes) {
   navbar.style.position = 'sticky';
   navbar.style.top = '0';
   navbar.style.width = '100%';
-  navbar.style.backgroundColor = '#130242';
+  navbar.style.backgroundColor = 'red';
   navbar.style.zIndex = '1000';
+  navbar.style.border = '1px solid white';
 
-  // Condición para mostrar el ícono del menú:
-  // 1. En dispositivos móviles siempre se muestra.
-  // 2. En dispositivos de escritorio, solo se muestra si el usuario está autenticado.
-  if (isMobile) {
-    menuIcon.style.display = 'block'; // Siempre mostrar el ícono de menú en móvil
-  } else {
-    if (isAuthenticated) {
-      menuIcon.style.display = 'block'; // Mostrar el ícono de menú si está autenticado
-    } else {
-      menuIcon.style.display = 'none'; // Ocultar el ícono de menú si no está autenticado
-    }
-  }
+  // Ajustar visibilidad del menú en función del tamaño de pantalla
+  updateMenuVisibility();
+  window.addEventListener('resize', updateMenuVisibility);
 
-  // Inicialmente ocultar el menú
-  let isSidebarOpen = !isMobile && !isAuthenticated;
+  // 🔹 Agregar enlaces al menú
+  const linksContainer = document.createElement('div');
+  linksContainer.style.display = 'flex';
+  linksContainer.style.flexDirection = 'row';
+  linksContainer.style.border = '2px solid white';
+  linksContainer.style.padding = '10px';
+  linksContainer.style.backgroundColor = '#1A1A2E';
+  linksContainer.style.borderRadius = '8px';
+  linksContainer.style.marginRight = '15px';
 
-  function setIsSidebarOpen(status) {
-    isSidebarOpen = status;
-  }
-
-  // 🟢 Abrir/Cerrar menú lateral usando toggleElement
-  menuIcon.addEventListener('click', function () {
-    toggleElement(menu, content, isMobile, isSidebarOpen, setIsSidebarOpen);
-  });
-
-  // Agregar enlaces al menú
-  addLinksToMenu(routes, navbar, isMobile);
+  menu.appendChild(linksContainer);
+  addLinksToElement(routes, linksContainer, false, 'navbar-link');
 
   console.log('✅ Navbar y menú configurados correctamente.');
-}
-
-function addLinksToMenu(routes, navbar, isMobile) {
-  routes.forEach((route) => {
-    const link = document.createElement('a');
-    link.href = route.path;
-    link.style.color = 'white';
-    link.style.textDecoration = 'none';
-    link.style.fontSize = '18px';
-    link.style.padding = '5px';
-    link.style.display = 'inline-block';
-    link.style.position = 'relative';
-
-    // Crear el contenedor 'row' solo una vez para el ícono y el texto
-    const rowContainer = document.createElement('div');
-    rowContainer.style.display = 'flex'; // Usar flexbox para alinear los elementos
-    rowContainer.style.alignItems = 'center'; // Alinear verticalmente
-    rowContainer.style.flexDirection = 'row'; // Alinear horizontalmente (predeterminado)
-
-    // Crear el ícono usando la nueva función
-    const iconContainer = createIcon(route.icon, 24); // Pasamos el tamaño y el ícono
-
-    // Crear el texto del enlace
-    const textContainer = document.createElement('span');
-    textContainer.textContent = route.title;
-    textContainer.style.fontSize = '18px'; // Tamaño del texto
-    textContainer.style.color = 'white'; // Color del texto
-
-    // Añadir el ícono y el texto al contenedor 'row'
-    rowContainer.appendChild(iconContainer);
-    rowContainer.appendChild(textContainer);
-
-    // Añadir el contenedor 'row' al enlace
-    link.appendChild(rowContainer);
-
-    applyHoverEffect(link);
-
-    // Si la ruta tiene subrutas, las agregamos como un dropdown
-    if (route.subroutes && route.subroutes.length > 0) {
-      const dropdown = createDropdownLinkNavigate(route);
-      navbar.appendChild(dropdown);
-    } else {
-      // Si la ruta no tiene subrutas, solo añadimos el enlace
-      navbar.appendChild(link);
-    }
-
-    // Cuando se hace clic en un enlace, se cierra el menú solo si es móvil o si el menú está en formato columna
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
-      loadPageContent(route.path);
-
-      // Cerrar el menú si es móvil o si el menú está en formato columna
-      if (isMobile) {
-        menu.style.display = 'none'; // Ocultar el menú
-        content.style.marginLeft = '0'; // Asegurarse de que el contenido ocupe el 100% del ancho
-      }
-    });
-  });
 }

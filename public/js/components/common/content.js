@@ -7,7 +7,7 @@ export function setupContent() {
 
   // content.style.border = '3px solid red';
   content.style.textAlign = 'center';
-  content.style.backgroundColor = '#130242';
+  content.style.backgroundColor = 'transparent';
   content.style.padding = '0px 10px';
   //margin
 }

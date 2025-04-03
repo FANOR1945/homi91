@@ -1,16 +1,11 @@
-// src/components/sidebar/setupSidebar.js
-import { store } from '../../../store/index.js';
 import { applySidebarStyles } from '../../../styles/components/common/sidebarStyles.js';
 import { addLinksToElement } from './dropdwnNavigate/addLinksToElement.js';
-
 
 // Importar las funciones de sidebarActions
 import {
   closeElement,
   openElement,
- 
   setupResize,
- 
   toggleElement,
 } from './utils/index.js';
 
@@ -30,6 +25,7 @@ export function setupSidebar(routes) {
 
   // 📌 Manejar clic en el botón de menú
   menuIcon.addEventListener('click', () => {
+    console.log('Clic en el icono del menú');
     toggleElement(side, content, isMobile, isSidebarOpen, setIsSidebarOpen);
   });
 
@@ -39,6 +35,7 @@ export function setupSidebar(routes) {
   } else {
     console.log('Usuario no autenticado, no se aplica el resize.');
   }
+
   // 📌 Aplicar estilos iniciales y agregar enlaces
   addLinksToElement(routes, side, isMobile, setIsSidebarOpen, 'sidebar-link');
 
@@ -55,7 +52,8 @@ export function setupSidebar(routes) {
   // 🔴 NUEVO: CERRAR SIDEBAR SI SE HACE CLIC EN UN ENLACE EN MÓVIL
   document.querySelectorAll('.sidebar-link').forEach((link) => {
     link.addEventListener('click', () => {
-      if (isMobile) {
+      console.log('Clic en un enlace del sidebar');
+      if (!isMobile) {
         closeElement(side, content, isMobile, setIsSidebarOpen);
       } else {
         openElement(side, content, isMobile, setIsSidebarOpen);

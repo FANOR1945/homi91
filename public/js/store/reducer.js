@@ -27,9 +27,16 @@ export function updateItem(state, payload) {
 
 // c. Función para eliminar un ítem
 export function deleteItem(state, payload) {
-  const updatedItems = state.filter((item) => item.id !== payload.id);
-  // Guardar los items para la ruta actual en localStorage
+  const updatedItems = state.filter((item) => item._id !== payload._id); // Usar _id en lugar de id
   setItemsForPath(state.currentPath, updatedItems);
+  return updatedItems;
+}
+
+// Función para eliminar múltiples ítems
+export function deleteItemsBulk(state, payload) {
+  const updatedItems = state.filter((item) => !payload.ids.includes(item._id));
+  setItemsForPath(state.currentPath, updatedItems);
+  
   return updatedItems;
 }
 

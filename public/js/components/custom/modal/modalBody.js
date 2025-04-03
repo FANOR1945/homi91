@@ -15,6 +15,7 @@ export function createModalBody(content) {
   // Estilos del cuerpo del modal
   Object.assign(modalBody.style, {
     padding: '20px',
+
   });
 
   return modalBody;

@@ -31,7 +31,7 @@ export function setupFooter(isPublic = false) {
         'Download',
         'View Statistics',
         'Privacy Settings',
-        'Admin Dashboard',
+    
         'Log Out',
       ];
 

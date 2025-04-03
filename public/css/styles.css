@@ -7,6 +7,8 @@
 @import './components/card.css';
 @import './components/common/spinner.css';
 @import './components/custom/customCard.css';
+@import './components/common/chekbox.css';
+@import './components/common/panel.css';
 
 body {
   margin: 0;

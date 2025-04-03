@@ -24,7 +24,8 @@ const bulkDeleteModels = async (models) => {
 
 // Ejemplo de uso
 const User = require('../models/userModel'); // Importar el modelo User
+const permissionModel = require('../models/permissionModel');
 
-const modelsToDelete = [User]; // Array de modelos a limpiar
+const modelsToDelete = [permissionModel]; // Array de modelos a limpiar
 
 bulkDeleteModels(modelsToDelete); // Llamar a la función para eliminar documentos
