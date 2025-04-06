@@ -27,14 +27,14 @@ router.put('/update-user/:id', updateItem(User)); // Actualizar user
 router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
 
 //roles
-router.get('/getAll-role', getAllItems(Role,['permisos'])); // Obtener todos los users
+router.get('/getAll-role', getAllItems(Role, ['permisos'])); // Obtener todos los users
 //permission
 router.get('/getAll-permission', getAllItems(permissionModel)); // Obtener todos los users
 router.delete('/permission/:id/delete', deleteItem(permissionModel)); // Eliminar roles
 //eliminar roles
 router.delete('/role/:id/delete', deleteItem(Role)); // Eliminar roles
 //accounts
-router.get('/getAll-account',   getAllItems(User, [ 'cuentas']))
+router.get('/getAll-account', getAllItems(User, ['cuentas']));
 // Rutas CRUD para specialties
 router.post('/create-specialty', createItem(Specialty)); // Create specialty
 router.get('/getAll-specialty', getAllItems(Specialty, ['servicios'])); // Obtener todas las specialties
@@ -49,10 +49,10 @@ router.get('/service/:id', getItemById(Service)); // Obtener service por ID
 router.put('/update-service/:id', updateItem(Service)); // Actualizar service
 router.delete('/service/:id/delete', deleteItem(Service)); // Eliminar service
 
-
 //bulk
 
 router.post('/user/delete-bulk', deleteItemsBulk(User));
 router.post('/specialty/delete-bulk', deleteItemsBulk(Specialty));
 router.post('/permission/delete-bulk', deleteItemsBulk(permissionModel));
+router.post('/role/delete-bulk', deleteItemsBulk(Role));
 module.exports = router;

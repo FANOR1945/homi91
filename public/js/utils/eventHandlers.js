@@ -4,7 +4,7 @@ import {
   updateItem,
   deleteItem,
   deleteItemsBulk,
-} from '../store/actions.js';
+} from '../actions/dispatchActions.js';
 import {
   deleteItemFromAPI,
   deleteItemsFromAPI,
@@ -13,6 +13,7 @@ import {
 import { showConfirmationModal } from './modalHelpers.js';
 import { toggleModal } from '../components/custom/modal/index.js';
 import { updateSelectedCount } from './checkboks.js';
+import { store } from '../store/index.js';
 
 // 🛠️ Función para actualizar un ítem
 export function handleUpdate(_id) {
@@ -46,32 +47,39 @@ export function handleDelete(apiEndpoint, _id) {
     'small'
   );
 }
-export async function handleBulkDelete(apiEndpoint, selectedItems) {
-  console.log('selectedItems', selectedItems);
+export async function handleBulkDelete(selectedItems) {
+  const { apiEndpoint } = store.getState().pageData;
+  console.log(apiEndpoint);
   const idsToDelete = selectedItems.map((item) => item._id);
-  console.log(idsToDelete);
+  console.log('🗑️ IDs a eliminar:', idsToDelete);
 
-  if (idsToDelete.length === 0) return; // Evitar ejecución si no hay ítems
+  if (idsToDelete.length === 0) {
+    console.warn('⚠️ No hay ítems seleccionados para eliminar.');
+    return;
+  }
 
   showConfirmationModal(
     'Eliminar múltiples ítems',
     '¿Seguro que quieres eliminar estos ítems?',
     async () => {
-      const success = await deleteItemsFromAPI(apiEndpoint, idsToDelete);
-      if (success) {
-        deleteItemsBulk({ ids: idsToDelete });
+      try {
+        const success = await deleteItemsFromAPI(apiEndpoint, idsToDelete);
 
-        // 🚨 NO recargar la API, solo eliminar del DOM
-        selectedItems.forEach((item) => {
-          const row = document.querySelector(`[data-id="${item._id}"]`);
-          if (row) {
-            row.remove();
-          }
-        });
+        if (success) {
+          deleteItemsBulk({ ids: idsToDelete });
 
-        updateSelectedCount();
-        loadItemsFromAPI(apiEndpoint), // 🔄 Cargar lista
-          toggleModal(false); // Cerrar el modal sin recargar la API
+          // Eliminar visualmente del DOM
+          selectedItems.forEach((item) => {
+            const row = document.querySelector(`[data-id="${item._id}"]`);
+            if (row) row.remove();
+          });
+
+          updateSelectedCount();
+
+          toggleModal(false);
+        }
+      } catch (error) {
+        console.error('❌ Error al eliminar ítems:', error);
       }
     },
     'small'

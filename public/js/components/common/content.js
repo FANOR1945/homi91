@@ -2,7 +2,7 @@
 export function setupContent() {
   const content = document.getElementById('content');
   //overflow
-  content.style.overflow = 'auto';
+
   content.style.bottom = '0';
 
   content.style.border = '3px solid red';

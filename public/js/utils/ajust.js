@@ -1,26 +1,32 @@
 import { setupNavbar } from '../components/common/navigate/index.js';
 import { setupSidebar } from '../components/common/navigate/sidebar.js';
-
 export function adjustContent() {
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
   const content = document.getElementById('content');
-  const menu = document.getElementById('menu');
+  const sidebar = document.getElementById('side'); // El sidebar a la izquierda
 
-  if (!navbar || !footer || !content || !menu) {
+  if (!navbar || !footer || !content || !sidebar) {
     console.warn('❌ Uno o más elementos no fueron encontrados.');
     return;
   }
 
+  // Obtener las alturas del navbar y footer
   const navbarHeight =
     navbar.style.display === 'none' ? 0 : navbar.offsetHeight;
   const footerHeight = footer.offsetHeight;
 
+  // Calcular la altura disponible para el contenido (restando navbar y footer)
   const availableHeight = window.innerHeight - (navbarHeight + footerHeight);
 
+  // Aplicar la altura disponible al contenido
   content.style.height = `${availableHeight}px`;
   content.style.overflow = 'auto';
+
+  // Ajustar el contenido para que se acomode a la derecha del sidebar
+  content.style.marginLeft = `${sidebarWidth}px`; // El contenido comienza después del sidebar
 }
+
 export function adjustModalContent() {
   const modal = document.getElementById('custom-modal');
   const modalHeader = document.getElementById('.modal-header');

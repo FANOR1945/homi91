@@ -1,6 +1,15 @@
 <div id="data-container"></div>
-<!-- Pasar `apiEndpoint` directamente al script -->
+
 <script type="module">
   import { initApp } from '/js/app.js';
-  initApp('{{ apiEndpoint|lower }}');
+  import { store } from '/js/store/index.js';
+
+  // Asegurarse de que el DOM esté cargado antes de ejecutar el código
+  const apiEndpoint = '{{ apiEndpoint|lower }}';
+
+  // // Guardar el apiEndpoint en localStorage
+  // localStorage.setItem('apiEndpoint', apiEndpoint);
+
+  // Llamar a la función initApp con el apiEndpoint
+  initApp(apiEndpoint);
 </script>

@@ -1,11 +1,11 @@
 import { renderItems } from '../../app.js';
+import { store } from '../../store/index.js';
 import { updateSelectedCount } from '../../utils/checkboks.js';
 import { handleBulkDelete } from '../../utils/eventHandlers.js';
 
-
 let panel;
 
-export function createPanel(apiEndpoint) {
+export function createPanel() {
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
 
@@ -55,27 +55,28 @@ export function createPanel(apiEndpoint) {
       svg: '📥',
       action: () => console.log('Descargar clickeado'),
     },
-{
-  name: 'Eliminar',
-  svg: '🗑️',
-  action: () => {
-    const selectedRows = document.querySelectorAll('.selectable-row.selected');
-    if (selectedRows.length > 0) {
-      const selectedItems = [];
-      selectedRows.forEach(row => {
-        const itemId = row.getAttribute('data-id');
-        const itemData = { _id: itemId }; // o agrega más datos según tu estructura
-        selectedItems.push(itemData);
-      });
+    {
+      name: 'Eliminar',
+      svg: '🗑️',
+      action: () => {
+        const selectedRows = document.querySelectorAll(
+          '.selectable-row.selected'
+        );
+        if (selectedRows.length > 0) {
+          const selectedItems = [];
+          selectedRows.forEach((row) => {
+            const itemId = row.getAttribute('data-id');
+            const itemData = { _id: itemId }; // o agrega más datos según tu estructura
+            selectedItems.push(itemData);
+          });
 
-      // Llamamos a la función de eliminación en masa pasando los ítems seleccionados
-      handleBulkDelete(apiEndpoint, selectedItems);
-    } else {
-      console.log("No hay filas seleccionadas para eliminar.");
-    }
-  },
-},
-
+          // Llamamos a la función de eliminación en masa pasando los ítems seleccionados
+          handleBulkDelete(selectedItems);
+        } else {
+          console.log('No hay filas seleccionadas para eliminar.');
+        }
+      },
+    },
 
     {
       name: 'Ajustes',
@@ -143,5 +144,5 @@ export function openPanel() {
 
 export function closePanel() {
   if (panel) panel.style.right = '-60px';
-  renderItems(true,false)
+  renderItems(true, false);
 }

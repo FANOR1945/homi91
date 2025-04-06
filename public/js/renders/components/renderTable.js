@@ -11,6 +11,7 @@ export function renderTable(
   allowedKeys = [],
   isSelecting = false
 ) {
+  console.log('itemsComponentRender', items);
   if (!Array.isArray(items) || items.length === 0) {
     console.warn('No hay ítems para mostrar en la tabla.');
     container.innerHTML = '<p>Aún no hay datos disponibles.</p>';
@@ -162,9 +163,6 @@ function generateActions(id) {
     <button class="update-btn" data-id="${id}">✏️</button>
     <button class="delete-btn" data-id="${id}">🗑️</button>
   `;
-
- 
-
 
   return actionsContainer;
 }

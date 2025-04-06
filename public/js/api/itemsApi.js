@@ -1,8 +1,9 @@
 import { store } from '../store/index.js';
 import { apiFetch } from './apiFetch.js';
-import { logout } from '../store/actions.js';
+
 import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
+import { deleteCookie, logoutDispatch } from '../actions/dispatchActions.js';
 export async function deleteItemFromAPI(apiEndpoint, itemId) {
   try {
     const response = await apiFetch(
@@ -45,6 +46,7 @@ export async function loadItemsFromAPI(apiEndpoint) {
 }
 
 export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
+  console.log('Deleting items from API'.apiEndpoint);
   console.log('itemsIds', itemIds);
   try {
     const response = await apiFetch(
@@ -73,11 +75,18 @@ export async function logoutFromAPI() {
     console.log('Respuesta API logout:', response);
 
     if (response?.success) {
-      store.dispatch(logout()); // Dispara la acción de logout
+      logoutDispatch();
 
       // Carga la página de login sin recargar todo el sitio
       await loadPageContent('/login', true);
       await fetchRoutes();
+
+      // Limpiar el estado relacionado con la sesión
+      localStorage.removeItem('jwt');
+      localStorage.removeItem('isAuthenticated');
+      localStorage.removeItem('userRoles');
+      localStorage.removeItem('items');
+      deleteCookie('jwt');
     } else {
       throw new Error(response?.error || 'No se pudo salir de la sesión.');
     }

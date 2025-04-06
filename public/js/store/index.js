@@ -1,18 +1,21 @@
-// store.js
-import {
-  getItemsForPath,
-  initialState,
-  rootReducer,
-  setItemsForPath,
-} from './reducer.js';
-export function createStore(reducer) {
-  const savedPath = localStorage.getItem('currentPath') || '/';
-  const itemsForPath = getItemsForPath(savedPath);
+// // store.js
 
-  let state = {
-    currentPath: savedPath,
-    items: itemsForPath, // Asegúrate de que `itemsForPath` contiene datos válidos
-  };
+// import { initialState } from '../reducers/initialState.js';
+// import { createStore } from './createStore.js';
+
+// export const store = createStore(rootReducer, initialState);
+
+// store.js
+// import { getItemsForPath, setItemsForPath } from '../actions/index.js';
+// import rootReducer from '../reducers/index.js';
+// import { initialState } from '../reducers/initialState.js';
+// store.js
+
+import rootReducer from '../reducers/index.js';
+import { getItemsForPath, setItemsForPath } from '../actions/index.js';
+
+export function createStore(reducer) {
+  let state = {};
 
   const listeners = [];
 
@@ -22,7 +25,7 @@ export function createStore(reducer) {
 
   function dispatch(action) {
     state = reducer(state, action);
-    setItemsForPath(state.currentPath, state.items); // Actualiza los items
+    setItemsForPath(state); // Actualiza los items
     listeners.forEach((listener) => listener());
   }
 
@@ -37,4 +40,4 @@ export function createStore(reducer) {
   };
 }
 
-export const store = createStore(rootReducer, initialState);
+export const store = createStore(rootReducer);

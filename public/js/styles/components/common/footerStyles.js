@@ -9,7 +9,7 @@ export function applyFooterStyles(footer) {
 
   // Contenedor principal
   const footerContainer = document.createElement('div');
-  footerContainer.style.maxWidth = '1200px';
+
   footerContainer.style.margin = '0 auto';
   footerContainer.style.display = 'flex';
   footerContainer.style.flexWrap = 'wrap';

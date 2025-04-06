@@ -1,5 +1,3 @@
-// sidebarStyles.js
-
 export function applySidebarStyles(
   side,
   content,
@@ -9,41 +7,45 @@ export function applySidebarStyles(
   isMobile,
   isAuthenticated
 ) {
-  side.style.position = 'fixed'; // Sidebar siempre fijo en la pantalla
-  side.style.left = '0'; // Sidebar alineado a la izquierda
-  side.style.width = '250px'; // Ancho fijo
-  side.style.top = `${navbar.offsetHeight}px`;
-
-  // Ajustar la altura sin exceder la pantalla
-  side.style.height = `calc(100vh - ${
-    navbar.offsetHeight + footer.offsetHeight
-  }px)`;
-
-  side.style.zIndex = '1000';
-  side.style.padding = '10px';
+  // Establecer la transición más rápida si no está autenticado
+  const transitionSpeed = isAuthenticated ? '0.3s' : '0.1s'; // Más rápido si no autenticado
+  // Lógica en escritorio (sidebar sticky)
+  side.style.top = `${navbar.navbarHeight}px`; // Colocar el sidebar debajo del navbar
+  // Estilos base del sidebar
+  side.style.width = '250px';
+  side.style.left = '0';
+  side.style.padding = '8px';
   side.style.border = '3px solid yellow';
   side.style.backgroundColor = '#130242';
   side.style.flexDirection = 'column';
+  side.style.borderRight = '2px solid yellow';
+  side.style.overflow = 'auto';
 
-  // Asegurar el desplazamiento correcto dentro del sidebar
-  side.style.overflowY = 'auto'; // Habilita scroll si hay contenido extra
-  side.style.overflowX = 'hidden'; // Evita desplazamiento horizontal
+  // Aplicar la transición
+  side.style.transition = `transform ${transitionSpeed} ease`;
+  content.style.transition = `margin-left ${transitionSpeed} ease`;
 
-  // Aplicar transformación para ocultar o mostrar el sidebar
-  side.style.transition = 'transform 0.3s ease'; // Animación suave
-
-  // Mover el contenido en escritorio
-  if (isMobile || !isSidebarOpen) {
-    content.style.marginLeft = '0'; // El contenido no se moverá en móviles
-  } else if (isAuthenticated) {
-    content.style.marginLeft = '270px'; // Mover el contenido en escritorio
+  // Control de visibilidad coy transición del sidebar
+  if (isAuthenticated) {
+    // Si está autenticado, controlar la visibilidad del sidebar
+    side.style.transform = isSidebarOpen
+      ? 'translateX(0)'
+      : 'translateX(-100%)';
   } else {
-    side.style.transform = 'translateX(-270px)'; // Sidebar oculto
-    content.style.marginLeft = '0'; // El contenido no se moverá en escritorio
+    // Si no está autenticado, ocultar el sidebar rápidamente
+    side.style.transform = 'translateX(-100%)'; // Sidebar fuera de la vista
+    content.style.marginLeft = '0'; // El contenido no tiene margen
   }
 
-  console.log(
-    'applySidebarStyles: content.style.marginLeft',
-    content.style.marginLeft
-  );
+  // Lógica en móvil
+  if (isMobile) {
+    side.style.position = 'fixed'; // El sidebar es fijo en móviles
+
+    content.style.marginLeft = '0'; // El contenido no tiene margen en móviles
+  } else {
+    // side.style.position = 'absolute';
+
+    // El sidebar es fijo en móviles
+    content.style.marginLeft = isSidebarOpen ? `${sidebarWidth + 20}px` : '0'; // El contenido se ajusta al sidebar
+  }
 }

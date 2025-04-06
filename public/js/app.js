@@ -4,10 +4,12 @@ import { store } from './store/index.js';
 import { renderTable } from './renders/components/renderTable.js';
 import { renderCards } from './renders/components/renderCards.js';
 import { openPanel, createPanel } from './components/common/panel.js';
+import { setApiEndpoint } from './actions/dispatchActions.js';
 
 // Función modular de renderizado con header y Panel Lateral
 export function renderItems(isTableView, isSelecting = false) {
-  const items = store.getState().items;
+  const { items } = store.getState().pageData; // 🔥 accede al array real
+
   const container = document.getElementById('data-container');
 
   if (!container) return;
@@ -102,14 +104,12 @@ export function renderItems(isTableView, isSelecting = false) {
 // Función de inicialización
 export function initApp(apiEndpoint) {
   console.log('API Endpoint:', apiEndpoint);
-
+  setApiEndpoint(apiEndpoint);
   setupEventListeners(apiEndpoint);
   loadItemsFromAPI(apiEndpoint);
 
   // Render inicial en vista tabla
   renderItems(true);
-
-  createPanel(apiEndpoint);
 
   // Suscribirse a cambios en el store
   store.subscribe(() => renderItems(true));

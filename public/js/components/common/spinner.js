@@ -4,8 +4,8 @@ export function showSpinner() {
   const footer = document.getElementById('footer');
   const side = document.getElementById('side'); // Sidebar
 
-  const navbarHeight = navbar ? navbar.offsetHeight : 0;
-  const footerHeight = footer ? footer.offsetHeight : 0;
+  const navbarHeight = navbar.offsetHeight;
+  const footerHeight = footer.offsetHeight;
   const sideWidth = side ? side.offsetWidth : 0; // Ancho del sidebar
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   // Calcular altura disponible
@@ -29,7 +29,7 @@ export function showSpinner() {
   });
 
   // Si el ancho de la ventana es mayor a 768px, restamos el ancho del sidebar
-  if (window.innerWidth > 768 &&isAuthenticated) {
+  if (window.innerWidth > 768 && isAuthenticated) {
     overlay.style.left = `${sideWidth}px`; // Inicia después del sidebar
     overlay.style.width = `calc(100% - ${sideWidth}px)`; // Resta el ancho del sidebar
   }

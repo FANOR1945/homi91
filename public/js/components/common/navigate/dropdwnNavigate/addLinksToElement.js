@@ -1,9 +1,10 @@
 import { createLinkContainer } from './linkContainer.js';
-import { store } from '../../../../store/index.js';
+
 import { loadPageContent } from '../../../../utils/storageUtils.js';
 import { setActiveLink } from '../../../../utils/hoverEffect.js';
 import { closeElement } from '../utils/index.js';
 import { closeParentMenus } from './closeParenthSubMenus.js';
+import { setCurrentPath } from '../../../../actions/dispatchActions.js';
 
 /**
  * Agrega los enlaces a un contenedor de elementos.
@@ -30,8 +31,8 @@ export function addLinksToElement(
     );
     element.appendChild(linkContainer);
 
-    // Depuración: Verifica si arrowIcon fue creado correctamente
-    console.log('arrowIcon creado:', arrowIcon);
+    // // Depuración: Verifica si arrowIcon fue creado correctamente
+    // console.log('arrowIcon creado:', arrowIcon);
 
     if (route.subroutes?.length) {
       const subroutesContainer = document.createElement('div');
@@ -53,8 +54,8 @@ export function addLinksToElement(
       element.appendChild(subroutesContainer);
 
       linkContainer.addEventListener('click', (e) => {
-        console.log('Elemento clickeado:', e.target);
-        console.log('arrowIcon:', arrowIcon);
+        // console.log('Elemento clickeado:', e.target);
+        // console.log('arrowIcon:', arrowIcon);
 
         if (e.target === arrowIcon) {
           console.log('Clic en la flecha detectado.');
@@ -78,7 +79,7 @@ export function addLinksToElement(
           );
         } else {
           e.preventDefault();
-          store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
+          setCurrentPath(route.path);
           loadPageContent(route.path);
           setActiveLink(linkContainer, route.path, `.${elementLink}`);
           if (isMobile) closeElement(side, content, isMobile, setIsOpen);
@@ -88,13 +89,13 @@ export function addLinksToElement(
       });
     } else {
       linkContainer.addEventListener('click', (e) => {
-        console.log('Clic en enlace sin subrutas:', route.path);
+        // console.log('Clic en enlace sin subrutas:', route.path);
         e.preventDefault();
 
         // Cierra todos los submenús abiertos antes de cambiar la ruta
         closeParentMenus(linkContainer);
 
-        store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
+        setCurrentPath(route.path);
         loadPageContent(route.path);
         setActiveLink(linkContainer, route.path, `.${elementLink}`);
 

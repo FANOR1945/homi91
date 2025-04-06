@@ -1,13 +1,10 @@
+import { setSidebarOpen } from '../../../reducers/sidebarReducer.js';
+import { store } from '../../../store/index.js';
 import { applySidebarStyles } from '../../../styles/components/common/sidebarStyles.js';
 import { addLinksToElement } from './dropdwnNavigate/addLinksToElement.js';
 
 // Importar las funciones de sidebarActions
-import {
-  closeElement,
-  openElement,
-  setupResize,
-  toggleElement,
-} from './utils/index.js';
+import { setupResize, toggleElement } from './utils/index.js';
 
 export function setupSidebar(routes) {
   const side = document.getElementById('side');
@@ -15,18 +12,22 @@ export function setupSidebar(routes) {
   const content = document.getElementById('content');
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
+  const state = store.getState().sidebar || {};
+  const isMobile = window.innerWidth <= 768;
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-  let isMobile = window.innerWidth <= 768;
-  let isSidebarOpen = !isMobile; // En escritorio abierto, en móvil cerrado.
+  let isSidebarOpen = state.isSidebarOpen;
 
   function setIsSidebarOpen(status) {
     isSidebarOpen = status;
   }
-
+  function updateSidebarState(status) {
+    store.dispatch(setSidebarOpen(status));
+    isSidebarOpen = status;
+  }
   // 📌 Manejar clic en el botón de menú
   menuIcon.addEventListener('click', () => {
     console.log('Clic en el icono del menú');
-    toggleElement(side, content, isMobile, isSidebarOpen, setIsSidebarOpen);
+    toggleElement(side, content, isMobile, isSidebarOpen, updateSidebarState);
   });
 
   // Verificar si está autenticado, solo aplicar la lógica del resize si es verdadero

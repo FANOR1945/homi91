@@ -1,12 +1,7 @@
-import { deleteCookie } from './actions.js';
-
-// 1. Estado Inicial
-export const initialState = {
-  items: [], // Estado vacío de ítems inicial
-  currentPath: localStorage.getItem('currentPath') || window.location.pathname, // Cargar desde `localStorage` o ruta actual
-  loading: false, // Estado inicial de carga
-};
-
+// actions.js
+export function getAllItems() {
+  return { type: 'GET_ALL' };
+}
 // 2. Funciones de las acciones
 
 // a. Función para crear un ítem
@@ -67,21 +62,20 @@ export function getItemsForPath(path) {
   const items = JSON.parse(localStorage.getItem('items')) || {};
   return items[path] || []; // Si no hay datos para esa ruta, devuelve un array vacío
 }
-
-// g. Función para guardar los ítems para un `currentPath` específico
-export function setItemsForPath(path, items) {
+export function setItemsForPath(state) {
+  console.log('temsForPath', state.pageData);
   const currentItems = JSON.parse(localStorage.getItem('items')) || {};
 
   // Limpiar la clave de la ruta anterior si existe
-  if (path) {
+  if (state.pageData) {
     // Borramos los ítems de las rutas anteriores
     Object.keys(currentItems).forEach((key) => {
-      if (key !== path) {
+      if (key !== state.pageData.currentPath) {
         delete currentItems[key]; // Eliminamos las claves de rutas anteriores
       }
     });
 
-    currentItems[path] = items; // Guardar los ítems de la ruta actual
+    currentItems[state.pageData.currentPath] = state.pageData.items; // Guardar los ítems de la ruta actual
   }
 
   localStorage.setItem('items', JSON.stringify(currentItems)); // Guarda los ítems actualizados
@@ -117,42 +111,4 @@ export function setCurrentPath(state, path) {
   window.history.pushState({}, '', path);
 
   return updatedState;
-}
-// reducer.js
-
-// Acción para manejar el logout
-export function rootReducer(state, action) {
-  switch (action.type) {
-    case 'CREATE':
-      return { ...state, items: createItem(state.items, action.payload) };
-    case 'UPDATE':
-      return { ...state, items: updateItem(state.items, action.payload) };
-    case 'DELETE':
-      return { ...state, items: deleteItem(state.items, action.payload) };
-    case 'GET_ALL':
-      return state;
-    case 'ACTIVATE':
-      return { ...state, items: activateItem(state.items, action.payload) };
-    case 'DEACTIVATE':
-      return { ...state, items: deactivateItem(state.items, action.payload) };
-    case 'SET_CURRENT_PATH':
-      return setCurrentPath(state, action.payload); // Cambiar el `currentPath` y manejar el `loading`
-    case 'SET_ITEMS':
-      return { ...state, items: action.payload };
-    case 'SET_LOADING':
-      return { ...state, loading: action.payload }; // Actualizar el estado de `loading`
-
-    // Acción de logout
-    case 'LOGOUT':
-      // Limpiar el estado relacionado con la sesión
-      localStorage.removeItem('jwt');
-      localStorage.removeItem('isAuthenticated');
-      localStorage.removeItem('userRoles');
-      deleteCookie('jwt');
-
-      return { ...state, items: [], currentPath: '/login', loading: false };
-
-    default:
-      return state;
-  }
 }
