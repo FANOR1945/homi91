@@ -93,21 +93,21 @@
                   "title": "Detalles del Análisis",
                   "view": "dashboard_overview_analytics_details.njk",
                   "private": true,
-                  "roleAlias": ["admin"]
+                  "roleAlias": ["admin", "doctor"]
                 },
                 {
                   "path": "/dashboard/overview/analytics/trends",
                   "title": "Tendencias del Análisis",
                   "view": "dashboard_overview_analytics_trends.njk",
                   "private": true,
-                  "roleAlias": ["admin"]
+                  "roleAlias": ["admin", "doctor"]
                 }
               ]
             },
             {
               "path": "/dashboard/overview/summary",
               "title": "Settings",
-              "view": "pages/privatePages/personalization.njk",
+              "view": "pages/privatePages/settings.njk",
               "private": true,
               "roleAlias": ["admin", "doctor"]
             }

@@ -13,8 +13,8 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #550404;
-  overflow: auto;
+  background-color: #130242;
+  overflow: hidden;
   font-family: Arial, sans-serif;
 }
 p {

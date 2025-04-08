@@ -1,6 +1,5 @@
-{% extends "index.njk" %} 
-{% block content %}
-<h1 style="color: aliceblue">Dashboard</h1>
+{% extends "index.njk" %} {% block content %}
+<h1 style="color: aliceblue">Config</h1>
 
 <!-- Contenedor donde se añadirá el botón creado dinámicamente -->
 <div id="modalContainer"></div>
@@ -14,7 +13,13 @@
     createModal(
       'Segundo Modal',
       'Este es un segundo modal dentro del primero.',
-      [{ label: 'Cerrar', style: 'cancel', onClick: () => alert('Cerrando segundo modal') }],
+      [
+        {
+          label: 'Cerrar',
+          style: 'cancel',
+          onClick: () => alert('Cerrando segundo modal'),
+        },
+      ],
       'small' // Ahora el segundo modal será "small"
     );
   }
@@ -39,16 +44,15 @@
 
       // Acciones del modal principal
       const actions = [
-        { label: 'Cerrar', style: 'cancel', onClick: () => alert('Cerrando modal principal') }
+        {
+          label: 'Cerrar',
+          style: 'cancel',
+          onClick: () => alert('Cerrando modal principal'),
+        },
       ];
 
       // Abrir el modal principal con tamaño "fullscreen"
-      createModal(
-        'Título del Modal',
-        modalContent,
-        actions,
-        'fullscreen'
-      );
+      createModal('Título del Modal', modalContent, actions, 'fullscreen');
     }
   );
 

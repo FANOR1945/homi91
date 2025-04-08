@@ -1,6 +1,4 @@
-import { renderItems } from '../../app.js';
-import { store } from '../../store/index.js';
-import { updateSelectedCount } from '../../utils/checkboks.js';
+import { renderItems } from '../../renders/renderItems.js';
 import { handleBulkDelete } from '../../utils/eventHandlers.js';
 
 let panel;

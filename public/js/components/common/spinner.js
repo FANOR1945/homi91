@@ -3,13 +3,13 @@ export function showSpinner() {
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
   const side = document.getElementById('side'); // Sidebar
+  const content = document.getElementById('content'); // Sidebar
 
   const navbarHeight = navbar.offsetHeight;
-  const footerHeight = footer.offsetHeight;
+
   const sideWidth = side ? side.offsetWidth : 0; // Ancho del sidebar
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   // Calcular altura disponible
-  const availableHeight = window.innerHeight - (navbarHeight + footerHeight);
 
   // Crear overlay (fondo semitransparente)
   const overlay = document.createElement('div');
@@ -19,9 +19,10 @@ export function showSpinner() {
     top: `${navbarHeight}px`, // Comienza después del navbar
     left: '0', // Empieza desde el lado izquierdo de la ventana
     width: '100%', // Ocupa todo el ancho si es móvil
-    height: `${availableHeight}px`, // Ajustado dinámicamente
+    height: `calc(100vh - ${navbar.offsetHeight + footer.offsetHeight}px)`,
     backgroundColor: '#130242',
     display: 'flex',
+    padding: '8px',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: '2000',

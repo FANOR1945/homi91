@@ -12,8 +12,7 @@ export function adjustContent() {
   }
 
   // Obtener las alturas del navbar y footer
-  const navbarHeight =
-    navbar.style.display === 'none' ? 0 : navbar.offsetHeight;
+  const navbarHeight = navbar.offsetHeight;
   const footerHeight = footer.offsetHeight;
 
   // Calcular la altura disponible para el contenido (restando navbar y footer)
@@ -21,10 +20,8 @@ export function adjustContent() {
 
   // Aplicar la altura disponible al contenido
   content.style.height = `${availableHeight}px`;
-  content.style.overflow = 'auto';
 
-  // Ajustar el contenido para que se acomode a la derecha del sidebar
-  content.style.marginLeft = `${sidebarWidth}px`; // El contenido comienza después del sidebar
+  // Ajustar el contenido para qu se acomode a la derecha del sidebar
 }
 
 export function adjustModalContent() {

@@ -14,8 +14,9 @@ export function setupSidebar(routes) {
   const footer = document.getElementById('footer');
   const state = store.getState().sidebar || {};
   const isMobile = window.innerWidth <= 768;
-  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  const isAuthenticated = state.isAuthenticated;
   let isSidebarOpen = state.isSidebarOpen;
+  console.log('isSidebarOpen', isSidebarOpen);
 
   function setIsSidebarOpen(status) {
     isSidebarOpen = status;

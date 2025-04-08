@@ -4,14 +4,14 @@ export function openElement(element, content, isMobile, setIsOpen) {
   } else {
     content.style.marginLeft = '0'; // En móvil no necesita margen
   }
-  element.style.transform = 'translateX(0)';
+  element.style.display = 'flex';
 
   console.log('Sidebar abierto:', element.style.transform);
   setIsOpen(true);
 }
 
 export function closeElement(element, content, isMobile, setIsOpen) {
-  element.style.transform = 'translateX(-270px)'; // Se cierra en ambos casos
+  element.style.display = 'none';
   content.style.marginLeft = '0'; // Siempre se resetea el margen
 
   console.log('Sidebar cerrado:', element.style.transform);

@@ -1,11 +1,23 @@
 import { createModal } from '../custom/modal/index.js';
 import { applyFooterStyles } from '../../styles/components/common/footerStyles.js';
 import { logoutFromAPI } from '../../api/itemsApi.js';
+import { closeElement } from './navigate/utils/index.js';
+import { store } from '../../store/index.js';
+const state = store.getState().sidebar || {};
+const isMobile = window.innerWidth <= 768;
+function setIsSidebarOpen(status) {
+  state.isSidebarOpen = status;
+} // Función para manejar el cierre de sesión
+async function handleLogout(side, content) {
+  await closeElement(side, content, isMobile, setIsSidebarOpen); // Luego cierra el elemento
+  logoutFromAPI();
+}
 
 export function setupFooter() {
   const footer = document.getElementById('footer');
   const footerContainer = applyFooterStyles(footer);
-
+  const content = document.getElementById('content');
+  const side = document.getElementById('side');
   // Obtener el estado de autenticación desde localStorage
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
 
@@ -26,8 +38,8 @@ export function setupFooter() {
           actions: [
             {
               label: 'Cerrar sesión',
-              onClick: () => {
-                logoutFromAPI();
+              onClick: async () => {
+                await handleLogout(side, content);
               },
             },
             {
