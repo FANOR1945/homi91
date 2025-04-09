@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const Role = require('../models/roleModel');
-const Permission = require('../models/permissionModel'); // Asegúrate de tener el modelo de permisos importado
+const Permission = require('../models/permissionModel');
 const connectDB = require('./database');
 
 const roles = [
@@ -22,66 +22,71 @@ const roles = [
   'HR',
 ];
 
+// Función optimizada para obtener permisos aleatorios
 const getRandomPermissions = async (min, max) => {
   try {
-    // Obtenemos todos los permisos de la base de datos (solo los _id)
-    const permissions = await Permission.find().select('_id'); // Solo seleccionamos el _id de los permisos
-    // Elegimos un número aleatorio de permisos entre min y max
-    const numberOfPermissions =
-      Math.floor(Math.random() * (max - min + 1)) + min;
+    const permissions = await Permission.find().select('_id');
+    const shuffled = permissions.sort(() => 0.5 - Math.random());
 
-    // Seleccionamos permisos aleatorios usando solo los _id
-    const randomPermissions = [];
-    for (let i = 0; i < numberOfPermissions; i++) {
-      const randomPermission =
-        permissions[Math.floor(Math.random() * permissions.length)];
-      if (!randomPermissions.includes(randomPermission._id)) {
-        randomPermissions.push(randomPermission._id);
-      }
-    }
+    const numberOfPermissions = Math.min(
+      Math.floor(Math.random() * (max - min + 1)) + min,
+      permissions.length
+    );
 
-    return randomPermissions;
+    return shuffled.slice(0, numberOfPermissions).map((p) => p._id);
   } catch (error) {
-    console.error('Error al obtener permisos aleatorios:', error);
+    console.error('❌ Error al obtener permisos aleatorios:', error);
+    return [];
   }
 };
 
 const updateRoles = async () => {
   try {
     await connectDB();
+    console.log('✅ Conectado a la base de datos.');
 
-    // Se actualizan los roles existentes para agregar permissions aleatorios
     for (const roleName of roles) {
-      const role = await Role.findOne({ name: roleName });
+      const role = await Role.findOne({ nombre: roleName });
 
       if (role) {
-        // Si el rol tiene permisos vacíos o nulos, asignamos permisos aleatorios
-        if (!role.permisos || role.permisos.length === 0) {
-          const randomPermissions = await getRandomPermissions(1, 3); // Entre 1 y 3 permisos
-          role.permisos = randomPermissions; // Asignamos permisos aleatorios (solo los _id)
+        const existingPermissions = role.permisos.map((p) => p.toString());
+        const randomPermissions = await getRandomPermissions(1, 3);
+
+        const newPermissions = randomPermissions.filter(
+          (p) => !existingPermissions.includes(p.toString())
+        );
+
+        if (newPermissions.length > 0) {
+          role.permisos.push(...newPermissions);
           await role.save();
-          console.log(`Rol ${roleName} actualizado con permisos aleatorios.`);
+          console.log(
+            `🔄 Rol "${roleName}" actualizado con ${newPermissions.length} nuevo(s) permiso(s).`
+          );
         } else {
-          console.log(`El rol ${roleName} ya tiene permisos.`);
+          console.log(
+            `✅ Rol "${roleName}" ya tiene todos los permisos necesarios.`
+          );
         }
       } else {
-        // Si el rol no existe, lo creamos con permisos aleatorios
-        const randomPermissions = await getRandomPermissions(1, 3); // Entre 1 y 3 permisos
+        const randomPermissions = await getRandomPermissions(1, 3);
         const newRole = new Role({
           nombre: roleName,
           alias: roleName.toLowerCase(),
           descripcion: `Rol de ${roleName.toLowerCase()}`,
-          permisos: randomPermissions, // Asignamos permisos aleatorios (solo los _id)
+          permisos: randomPermissions,
         });
 
         await newRole.save();
-        console.log(`Rol ${roleName} creado con permisos aleatorios.`);
+        console.log(
+          `🆕 Rol "${roleName}" creado con ${randomPermissions.length} permiso(s).`
+        );
       }
     }
   } catch (error) {
-    console.error('Error al actualizar o crear los roles:', error);
+    console.error('❌ Error al actualizar o crear los roles:', error);
   } finally {
-    mongoose.connection.close();
+    await mongoose.connection.close();
+    console.log('🔌 Conexión cerrada.');
   }
 };
 

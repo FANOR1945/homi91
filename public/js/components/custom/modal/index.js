@@ -4,14 +4,27 @@ import { createModalFooter } from './modalFooter.js';
 import { createOverlay } from './modalOverlay.js';
 import { applyModalStyles } from '../../../styles/components/custom/modalStyles.js';
 
+// Función para generar un ID único para el modal
 function generateModalId() {
   const timestamp = Date.now();
   const randomId = Math.random().toString(36).substring(2, 7);
-  return `MODAL-${timestamp}-${randomId}`;
+  const modalId = `MODAL-${timestamp}-${randomId}`;
+
+  // Guardar el ID del modal en localStorage
+  const modalsInStorage = JSON.parse(localStorage.getItem('modals')) || [];
+  modalsInStorage.push(modalId);
+  localStorage.setItem('modals', JSON.stringify(modalsInStorage));
+
+  return modalId;
 }
 
+// Crear el modal y asociar el contenido, título, acciones, y tamaño
 export function createModal(title, content, actions, sizeModal) {
   const modalId = generateModalId();
+
+  // Agregar el console.log para ver el ID generado
+  console.log('Modal ID generado:', modalId);
+
   toggleModal(true, content, title, sizeModal, actions, modalId);
 
   // Actualizar el título del modal
@@ -101,6 +114,11 @@ export function toggleModal(
     // Limpiar el modal completamente después de cerrarlo
     setTimeout(() => {
       modal.remove(); // Elimina el modal del DOM
+
+      // Eliminar el ID del modal de localStorage al cerrarlo
+      const modalsInStorage = JSON.parse(localStorage.getItem('modals')) || [];
+      const updatedModals = modalsInStorage.filter((id) => id !== modalId); // Eliminar el ID del modal cerrado
+      localStorage.setItem('modals', JSON.stringify(updatedModals)); // Guardar el cambio
     }, 500); // Esperar a que las animaciones terminen antes de eliminarlo
   }
 

@@ -1,4 +1,8 @@
 import { store } from '../store/index.js';
+export const setOperationInProgress = (status) => ({
+  type: 'SET_OPERATION_IN_PROGRESS',
+  payload: status,
+});
 
 export function deleteCookie(name) {
   document.cookie = name + '=; Max-Age=0; path=/'; // Elimina la cookie
@@ -29,6 +33,13 @@ export function deleteItem(_id) {
 // Función para eliminar múltiples ítems en masa
 export function deleteItemsBulk(ids) {
   store.dispatch({ type: 'DELETE_BULK', payload: { ids } });
+}
+// Acción para actualizar los ítems
+export function updateItems(items) {
+  return {
+    type: 'UPDATE_ITEMS',
+    payload: items,
+  };
 }
 
 // Función para hacer logout

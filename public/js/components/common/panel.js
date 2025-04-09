@@ -1,4 +1,5 @@
 import { renderItems } from '../../renders/renderItems.js';
+import { resetSelection } from '../../utils/checkboks.js';
 import { handleBulkDelete } from '../../utils/eventHandlers.js';
 
 let panel;
@@ -142,5 +143,5 @@ export function openPanel() {
 
 export function closePanel() {
   if (panel) panel.style.right = '-60px';
-  renderItems(true, false);
+  resetSelection();
 }

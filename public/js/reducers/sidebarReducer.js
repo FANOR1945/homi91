@@ -2,8 +2,6 @@
 export const initialSidebarState = {
   isAuthenticated: localStorage.getItem('isAuthenticated') === 'true',
   isSidebarOpen: true,
-  currentPath: '/',
-  items: [],
 };
 
 // tipos de acción

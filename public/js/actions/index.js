@@ -25,14 +25,14 @@ export function updateItem(state, payload) {
 // c. Función para eliminar un ítem
 export function deleteItem(state, payload) {
   const updatedItems = state.filter((item) => item._id !== payload._id); // Usar _id en lugar de id
-  setItemsForPath(state.currentPath, updatedItems);
+
   return updatedItems;
 }
 
 // Función para eliminar múltiples ítems
 export function deleteItemsBulk(state, payload) {
   const updatedItems = state.filter((item) => !payload.ids.includes(item._id));
-  setItemsForPath(state.currentPath, updatedItems);
+  
 
   return updatedItems;
 }
@@ -56,32 +56,21 @@ export function deactivateItem(state, payload) {
   setItemsForPath(state.currentPath, updatedItems);
   return updatedItems;
 }
-
 // f. Función para obtener los ítems basados en `currentPath`
 export function getItemsForPath(path) {
-  const items = JSON.parse(localStorage.getItem('items')) || {};
-  return items[path] || []; // Si no hay datos para esa ruta, devuelve un array vacío
+  // Intenta obtener los ítems del localStorage basados en `currentPath`
+  const items = JSON.parse(localStorage.getItem(path)) || [];
+  return items;
 }
+
+// g. Función para establecer los ítems basados en `currentPath` en localStorage
 export function setItemsForPath(state) {
-  console.log('temsForPath', state.pageData);
-  const currentItems = JSON.parse(localStorage.getItem('items')) || {};
-
-  // Limpiar la clave de la ruta anterior si existe
-  if (state.pageData) {
-    // Borramos los ítems de las rutas anteriores
-    Object.keys(currentItems).forEach((key) => {
-      if (key !== state.pageData.currentPath) {
-        delete currentItems[key]; // Eliminamos las claves de rutas anteriores
-      }
-    });
-
-    currentItems[state.pageData.currentPath] = state.pageData.items; // Guardar los ítems de la ruta actual
-  }
-
-  localStorage.setItem('items', JSON.stringify(currentItems)); // Guarda los ítems actualizados
+  // Guardamos los ítems de la ruta específica en el localStorage
+  localStorage.setItem('items', JSON.stringify(state.pageData.items));
+  localStorage.setItem('currentPath', state.pageData.currentPath);
 }
 
-// h. Función para actualizar solo el `currentPath`
+// h. Función para actualizar solo el `currentPath` y cargar los ítems
 export function setCurrentPath(state, path) {
   if (state.currentPath === path) {
     return state; // No actualizamos nada si la ruta es la misma
@@ -90,22 +79,14 @@ export function setCurrentPath(state, path) {
   // Activar el estado de carga antes de cambiar la ruta
   const newState = { ...state, loading: true };
 
-  // Cargar los ítems para la nueva ruta después de activar el estado de carga
-  const itemsForPath = getItemsForPath(path);
-
-  // Una vez cargados los ítems, actualizar el estado con los datos y desactivar el estado de carga
+  // Cargar los ítems para la nueva ruta
+  const items = getItemsForPath(state.items); // Obtener ítems de `localStorage` o de la API
   const updatedState = {
     ...newState,
     currentPath: path,
-    items: itemsForPath,
+    items: items, // Establecemos los ítems cargados
     loading: false, // Desactivar el estado de carga
   };
-
-  // Guardamos el nuevo `currentPath` en localStorage
-  localStorage.setItem('currentPath', path);
-
-  // Guardamos los ítems de la nueva ruta en localStorage
-  setItemsForPath(path, itemsForPath);
 
   // Actualiza la URL en el navegador sin recargar la página
   window.history.pushState({}, '', path);

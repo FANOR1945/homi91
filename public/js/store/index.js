@@ -1,18 +1,7 @@
-// // store.js
 
-// import { initialState } from '../reducers/initialState.js';
-// import { createStore } from './createStore.js';
-
-// export const store = createStore(rootReducer, initialState);
-
-// store.js
-// import { getItemsForPath, setItemsForPath } from '../actions/index.js';
-// import rootReducer from '../reducers/index.js';
-// import { initialState } from '../reducers/initialState.js';
-// store.js
 
 import rootReducer from '../reducers/index.js';
-import { getItemsForPath, setItemsForPath } from '../actions/index.js';
+import { setItemsForPath } from '../actions/index.js';
 
 export function createStore(reducer) {
   let state = {};
@@ -25,12 +14,17 @@ export function createStore(reducer) {
 
   function dispatch(action) {
     state = reducer(state, action);
-    setItemsForPath(state); // Actualiza los items
+
     listeners.forEach((listener) => listener());
+    setItemsForPath(state); // Actualiza los items
   }
 
   function subscribe(listener) {
     listeners.push(listener);
+    return () => {
+      const index = listeners.indexOf(listener);
+      if (index > -1) listeners.splice(index, 1);
+    };
   }
 
   return {

@@ -5,17 +5,23 @@ import { store } from './store/index.js';
 import { setApiEndpoint } from './actions/dispatchActions.js';
 import { renderItems } from './renders/renderItems.js';
 
-
 // Función de inicialización
+let unsubscribe;
+
 export function initApp(apiEndpoint) {
-  console.log('API Endpoint:', apiEndpoint);
-  setApiEndpoint(apiEndpoint);
-  setupEventListeners(apiEndpoint);
+  // setApiEndpoint(apiEndpoint);
+
   loadItemsFromAPI(apiEndpoint);
 
-  // Render inicial en vista tabla
-  renderItems(true);
+  // renderItems(true); // Render inicial
 
-  // Suscribirse a cambios en el store
-  store.subscribe(() => renderItems(true));
+  // Si ya hay una suscripción previa, cancelala
+  if (unsubscribe) unsubscribe();
+
+  // Suscribirse una sola vez
+  unsubscribe = store.subscribe(() => {
+    // setApiEndpoint(apiEndpoint);
+
+    renderItems(true); // o validá cambios aquí si querés
+  });
 }

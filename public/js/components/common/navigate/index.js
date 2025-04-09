@@ -48,8 +48,8 @@ export function setupNavbar(routes) {
   const linksContainer = document.createElement('div');
   linksContainer.style.display = 'flex';
   linksContainer.style.flexDirection = 'row';
-  linksContainer.style.border = '2px solid white';
-  linksContainer.style.padding = '10px';
+  // linksContainer.style.border = '2px solid white';
+
   linksContainer.style.backgroundColor = '#1A1A2E';
   linksContainer.style.borderRadius = '8px';
   linksContainer.style.marginRight = '15px';

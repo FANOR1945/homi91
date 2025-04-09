@@ -12,8 +12,11 @@ import {
 } from '../api/itemsApi.js';
 import { showConfirmationModal } from './modalHelpers.js';
 import { toggleModal } from '../components/custom/modal/index.js';
-import { updateSelectedCount } from './checkboks.js';
+
 import { store } from '../store/index.js';
+
+import { closePanel } from '../components/common/panel.js';
+import { updateSelectedCount } from './checkboks.js';
 
 // 🛠️ Función para actualizar un ítem
 export function handleUpdate(_id) {
@@ -32,10 +35,7 @@ async function confirmAndDelete(apiEndpoint, _id) {
   const success = await deleteItemFromAPI(apiEndpoint, _id);
   if (success) {
     deleteItem(_id);
-    await Promise.all([
-      loadItemsFromAPI(apiEndpoint), // 🔄 Cargar lista
-      toggleModal(false), // 🔴 Cerrar modal
-    ]);
+    loadItemsFromAPI(apiEndpoint); // 🔄 Cargar lista actualizada
   }
 }
 
@@ -43,10 +43,13 @@ export function handleDelete(apiEndpoint, _id) {
   showConfirmationModal(
     'Eliminar',
     '¿Seguro que quieres eliminar este ítem?',
-    () => confirmAndDelete(apiEndpoint, _id),
+    () => {
+      confirmAndDelete(apiEndpoint, _id);
+    },
     'small'
   );
 }
+
 export async function handleBulkDelete(selectedItems) {
   const { apiEndpoint } = store.getState().pageData;
   console.log(apiEndpoint);
@@ -66,17 +69,14 @@ export async function handleBulkDelete(selectedItems) {
         const success = await deleteItemsFromAPI(apiEndpoint, idsToDelete);
 
         if (success) {
-          deleteItemsBulk({ ids: idsToDelete });
-
           // Eliminar visualmente del DOM
           selectedItems.forEach((item) => {
             const row = document.querySelector(`[data-id="${item._id}"]`);
             if (row) row.remove();
           });
-
           updateSelectedCount();
-
           toggleModal(false);
+          closePanel();
         }
       } catch (error) {
         console.error('❌ Error al eliminar ítems:', error);

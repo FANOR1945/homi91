@@ -59,11 +59,11 @@ td {
 tr:hover {
   background-color: rgba(255, 255, 255, 0.1); /* Suave efecto de hover */
   color: #ffffff;
+  cursor: pointer;
 }
 
 .selected {
   background-color: rgba(255, 215, 0, 0.3); /* Color tenue para selección */
-  
 }
 
 @media (max-width: 768px) {

@@ -4,7 +4,7 @@ export function applyFooterStyles(footer) {
   footer.style.color = 'white';
   footer.style.textAlign = 'center';
   footer.style.fontSize = '14px';
-  footer.style.borderTop = '1px solid #3f51b5';
+
   footer.style.padding = '20px 0';
 
   // Contenedor principal

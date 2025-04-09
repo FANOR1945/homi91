@@ -22,7 +22,7 @@ export function setupSidebar(routes) {
     isSidebarOpen = status;
   }
   function updateSidebarState(status) {
-    store.dispatch(setSidebarOpen(status));
+    // store.dispatch(setSidebarOpen(status));
     isSidebarOpen = status;
   }
   // 📌 Manejar clic en el botón de menú

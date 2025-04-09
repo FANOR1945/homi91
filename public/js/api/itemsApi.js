@@ -4,6 +4,7 @@ import { apiFetch } from './apiFetch.js';
 import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
 import { deleteCookie, logoutDispatch } from '../actions/dispatchActions.js';
+
 export async function deleteItemFromAPI(apiEndpoint, itemId) {
   try {
     const response = await apiFetch(
@@ -44,10 +45,30 @@ export async function loadItemsFromAPI(apiEndpoint) {
     console.error('Error al cargar los ítems:', error);
   }
 }
+export async function checkIfItemExists(apiEndpoint, item) {
+  try {
+    const response = await apiFetch(`/api/${apiEndpoint}/${item._id}`);
+    if (!response.ok) {
+      throw new Error('El ítem no existe o ha sido eliminado.');
+    }
+    const data = await response.json();
+    store.dispatch({
+      type: 'SET_ITEMS',
+      payload: data,
+    });
+
+    console.log(data);
+    return data ? true : false; // Si la respuesta contiene datos, el ítem existe
+  } catch (error) {
+    console.error(error);
+    return false; // Si hubo un error (como un 404), consideramos que no existe
+  }
+}
 
 export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
-  console.log('Deleting items from API'.apiEndpoint);
+  console.log('Deleting items from API', apiEndpoint); // Corregido aquí
   console.log('itemsIds', itemIds);
+
   try {
     const response = await apiFetch(
       `/api/${apiEndpoint}/delete-bulk`,
@@ -58,6 +79,19 @@ export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
 
     if (response?.success) {
       console.log(`Ítems ${itemIds.join(', ')} eliminados.`);
+
+      // Actualizar el estado de los ítems restantes en el store
+      const { items } = store.getState().pageData;
+      const remainingItems = items.filter(
+        (item) => !itemIds.includes(item._id)
+      );
+
+      // Despachar la acción para actualizar los ítems en el estado
+      store.dispatch({
+        type: 'SET_ITEMS',
+        payload: remainingItems,
+      });
+
       return true;
     } else {
       throw new Error('No se pudieron eliminar los ítems.');
@@ -67,6 +101,7 @@ export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
     return false;
   }
 }
+
 export async function logoutFromAPI() {
   try {
     console.log('Saliendo de la sesión...');

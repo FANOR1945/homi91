@@ -27,11 +27,6 @@ export const itemsViewButtons = (isTableView, isSelecting) => [
 export function bulkActionsButtons() {
   return [
     {
-      label: '🧪 Prueba Consola',
-      onClick: () => console.log('🔍 Probando botón'),
-      color: '#9c27b0',
-    },
-    {
       label: '⚙️ Generar Masivo',
       onClick: () => {
         console.log('🚀 Generando registros masivos...');

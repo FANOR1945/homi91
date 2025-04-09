@@ -3,9 +3,10 @@
 <script type="module">
   import { initApp } from '/js/app.js';
   import { store } from '/js/store/index.js';
-
+  import { setApiEndpoint } from '/js/actions/dispatchActions.js';
   // Asegurarse de que el DOM esté cargado antes de ejecutar el código
   const apiEndpoint = '{{ apiEndpoint|lower }}';
+  setApiEndpoint(apiEndpoint);
 
   // // Guardar el apiEndpoint en localStorage
   // localStorage.setItem('apiEndpoint', apiEndpoint);

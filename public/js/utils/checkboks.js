@@ -7,15 +7,22 @@ export function updateSelectedCount() {
   // Imprimir el número de filas seleccionadas en la consola
   console.log(`Filas seleccionadas: ${selectedCount}`);
 }
+function updateSelectedItemsInStorage() {
+  const selectedRows = document.querySelectorAll('.selectable-row.selected');
+  const selectedIds = [...selectedRows].map((row) => row.dataset.id);
+  localStorage.setItem('selectedItems', JSON.stringify(selectedIds));
 
-// Alternar la selección de filas
+  console.log('🧠 IDs guardados en localStorage:', selectedIds);
+}
 export function toggleRowSelection(row) {
-  row.classList.toggle('selected'); // Alterna la clase 'selected'
+  row.classList.toggle('selected'); // Alterna la clase
   const checkbox = row.querySelector('.row-checkbox');
   if (checkbox) {
     checkbox.checked = row.classList.contains('selected');
   }
-  updateSelectedCount(); // Actualizamos el contador en el panel
+
+  updateSelectedCount(); // Actualiza el contador
+  updateSelectedItemsInStorage(); // 🔥 Actualiza el localStorage
 }
 
 // Maneja el evento del checkbox "Seleccionar todo"
@@ -47,4 +54,47 @@ export function setupSelectAllHandler() {
       }
     }
   });
+}
+console.log('🔄 Reset de selección y ocultación de checkbox completo.');
+export function resetSelection() {
+  // 1. Deseleccionar todas las filas
+  const selectedRows = document.querySelectorAll('.selectable-row.selected');
+  selectedRows.forEach((row) => {
+    row.classList.remove('selected');
+  });
+
+  // 2. Ocultar y desmarcar todos los checkboxes por fila
+  const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+  rowCheckboxes.forEach((checkbox) => {
+    checkbox.checked = false;
+    checkbox.style.display = 'none';
+  });
+
+  // 3. Limpiar el contador en el panel
+  const selectedCountContainer = document.getElementById(
+    'selectedCountContainer'
+  );
+  if (selectedCountContainer) selectedCountContainer.textContent = ' 0';
+
+  // 4. Limpiar localStorage
+  localStorage.removeItem('selectedItems');
+
+  // 5. Ocultar la columna de encabezado de checkboxes
+  const checkboxHeader = document.querySelector('.checkbox-column');
+  if (checkboxHeader) checkboxHeader.style.display = 'none';
+
+  // 6. Ocultar y desmarcar el checkbox de seleccionar todo
+  const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+  if (selectAllCheckbox) {
+    selectAllCheckbox.checked = false;
+    selectAllCheckbox.style.display = 'none';
+  }
+
+  // 7. Ocultar todos los <td> que contienen checkboxes (columna completa de cada fila)
+  const checkboxCells = document.querySelectorAll('.checkbox-cell');
+  checkboxCells.forEach((cell) => {
+    cell.style.display = 'none';
+  });
+
+  console.log('✅ Reset completo: deselección, ocultamiento y limpieza hecha.');
 }

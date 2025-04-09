@@ -40,7 +40,7 @@ export function addLinksToElement(
         display: none;
         flex-direction: column;
         gap: 5px;
-        
+        padding:0px 5px;
         margin-top: 5px;
       `;
 
@@ -54,7 +54,7 @@ export function addLinksToElement(
       element.appendChild(subroutesContainer);
 
       linkContainer.addEventListener('click', (e) => {
-        // console.log('Elemento clickeado:', e.target);
+        console.log('Elemento clickeado:', e.target);
         // console.log('arrowIcon:', arrowIcon);
 
         if (e.target === arrowIcon) {
@@ -80,7 +80,7 @@ export function addLinksToElement(
         } else {
           e.preventDefault();
           setCurrentPath(route.path);
-          loadPageContent(route.path);
+          loadPageContent(route.path, true);
           setActiveLink(linkContainer, route.path, `.${elementLink}`);
           if (isMobile) closeElement(side, content, isMobile, setIsOpen);
 
@@ -89,14 +89,14 @@ export function addLinksToElement(
       });
     } else {
       linkContainer.addEventListener('click', (e) => {
-        // console.log('Clic en enlace sin subrutas:', route.path);
+        console.log('Clic en enlace sin subrutas:', route.path);
         e.preventDefault();
 
         // Cierra todos los submenús abiertos antes de cambiar la ruta
         closeParentMenus(linkContainer);
 
         setCurrentPath(route.path);
-        loadPageContent(route.path);
+        loadPageContent(route.path, true);
         setActiveLink(linkContainer, route.path, `.${elementLink}`);
 
         if (isMobile) closeElement(side, content, isMobile, setIsOpen);
