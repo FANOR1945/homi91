@@ -1,3 +1,4 @@
+import { createDropdown } from '../components/common/dropdown.js';
 import { setupNavbar } from '../components/common/navigate/index.js';
 import { setupSidebar } from '../components/common/navigate/sidebar.js';
 export function adjustContent() {

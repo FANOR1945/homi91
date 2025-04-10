@@ -47,6 +47,9 @@ export function createModal(title, content, actions, sizeModal) {
   }
 }
 
+// Modificación en el archivo que gestiona los modales (index.js)
+let modalsStack = []; // Usamos una pila para almacenar los modales abiertos
+
 export function toggleModal(
   isOpen,
   content = '',
@@ -92,6 +95,14 @@ export function toggleModal(
     );
   }
 
+  // Si el modal se está abriendo, agregarlo a la pila
+  if (isOpen) {
+    modalsStack.push(modalId);
+  } else {
+    // Si el modal se está cerrando, eliminarlo de la pila
+    modalsStack = modalsStack.filter((id) => id !== modalId);
+  }
+
   // Mostrar/Ocultar el modal
   modal.style.display = isOpen ? 'flex' : 'none';
   const overlay = modal.querySelector('.modal-overlay');
@@ -114,11 +125,6 @@ export function toggleModal(
     // Limpiar el modal completamente después de cerrarlo
     setTimeout(() => {
       modal.remove(); // Elimina el modal del DOM
-
-      // Eliminar el ID del modal de localStorage al cerrarlo
-      const modalsInStorage = JSON.parse(localStorage.getItem('modals')) || [];
-      const updatedModals = modalsInStorage.filter((id) => id !== modalId); // Eliminar el ID del modal cerrado
-      localStorage.setItem('modals', JSON.stringify(updatedModals)); // Guardar el cambio
     }, 500); // Esperar a que las animaciones terminen antes de eliminarlo
   }
 
@@ -131,5 +137,14 @@ export function toggleModal(
     const contentText = document.createElement('p');
     contentText.textContent = content;
     modalBody.appendChild(contentText);
+  }
+}
+
+// Esta función ahora cierra los modales en orden jerárquico, comenzando con el más reciente
+export function closeModals() {
+  // Cerrar los modales en el orden inverso (el último en abrirse será el primero en cerrarse)
+  while (modalsStack.length > 0) {
+    const modalId = modalsStack.pop(); // Obtener el último modal abierto
+    toggleModal(false, '', '', '', [], modalId);
   }
 }

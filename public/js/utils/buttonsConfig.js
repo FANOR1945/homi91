@@ -58,3 +58,37 @@ export function bulkActionsButtons() {
     },
   ];
 }
+
+export const menuItems = [
+  {
+    label: 'Item 1',
+    children: [
+      {
+        label: 'Sub Item 1.1',
+        children: [{ label: 'Sub Item 1.1.1' }, { label: 'Sub Item 1.1.2' }],
+      },
+      { label: 'Sub Item 1.2' },
+    ],
+  },
+  {
+    label: 'Item 2',
+    children: [
+      { label: 'Sub Item 2.1' },
+      {
+        label: 'Sub Item 2.2',
+        children: [{ label: 'Sub Item 2.2.1' }, { label: 'Sub Item 2.2.2' }],
+      },
+    ],
+  },
+  { label: 'Item 3' },
+  {
+    label: 'Item 4',
+    children: [
+      { label: 'Sub Item 4.1' },
+      {
+        label: 'Sub Item 4.2',
+        children: [{ label: 'Sub Item 4.2.1' }, { label: 'Sub Item 4.2.2' }],
+      },
+    ],
+  },
+];

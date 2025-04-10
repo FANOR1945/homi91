@@ -84,21 +84,21 @@
             {
               "path": "/config/profile/upload",
               "title": "Análisis General",
-              "view": "pages/privatePages/uploadProfile.njk",
+              "view": "pages/privatePages/config/one.njk",
               "private": true,
               "roleAlias": ["admin", "doctor"],
               "subroutes": [
                 {
                   "path": "/dashboard/overview/analytics/details",
                   "title": "Detalles del Análisis",
-                  "view": "dashboard_overview_analytics_details.njk",
+                  "view": "pages/privatePages/config/two.njk",
                   "private": true,
                   "roleAlias": ["admin", "doctor"]
                 },
                 {
                   "path": "/dashboard/overview/analytics/trends",
                   "title": "Tendencias del Análisis",
-                  "view": "dashboard_overview_analytics_trends.njk",
+                  "view": "pages/privatePages/uploadProfile.njk",
                   "private": true,
                   "roleAlias": ["admin", "doctor"]
                 }
@@ -107,14 +107,14 @@
             {
               "path": "/dashboard/overview/summary",
               "title": "Settings",
-              "view": "pages/privatePages/settings.njk",
+              "view": "pages/privatePages/config/settings.njk",
               "private": true,
               "roleAlias": ["admin", "doctor"]
             }
           ]
         },
         {
-          "path": "/dashboard/overview/summary",
+          "path": "/dashboard/overview/personalization",
           "title": "Personalization",
           "view": "pages/privatePages/personalization.njk",
           "private": true,

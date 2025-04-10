@@ -1,5 +1,5 @@
 import { CreateButton } from '../../controls/button.js';
-import { toggleModal } from './index.js';
+import { toggleModal, closeModals } from './index.js';
 
 export function createModalFooter(actions = [], modalId) {
   const modalFooter = document.createElement('div');
@@ -12,28 +12,29 @@ export function createModalFooter(actions = [], modalId) {
   modalFooter.style.borderRadius = '0 0 12px 12px';
   modalFooter.style.boxShadow = '0 -2px 10px rgba(0, 0, 0, 0.1)';
 
-  // ✅ Verificar si actions está vacío
   if (!Array.isArray(actions) || actions.length === 0) {
-    return modalFooter; // Si no hay acciones, retorna un footer vacío
+    return modalFooter;
   }
 
-  actions.forEach(({ label, style = {}, onClick, closeOnClick = true }) => {
-    const button = CreateButton(label, style, (event) => {
-      const modal = document.getElementById(modalId);
-      const modalBody = modal.querySelector('.modal-body');
+  actions.forEach(
+    ({ label, style = {}, onClick, closeOnClick = true, closeAll = false }) => {
+      const button = CreateButton(label, style, (event) => {
+        if (typeof onClick === 'function') {
+          onClick(event);
+        }
 
-      // ✅ Verificar que onClick es una función antes de ejecutarla
-      if (typeof onClick === 'function') {
-        onClick(event);
-      }
+        if (closeOnClick) {
+          if (closeAll) {
+            closeModals(); // Cierra todos
+          } else {
+            toggleModal(false, '', '', '', [], modalId); // Cierra solo el actual
+          }
+        }
+      });
 
-      if (closeOnClick) {
-        toggleModal(false, '', '', '', [], modalId);
-      }
-    });
-
-    modalFooter.appendChild(button);
-  });
+      modalFooter.appendChild(button);
+    }
+  );
 
   return modalFooter;
 }

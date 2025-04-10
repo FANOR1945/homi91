@@ -1,7 +1,4 @@
-import {
-  createModal,
-  toggleModal,
-} from '../../components/custom/modal/index.js';
+import { createModal } from '../../components/custom/modal/index.js';
 import { filterKeys } from '../../utils/filter.js';
 import {
   toggleRowSelection,
@@ -9,7 +6,6 @@ import {
 } from '../../utils/checkboks.js'; // Importamos las funciones
 import { handleDelete, handleUpdate } from '../../utils/eventHandlers.js';
 import { store } from '../../store/index.js';
-import { checkIfItemExists } from '../../api/itemsApi.js';
 
 export function renderTable(
   items,
@@ -212,20 +208,7 @@ function generateRowDetails(item) {
   deleteBtn.addEventListener('click', async () => {
     console.log('Eliminar ID:', item);
 
-    // Comprobar si el item existe en la base de datos antes de eliminarlo
-    const itemExists = await checkIfItemExists(apiEndpoint, item);
-    console.log(item._id);
-
-    if (itemExists) {
-      handleDelete(apiEndpoint, item._id); // Llamar a la función de eliminación si existe
-    } else {
-      console.log(
-        'El ítem ya no existe en la base de datos o ha sido eliminado'
-      );
-      toggleModal(false); // Cerrar el modal si el ítem no existe
-      // Aquí puedes mostrar un mensaje al usuario indicando que el ítem no se puede eliminar
-      alert('El ítem ya ha sido eliminado o no existe.');
-    }
+    handleDelete(apiEndpoint, item._id); // Llamar a la función de eliminación si existe
   });
 
   // Agregar los botones al contenedor de acciones

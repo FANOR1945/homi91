@@ -45,9 +45,9 @@ export async function loadItemsFromAPI(apiEndpoint) {
     console.error('Error al cargar los ítems:', error);
   }
 }
-export async function checkIfItemExists(apiEndpoint, item) {
+export async function checkIfItemExists(apiEndpoint, itemId) {
   try {
-    const response = await apiFetch(`/api/${apiEndpoint}/${item._id}`);
+    const response = await apiFetch(`/api/${apiEndpoint}/${itemId}`);
     if (!response.ok) {
       throw new Error('El ítem no existe o ha sido eliminado.');
     }

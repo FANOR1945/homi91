@@ -7,19 +7,14 @@
 <script type="module">
   import { createModal } from '/js/components/custom/modal/index.js';
   import { CreateButton } from '/js/components/controls/button.js';
+  import { createConfirmCancelButtons } from '/js/utils/modalHelpers.js';
 
   // Función para abrir el segundo modal con tamaño "small"
   function openSecondModal() {
     createModal(
       'Segundo Modal',
       'Este es un segundo modal dentro del primero.',
-      [
-        {
-          label: 'Cerrar',
-          style: 'cancel',
-          onClick: () => alert('Cerrando segundo modal'),
-        },
-      ],
+      '',
       'small' // Ahora el segundo modal será "small"
     );
   }
@@ -42,17 +37,8 @@
 
       modalContent.appendChild(innerButton);
 
-      // Acciones del modal principal
-      const actions = [
-        {
-          label: 'Cerrar',
-          style: 'cancel',
-          onClick: () => alert('Cerrando modal principal'),
-        },
-      ];
-
       // Abrir el modal principal con tamaño "fullscreen"
-      createModal('Título del Modal', modalContent, actions, 'fullscreen');
+      createModal('Título del Modal', modalContent, '', 'fullscreen');
     }
   );
 
