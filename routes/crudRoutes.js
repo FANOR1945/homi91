@@ -8,25 +8,45 @@ const {
   deleteItem,
 } = require('../middlewares/crudMiddleware');
 const { deleteItemsBulk } = require('../middlewares/bulkCrudMiddleware');
-const User = require('../models/userModel');
+const { User, Doctor, Admin } = require('../models/userModel');
 const Account = require('../models/accountModel');
 const Role = require('../models/roleModel');
 const Specialty = require('../models/specialtyModel');
 const Service = require('../models/serviceModel');
 const Permission = require('../models/permissionModel');
+const Schedule = require('../models/scheduleModel');
 
 // Rutas CRUD
 
 //get-all
 router.get('/getAll-permission', getAllItems(Permission)); // Obtener todos los users
 router.get('/getAll-role', getAllItems(Role, ['permisos'])); // Obtener todos los users
+// router.get(
+//   '/getAll-user',
+//   getAllItems(User, [['roles', 'permisos'], 'cuentas', 'especialidades'])
+// );
 router.get(
   '/getAll-user',
-  getAllItems(User, [['roles', 'permisos'], 'cuentas', 'especialidades'])
+  getAllItems(User, [['roles', 'permisos'], 'cuentas'])
+);
+router.get(
+  '/getAll-administrador',
+  getAllItems(Admin, [['roles', 'permisos'], 'cuentas'])
+);
+router.get(
+  '/getAll-doctor',
+  getAllItems(Doctor, [
+    ['roles', 'permisos'],
+    'cuentas',
+    'especialidades',
+    'horarios',
+  ])
 );
 router.get('/getAll-account', getAllItems(User, ['cuentas']));
 router.get('/getAll-service', getAllItems(Service)); // Obtener todos los services
 router.get('/getAll-specialty', getAllItems(Specialty, ['servicios'])); // Obtener todas las specialties
+
+router.get('/getAll-schedule', getAllItems(Schedule)); // Obtener todas las specialties
 
 //create
 router.post('/create-user', createItem(User)); // Create user
@@ -50,13 +70,15 @@ router.post('/create-specialty', createItem(Specialty)); // Create specialty
 //delete
 router.delete('/permission/:id/delete', deleteItem(Permission)); // Eliminar roles
 router.delete('/role/:id/delete', deleteItem(Role)); // Eliminar roles
-router.delete('/user/:id/delete', deleteItem(User)); // Eliminar user
+router.delete('/user/:id/delete', deleteItem(User)); // Eliminar use
+router.delete('/doctor/:id/delete', deleteItem(Doctor)); // Eliminar use
 router.delete('/service/:id/delete', deleteItem(Service)); // Eliminar service
 router.delete('/specialty/:id/delete', deleteItem(Specialty)); // Eliminar specialty
 
 //bulk delete
 
 router.post('/user/delete-bulk', deleteItemsBulk(User));
+router.post('/doctor/delete-bulk', deleteItemsBulk(Doctor));
 router.post('/specialty/delete-bulk', deleteItemsBulk(Specialty));
 router.post('/permission/delete-bulk', deleteItemsBulk(Permission));
 router.post('/role/delete-bulk', deleteItemsBulk(Role));

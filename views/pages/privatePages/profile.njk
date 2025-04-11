@@ -22,6 +22,7 @@
 
       const data = await response.json();
       const user = data.user;
+      console.log('user', user);
 
       // Guardar los datos del perfil en localStorage para facilitar el acceso
       localStorage.setItem('userProfile', JSON.stringify(user));

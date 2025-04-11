@@ -1,7 +1,10 @@
-const User = require('../models/userModel');
-const Account = require('../models/accountModel'); // Si necesitas acceder a las cuentas, aunque no actualices aquí.
-const bcrypt = require('bcryptjs'); // No es necesario para la actualización de usuario si no estás actualizando contraseñas.
-
+const {
+  User,
+  Doctor,
+  Admin,
+  ChiefMedical,
+  Patient,
+} = require('../models/userModel');
 const profileController = {
   // Mostrar la página de perfil con todos los datos del usuario y sus cuentas
   showProfile: async (req, res) => {
@@ -17,8 +20,8 @@ const profileController = {
 
       // Enviar al frontend toda la información necesaria (usuario y sus cuentas)
       res.json({
-        user: getUserData(user), // Llamar a la función que elimina campos no necesarios.
-        cuentas: user.cuentas, // Información de las cuentas asociadas al usuario.
+        user: getUserData(user),
+        cuentas: user.cuentas,
       });
     } catch (error) {
       console.error('Error al mostrar el perfil:', error);
@@ -26,22 +29,35 @@ const profileController = {
     }
   },
 
-  // Obtener información del perfil (sin renderizar en el servidor, solo en JSON)
+  // Obtener información del perfil según el rol del usuario
   getProfile: async (req, res) => {
     try {
       if (!req.session.user) {
         return res.status(401).json({ error: 'No autorizado' });
       }
 
-      const user = await User.findById(req.session.user.id).populate('cuentas');
+      // Recuperamos los roles del usuario
+      const user = await User.findById(req.session.user.id).populate('roles');
       if (!user) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+
+      // Resolvemos el modelo adecuado basado en los roles
+      const Model = resolveRole(user.roles); // Resolvemos el modelo basado en los roles
+
+      // Consultamos al usuario en el modelo resuelto
+      const resolvedUser = await Model.findById(req.session.user.id).populate(
+        'cuentas'
+      );
+
+      if (!resolvedUser) {
         return res.status(404).json({ error: 'Usuario no encontrado' });
       }
 
       // Enviar toda la información del usuario y sus cuentas al frontend
       return res.json({
-        user: getUserData(user), // Llamar a la función que elimina campos no necesarios.
-        cuentas: user.cuentas, // Las cuentas asociadas.
+        user: getUserData(resolvedUser), // Llamar a la función que elimina campos no necesarios
+        cuentas: resolvedUser.cuentas, // Las cuentas asociadas
       });
     } catch (error) {
       console.error('Error al obtener el perfil:', error);
@@ -56,8 +72,19 @@ const profileController = {
         return res.status(401).json({ error: 'No autorizado' });
       }
 
-      const user = await User.findById(req.session.user.id);
+      // Recuperamos los roles del usuario
+      const user = await User.findById(req.session.user.id).populate('roles');
       if (!user) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+
+      // Resolvemos el modelo adecuado basado en los roles
+      const Model = resolveRole(user.roles); // Resolvemos el modelo basado en los roles
+
+      // Consultamos al usuario en el modelo resuelto
+      const resolvedUser = await Model.findById(req.session.user.id);
+
+      if (!resolvedUser) {
         return res.status(404).json({ error: 'Usuario no encontrado' });
       }
 
@@ -67,23 +94,23 @@ const profileController = {
       // Solo actualizamos los campos básicos del usuario (sin tocar contraseñas ni cuentas)
       Object.keys(updateData).forEach((key) => {
         if (
-          user[key] !== undefined &&
+          resolvedUser[key] !== undefined &&
           key !== 'cuentas' &&
           key !== '_id' &&
           key !== 'password'
         ) {
-          user[key] = updateData[key]; // Actualizamos solo los campos permitidos
+          resolvedUser[key] = updateData[key]; // Actualizamos solo los campos permitidos
         }
       });
 
       // Guardamos los cambios en el usuario
-      await user.save();
+      await resolvedUser.save();
 
       // Regresar la información actualizada al frontend
       return res.json({
         message: 'Perfil actualizado exitosamente',
-        user: getUserData(user), // Regresamos los datos del usuario actualizados.
-        cuentas: user.cuentas, // Las cuentas no se actualizan, pero se incluyen en la respuesta.
+        user: getUserData(resolvedUser), // Regresamos los datos del usuario actualizados
+        cuentas: resolvedUser.cuentas, // Las cuentas no se actualizan, pero se incluyen en la respuesta
       });
     } catch (error) {
       console.error('Error al actualizar el perfil:', error);
@@ -103,6 +130,22 @@ function getUserData(user) {
     }
   });
   return userData;
+}
+
+// Resolver el modelo basado en los roles del usuario
+function resolveRole(rolesFound) {
+  const roleNames = rolesFound.map((role) => role.name);
+  if (roleNames.includes('Patient')) {
+    return Patient;
+  } else if (roleNames.includes('Doctor')) {
+    return Doctor;
+  } else if (roleNames.includes('Admin')) {
+    return Admin;
+  } else if (roleNames.includes('ChiefMedical')) {
+    return ChiefMedical;
+  } else {
+    return User; // Si no hay coincidencia, devolvemos el modelo base User
+  }
 }
 
 module.exports = profileController;

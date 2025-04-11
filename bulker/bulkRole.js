@@ -20,6 +20,7 @@ const roles = [
   'Analyst',
   'DataEntry',
   'HR',
+  'User', // 🆕 Nuevo rol agregado
 ];
 
 // Función optimizada para obtener permisos aleatorios

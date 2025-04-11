@@ -65,42 +65,42 @@
       "title": "Dashboard",
       "view": "pages/privatePages/dashboard.njk",
       "private": true,
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["administrador", "doctor"]
     },
     {
       "path": "/configuration",
       "title": "Configuración",
       "view": "pages/privatePages/config.njk",
       "private": true,
-      "roleAlias": ["admin", "doctor"],
+      "roleAlias": ["administrador", "doctor"],
       "subroutes": [
         {
           "path": "/config/profile",
           "title": "Perfil",
           "view": "pages/privatePages/profile.njk",
           "private": true,
-          "roleAlias": ["admin", "doctor"],
+          "roleAlias": ["administrador", "doctor"],
           "subroutes": [
             {
               "path": "/config/profile/upload",
               "title": "Análisis General",
               "view": "pages/privatePages/config/one.njk",
               "private": true,
-              "roleAlias": ["admin", "doctor"],
+              "roleAlias": ["administrador", "doctor"],
               "subroutes": [
                 {
                   "path": "/dashboard/overview/analytics/details",
                   "title": "Detalles del Análisis",
                   "view": "pages/privatePages/config/two.njk",
                   "private": true,
-                  "roleAlias": ["admin", "doctor"]
+                  "roleAlias": ["administrador", "doctor"]
                 },
                 {
                   "path": "/dashboard/overview/analytics/trends",
                   "title": "Tendencias del Análisis",
                   "view": "pages/privatePages/uploadProfile.njk",
                   "private": true,
-                  "roleAlias": ["admin", "doctor"]
+                  "roleAlias": ["administrador", "doctor"]
                 }
               ]
             },
@@ -109,7 +109,7 @@
               "title": "Settings",
               "view": "pages/privatePages/config/settings.njk",
               "private": true,
-              "roleAlias": ["admin", "doctor"]
+              "roleAlias": ["administrador", "doctor"]
             }
           ]
         },
@@ -118,28 +118,28 @@
           "title": "Personalization",
           "view": "pages/privatePages/personalization.njk",
           "private": true,
-          "roleAlias": ["admin", "doctor"],
+          "roleAlias": ["administrador", "doctor"],
           "subroutes": [
             {
               "path": "/dashboard/settings/preferences",
               "title": "Preferencias",
               "view": "dashboard_settings_preferences.njk",
               "private": true,
-              "roleAlias": ["admin"],
+              "roleAlias": ["administrador"],
               "subroutes": [
                 {
                   "path": "/dashboard/settings/preferences/notifications",
                   "title": "Notificaciones",
                   "view": "dashboard_settings_preferences_notifications.njk",
                   "private": true,
-                  "roleAlias": ["admin"]
+                  "roleAlias": ["administrador"]
                 },
                 {
                   "path": "/dashboard/settings/preferences/language",
                   "title": "Idioma",
                   "view": "dashboard_settings_preferences_language.njk",
                   "private": true,
-                  "roleAlias": ["admin"]
+                  "roleAlias": ["administrador"]
                 }
               ]
             }
@@ -152,14 +152,14 @@
       "title": "Roles",
       "view": "pages/privatePages/role.njk",
       "private": true,
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["administrador", "doctor"]
     },
     {
       "path": "/permissions",
       "title": "Permisos",
       "view": "pages/privatePages/permission.njk",
       "private": true,
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["administrador", "doctor"]
     },
 
     {
@@ -167,27 +167,43 @@
       "title": "Cuentas",
       "view": "pages/privatePages/account.njk",
       "private": true,
-      "roleAlias": ["admin", "doctor"]
+      "roleAlias": ["administrador", "doctor"]
     },
     {
       "path": "/users",
       "title": "Usuarios",
-      "view": "pages/doctors.njk",
-      "roleAlias": ["admin", "doctor"],
-      "private": true
+      "view": "pages/privatePages/users/user.njk",
+      "roleAlias": ["administrador", "doctor"],
+      "private": true,
+      "subroutes": [
+        {
+          "path": "/users/admin",
+          "title": "Administrador",
+          "view": "pages/privatePages/users/admin.njk",
+          "private": true,
+          "roleAlias": ["administrador", "doctor"]
+        },
+        {
+          "path": "/users/doctor",
+          "title": "Doctores",
+          "view": "pages/doctors.njk",
+          "private": false,
+          "roleAlias": ["administrador", "doctor"]
+        }
+      ]
     },
     {
       "path": "/services",
       "title": "Servicios",
       "view": "pages/service.njk",
-      "roleAlias": ["admin", "doctor"],
+      "roleAlias": ["administrador", "doctor"],
       "private": true
     },
     {
       "path": "/specialites",
       "title": "Especialidades",
       "view": "pages/specialty.njk",
-      "roleAlias": ["admin", "doctor"],
+      "roleAlias": ["administrador", "doctor"],
       "private": true
     }
   ]

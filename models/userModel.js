@@ -35,14 +35,30 @@ const userSchema = new mongoose.Schema({
       ref: 'Account',
     },
   ],
-  especialidades: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Specialty',
-    },
-  ],
 });
 
 const User = mongoose.model('User', userSchema);
+const Admin = User.discriminator(
+  'Admin',
+  new mongoose.Schema({
+    nivelAdministrador: {
+      type: String,
+      enum: ['bajo', 'medio', 'alto'],
+      default: 'bajo',
+    },
+  })
+);
 
-module.exports = User;
+const Doctor = User.discriminator(
+  'Doctor',
+  new mongoose.Schema({
+    especialidades: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Specialty',
+      },
+    ], //se llena al actualiar//e n princpio array vacio
+    horarios: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Schedule' }], //se llena al actualiar //e n princpio array vacio
+  })
+);
+module.exports = { User, Doctor, Admin };
