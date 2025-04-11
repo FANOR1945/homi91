@@ -8,13 +8,21 @@ const {
   deleteItem,
 } = require('../middlewares/crudMiddleware');
 const { deleteItemsBulk } = require('../middlewares/bulkCrudMiddleware');
-const { User, Doctor, Admin } = require('../models/userModel');
+const {
+  User,
+  Doctor,
+  Admin,
+  JefeMedico,
+  Paciente,
+} = require('../models/userModel');
 const Account = require('../models/accountModel');
 const Role = require('../models/roleModel');
 const Specialty = require('../models/specialtyModel');
 const Service = require('../models/serviceModel');
 const Permission = require('../models/permissionModel');
 const Schedule = require('../models/scheduleModel');
+const Appointment = require('../models/Appointment');
+const HistoryClinic = require('../models/HistoryClinic');
 
 // Rutas CRUD
 
@@ -25,13 +33,20 @@ router.get('/getAll-role', getAllItems(Role, ['permisos'])); // Obtener todos lo
 //   '/getAll-user',
 //   getAllItems(User, [['roles', 'permisos'], 'cuentas', 'especialidades'])
 // );
-router.get(
-  '/getAll-user',
-  getAllItems(User, [['roles', 'permisos'], 'cuentas'])
-);
+router.get('/getAll-user', getAllItems(User, [['roles', 'permisos']]));
 router.get(
   '/getAll-administrador',
   getAllItems(Admin, [['roles', 'permisos'], 'cuentas'])
+);
+router.get(
+  '/getAll-chiefMedical',
+  getAllItems(JefeMedico, [
+    ['roles', 'permisos'],
+    'cuentas',
+    'servicios',
+    'especialidades',
+    'horariosAtencion',
+  ])
 );
 router.get(
   '/getAll-doctor',
@@ -40,6 +55,16 @@ router.get(
     'cuentas',
     'especialidades',
     'horarios',
+    'programacionCitas',
+  ])
+);
+router.get(
+  '/getAll-patiente',
+  getAllItems(Paciente, [
+    ['roles', 'permisos'],
+    'cuentas',
+    'citas',
+    'historialClinico',
   ])
 );
 router.get('/getAll-account', getAllItems(User, ['cuentas']));
@@ -47,6 +72,8 @@ router.get('/getAll-service', getAllItems(Service)); // Obtener todos los servic
 router.get('/getAll-specialty', getAllItems(Specialty, ['servicios'])); // Obtener todas las specialties
 
 router.get('/getAll-schedule', getAllItems(Schedule)); // Obtener todas las specialties
+router.get('/getAll-appointment', getAllItems(Appointment)); // Obtener todas las specialties
+router.get('/getAll-hstoryClinic', getAllItems(HistoryClinic)); // Obtener todas las specialties
 
 //create
 router.post('/create-user', createItem(User)); // Create user

@@ -181,7 +181,14 @@
           "title": "Administrador",
           "view": "pages/privatePages/users/admin.njk",
           "private": true,
-          "roleAlias": ["administrador", "doctor"]
+          "roleAlias": ["administrador", "jefe medico", "doctor"]
+        },
+        {
+          "path": "/users/chiefMedical",
+          "title": "Jefe Medico",
+          "view": "pages/privatePages/users/chiefMedical.njk",
+          "private": true,
+          "roleAlias": ["administrador", "jefe medico", "doctor"]
         },
         {
           "path": "/users/doctor",
@@ -189,6 +196,13 @@
           "view": "pages/doctors.njk",
           "private": false,
           "roleAlias": ["administrador", "doctor"]
+        },
+        {
+          "path": "/users/patients",
+          "title": "Paciente",
+          "view": "pages/privatePages/users/patiente.njk",
+          "private": false,
+          "roleAlias": ["administrador", "doctor", "paciente"]
         }
       ]
     },

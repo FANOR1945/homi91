@@ -48,6 +48,18 @@ const Admin = User.discriminator(
     },
   })
 );
+const JefeMedico = User.discriminator(
+  'JefeMedico',
+  new mongoose.Schema({
+    servicios: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }], // Horarios de atención que gestiona el jefe médico.
+    especialidades: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'Specialty' },
+    ], // Especialidades médicas gestionadas por este jefe.
+    horariosAtencion: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'Schedule' },
+    ], // Horarios de atención que gestiona el jefe médico.
+  })
+);
 
 const Doctor = User.discriminator(
   'Doctor',
@@ -58,7 +70,22 @@ const Doctor = User.discriminator(
         ref: 'Specialty',
       },
     ], //se llena al actualiar//e n princpio array vacio
-    horarios: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Schedule' }], //se llena al actualiar //e n princpio array vacio
+    horarios: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Schedule' }],
+
+    programacionCitas: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' },
+    ],
+    //se llena al actualiar //e n princpio array vacio
   })
 );
-module.exports = { User, Doctor, Admin };
+const Paciente = User.discriminator(
+  'Paciente',
+  new mongoose.Schema({
+    citas: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Appointment' }], // Citas médicas del paciente.
+    historialClinico: [
+      { type: mongoose.Schema.Types.ObjectId, ref: 'HistoryClinic' },
+    ], // Historial clínico del paciente.
+  })
+);
+
+module.exports = { User, Admin, JefeMedico, Doctor, Paciente };
