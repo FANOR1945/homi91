@@ -75,37 +75,6 @@ router.get('/getAll-user', async (req, res) => {
   return handler(req, res); // Ejecutamos el middleware directamente
 });
 
-// router.get('/getAll-account', async (req, res) => {
-//   const { type } = req.query;
-
-//   const modelsMap = {
-//     User,
-//     Doctor,
-//     Admin,
-//     Director,
-//     Paciente,
-//   };
-
-//   const refMap = {
-//     User: ['cuentas'],
-//     Doctor: ['cuentas'],
-//     Admin: ['cuentas'],
-//     Director: ['cuentas'],
-//     Paciente: ['cuentas'],
-//   };
-
-//   const SelectedModel = modelsMap[type || 'User'];
-//   const refFields = refMap[type || 'User'];
-
-//   if (!SelectedModel) {
-//     return res
-//       .status(400)
-//       .json({ success: false, error: 'Tipo de usuario no válido' });
-//   }
-
-//   const handler = getAllItems(SelectedModel, refFields);
-//   return handler(req, res);
-// });
 router.get(
   '/getAll-account',
   getAllItems(Account, [
