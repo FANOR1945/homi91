@@ -27,14 +27,15 @@ export function renderItems(isTableView, isSelecting = false) {
 
   container.appendChild(header);
 
-  // ✅ Solo aquí validamos si hay ítems
-  if (!items?.length) {
-    const emptyMessage = document.createElement('p');
-    emptyMessage.textContent = '⚠️ No hay ítems para mostrar.';
-    emptyMessage.style.textAlign = 'center';
-    container.appendChild(emptyMessage);
-    return;
-  }
+  // Verificamos si hay ítems, pero primero mostramos un mensaje con retraso
+  setTimeout(() => {
+    if (!items?.length) {
+      const emptyMessage = document.createElement('p');
+      emptyMessage.textContent = '⚠️ No hay ítems para mostrar.';
+      emptyMessage.style.textAlign = 'center';
+      container.appendChild(emptyMessage);
+    }
+  }, 5000); // 1000 ms de retraso (1 segundo)
 
   // Renderizar tabla o tarjetas
   isTableView

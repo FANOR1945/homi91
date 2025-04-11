@@ -21,7 +21,7 @@ export function renderTable(
 
 function generateTableFromData(
   data,
-  isMainTable = false,
+  isMainTable = true, // Cambié a true para el primer nivel de la tabla, false para subtablas
   allowedKeys = [],
   isSelecting = false
 ) {
@@ -104,7 +104,7 @@ function generateTableFromData(
           event.stopPropagation(); // Detener la propagación del clic para que no abra el modal de la fila
           const content = generateTableFromData(
             item[header],
-            false,
+            false, // Pasamos false para indicar que es una subtabla
             allowedKeys,
             isSelecting
           );
@@ -119,7 +119,7 @@ function generateTableFromData(
           event.stopPropagation(); // Detener la propagación del clic para que no abra el modal de la fila
           const subTable = generateTableFromData(
             [filterKeys(item[header], excludedKeys, allowedKeys)],
-            false,
+            false, // Aquí también pasamos false para las subtablas
             allowedKeys,
             isSelecting
           );
@@ -135,7 +135,7 @@ function generateTableFromData(
     // Cuando no se está haciendo clic en un checkbox o en un enlace, abre el modal de detalles
     row.addEventListener('click', (event) => {
       if (!event.target.closest('input[type="checkbox"], a')) {
-        const rowDetails = generateRowDetails(item);
+        const rowDetails = generateRowDetails(item, isMainTable); // Pasar el parámetro isMainTable
         createModal('Detalles de la fila', rowDetails, '', 'fullscreen');
       }
     });
@@ -147,14 +147,12 @@ function generateTableFromData(
   tableContainer.appendChild(table);
   return tableContainer;
 }
-
 // Función para generar detalles de la fila seleccionada (incluyendo los botones de acción)
-function generateRowDetails(item) {
+function generateRowDetails(item, isMainTable) {
   const detailsContainer = document.createElement('div');
   const { apiEndpoint } = store.getState().pageData;
-  // Agregar los detalles de la fila}
 
-  console.log('items id', item);
+  // Agregar los detalles de la fila
   for (const key in item) {
     if (item.hasOwnProperty(key)) {
       const detail = document.createElement('p');
@@ -165,61 +163,62 @@ function generateRowDetails(item) {
     }
   }
 
-  // Generar los botones de acción dentro del modal de detalles
-  const actionsContainer = document.createElement('div');
-  actionsContainer.classList.add('actions-container');
+  // Solo agregar los botones si estamos en el primer nivel de la tabla (isMainTable === true)
+  if (isMainTable) {
+    const actionsContainer = document.createElement('div');
+    actionsContainer.classList.add('actions-container');
 
-  // Crear el botón "Activar"
-  const activateBtn = document.createElement('button');
-  activateBtn.classList.add('activate-btn');
-  activateBtn.textContent = '⚡';
+    // Crear el botón "Activar"
+    const activateBtn = document.createElement('button');
+    activateBtn.classList.add('activate-btn');
+    activateBtn.textContent = '⚡';
 
-  // Crear el botón "Desactivar"
-  const deactivateBtn = document.createElement('button');
-  deactivateBtn.classList.add('deactivate-btn');
-  deactivateBtn.textContent = '⛔';
+    // Crear el botón "Desactivar"
+    const deactivateBtn = document.createElement('button');
+    deactivateBtn.classList.add('deactivate-btn');
+    deactivateBtn.textContent = '⛔';
 
-  // Crear el botón "Actualizar"
-  const updateBtn = document.createElement('button');
-  updateBtn.classList.add('update-btn');
-  updateBtn.textContent = '✏️';
+    // Crear el botón "Actualizar"
+    const updateBtn = document.createElement('button');
+    updateBtn.classList.add('update-btn');
+    updateBtn.textContent = '✏️';
 
-  // Crear el botón "Eliminar"
-  const deleteBtn = document.createElement('button');
-  deleteBtn.classList.add('delete-btn');
-  deleteBtn.textContent = '🗑️';
+    // Crear el botón "Eliminar"
+    const deleteBtn = document.createElement('button');
+    deleteBtn.classList.add('delete-btn');
+    deleteBtn.textContent = '🗑️';
 
-  // Asignar eventos de clic a los botones
-  activateBtn.addEventListener('click', () => {
-    console.log('Activar ID:', item._id); // Llamar a la función de activar
-    activateItem(item._id); // Llamar a la función correspondiente para activar el ítem
-  });
+    // Asignar eventos de clic a los botones
+    activateBtn.addEventListener('click', () => {
+      console.log('Activar ID:', item._id); // Llamar a la función de activar
+      activateItem(item._id); // Llamar a la función correspondiente para activar el ítem
+    });
 
-  deactivateBtn.addEventListener('click', () => {
-    console.log('Desactivar ID:', item._id); // Llamar a la función de desactivar
-    deactivateItem(item._id); // Llamar a la función correspondiente para desactivar el ítem
-  });
+    deactivateBtn.addEventListener('click', () => {
+      console.log('Desactivar ID:', item._id); // Llamar a la función de desactivar
+      deactivateItem(item._id); // Llamar a la función correspondiente para desactivar el ítem
+    });
 
-  updateBtn.addEventListener('click', () => {
-    console.log('Actualizar ID:', item._id); // Llamar a la función de actualizar
-    handleUpdate(item._id); // Llamar a la función correspondiente para actualizar el ítem
-  });
+    updateBtn.addEventListener('click', () => {
+      console.log('Actualizar ID:', item._id); // Llamar a la función de actualizar
+      handleUpdate(item._id); // Llamar a la función correspondiente para actualizar el ítem
+    });
 
-  deleteBtn.addEventListener('click', async () => {
-    console.log('Eliminar ID:', item);
+    deleteBtn.addEventListener('click', async () => {
+      console.log('Eliminar ID:', item);
+      handleDelete(apiEndpoint, item._id); // Llamar a la función de eliminación si existe
+    });
 
-    handleDelete(apiEndpoint, item._id); // Llamar a la función de eliminación si existe
-  });
+    // Agregar los botones al contenedor de acciones
+    actionsContainer.appendChild(activateBtn);
+    actionsContainer.appendChild(deactivateBtn);
+    actionsContainer.appendChild(updateBtn);
+    actionsContainer.appendChild(deleteBtn);
 
-  // Agregar los botones al contenedor de acciones
-  actionsContainer.appendChild(activateBtn);
-  actionsContainer.appendChild(deactivateBtn);
-  actionsContainer.appendChild(updateBtn);
-  actionsContainer.appendChild(deleteBtn);
+    // Agregar el contenedor de acciones al contenedor de detalles
+    detailsContainer.appendChild(actionsContainer);
+  }
 
-  // Agregar el contenedor de acciones al contenedor de detalles
-  detailsContainer.appendChild(actionsContainer);
-
-  // Generar las acciones y añadirlas al final de los detalles
+  // Retornar los detalles (incluyendo o no los botones según el nivel)
   return detailsContainer;
 }
