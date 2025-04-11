@@ -101,6 +101,9 @@ export function toggleModal(
   } else {
     // Si el modal se está cerrando, eliminarlo de la pila
     modalsStack = modalsStack.filter((id) => id !== modalId);
+
+    // Eliminar todos los modales de localStorage cuando se cierra cualquier modal
+    localStorage.removeItem('modals');
   }
 
   // Mostrar/Ocultar el modal
@@ -140,11 +143,14 @@ export function toggleModal(
   }
 }
 
-// Esta función ahora cierra los modales en orden jerárquico, comenzando con el más reciente
+// Modificación de closeModals para eliminar todos los modales de localStorage
 export function closeModals() {
   // Cerrar los modales en el orden inverso (el último en abrirse será el primero en cerrarse)
   while (modalsStack.length > 0) {
     const modalId = modalsStack.pop(); // Obtener el último modal abierto
     toggleModal(false, '', '', '', [], modalId);
   }
+
+  // Eliminar todos los modales de localStorage después de cerrar todos
+  localStorage.removeItem('modals');
 }

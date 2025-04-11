@@ -4,17 +4,15 @@ export function applyFooterStyles(footer) {
   footer.style.color = 'white';
   footer.style.textAlign = 'center';
   footer.style.fontSize = '14px';
-
   footer.style.padding = '20px 0';
 
   // Contenedor principal
   const footerContainer = document.createElement('div');
-
   footerContainer.style.margin = '0 auto';
   footerContainer.style.display = 'flex';
-  footerContainer.style.flexWrap = 'wrap';
   footerContainer.style.justifyContent = 'center';
   footerContainer.style.gap = '20px';
+  footerContainer.style.flexWrap = 'nowrap'; // No permitir el wrap en ningún caso
 
   footer.appendChild(footerContainer);
   footer.style.position = 'relative';
