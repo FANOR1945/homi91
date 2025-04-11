@@ -49,3 +49,7 @@ export function logoutDispatch() {
 export function setApiEndpoint(apiEndpoint) {
   store.dispatch({ type: 'SET_API_ENDPOINT', payload: apiEndpoint });
 }
+
+export function setTypeEndpoint(typeEndpoint) {
+  store.dispatch({ type: 'SET_TYPE_ENDPOINT', payload: typeEndpoint });
+}

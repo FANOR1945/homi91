@@ -60,7 +60,12 @@ function generateTableFromData(
     th.textContent = header.charAt(0).toUpperCase() + header.slice(1);
     headerRow.appendChild(th);
   });
-
+  // Solo agregamos la columna de acciones si estamos en una subtabla
+  if (!isMainTable) {
+    const thActions = document.createElement('th');
+    thActions.textContent = 'Acciones';
+    headerRow.appendChild(thActions);
+  }
   thead.appendChild(headerRow);
   const tbody = document.createElement('tbody');
 
@@ -131,6 +136,28 @@ function generateTableFromData(
       }
       row.appendChild(td);
     });
+    if (!isMainTable) {
+      const tdActions = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.textContent = '✏️'; // Ícono de editar
+      editBtn.classList.add('edit-btn');
+      editBtn.addEventListener('click', (event) => {
+        event.stopPropagation(); // Evitar que se abra el modal al hacer clic
+        handleEdit(item); // Función para manejar la edición
+      });
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = '❌'; // Ícono de eliminar
+      deleteBtn.classList.add('delete-btn');
+      deleteBtn.addEventListener('click', (event) => {
+        event.stopPropagation(); // Evitar que se abra el modal al hacer clic
+        handleRemoveRow(item, row); // Función para manejar la eliminación
+      });
+
+      tdActions.appendChild(editBtn);
+      tdActions.appendChild(deleteBtn);
+      row.appendChild(tdActions);
+    }
 
     // Cuando no se está haciendo clic en un checkbox o en un enlace, abre el modal de detalles
     row.addEventListener('click', (event) => {
@@ -146,6 +173,25 @@ function generateTableFromData(
   table.appendChild(tbody);
   tableContainer.appendChild(table);
   return tableContainer;
+}
+
+function handleEdit(item) {
+  console.log('Editar ítem:', item);
+  // Aquí podrías abrir un formulario para editar el ítem
+  // O abrir un modal con los detalles para modificar
+}
+
+// Función de eliminación
+function handleRemoveRow(item, row) {
+  // Aquí puedes manejar la eliminación de la fila. Por ejemplo:
+  console.log('Eliminando fila con ID:', item._id);
+
+  // Lógica de eliminación (ejemplo en frontend)
+  row.remove(); // Elimina la fila de la tabla
+
+  // Si necesitas realizar una petición al backend para eliminar el item, puedes hacerlo aquí
+  // Ejemplo (suponiendo que tienes una función API para hacer esto):
+  // deleteItemFromBackend(item._id);
 }
 // Función para generar detalles de la fila seleccionada (incluyendo los botones de acción)
 function generateRowDetails(item, isMainTable) {

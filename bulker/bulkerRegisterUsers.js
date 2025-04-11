@@ -113,10 +113,11 @@
 
 // bulkRegisterUsers();
 
-//JefeMedico
+//Director
+
 // const mongoose = require('mongoose');
 // const connectDB = require('./database');
-// const { JefeMedico } = require('../models/userModel');
+// const { Director } = require('../models/userModel');
 // const Role = require('../models/roleModel');
 
 // const sudAmericaCountries = [
@@ -185,7 +186,7 @@
 //     }
 
 //     users.push({
-//       __t: 'JefeMedico', // importante para que se guarde como Doctor
+//       __t: 'Director', // importante para que se guarde como Doctor
 //       nombre: `${nombrePrefix} ${i}`,
 //       apellido,
 //       dni: generateDNI(),
@@ -193,7 +194,7 @@
 //       ciudad: city,
 //       roles: userRoles,
 //       cuentas: [],
-//       servicios:[],
+//       servicios: [],
 //       especialaides: [],
 //       horariosAtencion: [],
 //     });
@@ -212,9 +213,9 @@
 //       return;
 //     }
 
-//     const JefesMedicos = generateUsers(10, roles, 'jefe medico', 'Jefe Medico');
+//     const DirectoresMedicos = generateUsers(10, roles, 'director', 'Director');
 
-//     const insertados = await JefeMedico.insertMany(JefesMedicos);
+//     const insertados = await Director.insertMany(DirectoresMedicos);
 
 //     console.log(
 //       `✅ Se insertaron ${insertados.length} usuarios como modelo JefeMedico.`
@@ -230,6 +231,7 @@
 // bulkRegisterUsers();
 
 //Doctor
+
 // const mongoose = require('mongoose');
 // const connectDB = require('./database');
 // const { Doctor } = require('../models/userModel');
@@ -311,7 +313,7 @@
 //       cuentas: [],
 //       especialaides: [],
 //       horarios: [],
-//       programacionCitas:[]
+//       programacionCitas: [],
 //     });
 //   }
 

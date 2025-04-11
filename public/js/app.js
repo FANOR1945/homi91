@@ -1,27 +1,26 @@
-import { setupEventListeners } from './utils/eventHandlers.js';
 import { loadItemsFromAPI } from './api/itemsApi.js';
 import { store } from './store/index.js';
 
-import { setApiEndpoint } from './actions/dispatchActions.js';
 import { renderItems } from './renders/renderItems.js';
 
 import { renderTreeViewer } from './redux/treeViewer.js';
 
 // Función de inicialización
 let unsubscribe;
+export function initApp(apiEndpoint, typeEndpoint) {
+  const api = apiEndpoint.toLowerCase();
+  const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
 
-export function initApp(apiEndpoint) {
-  loadItemsFromAPI(apiEndpoint);
+  console.log('typeEndpoint', type);
+  // setupEventListeners(apiEndpoint, typeEndpoint);
+  loadItemsFromAPI(api, type);
   renderTreeViewer(store.getState());
 
-  // Si ya hay una suscripción previa, cancelala
   if (unsubscribe) unsubscribe();
 
-  // Suscribirse una sola vez
   unsubscribe = store.subscribe(() => {
-    document.querySelector('.tree-viewer')?.remove(); // Borrar la vista anterior
-    renderTreeViewer(store.getState()); // Render de nuevo
-
-    renderItems(true); // o validá cambios aquí si querés
+    document.querySelector('.tree-viewer')?.remove();
+    renderTreeViewer(store.getState());
+    renderItems(true);
   });
 }

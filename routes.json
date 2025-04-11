@@ -192,7 +192,7 @@
         },
         {
           "path": "/users/doctor",
-          "title": "Doctores",
+          "title": "Médico",
           "view": "pages/doctors.njk",
           "private": false,
           "roleAlias": ["administrador", "doctor"]

@@ -20,6 +20,7 @@ const roles = [
   'Analyst',
   'DataEntry',
   'HR',
+  'Director',
   'Jefe Medico', // 🆕 Nuevo rol agregado
   'Paciente',
 ];

@@ -5,10 +5,10 @@ import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
 import { deleteCookie, logoutDispatch } from '../actions/dispatchActions.js';
 
-export async function deleteItemFromAPI(apiEndpoint, itemId) {
+export async function deleteItemFromAPI(apiEndpoint, itemId, typeEndpoint) {
   try {
     const response = await apiFetch(
-      `/api/${apiEndpoint}/${itemId}/delete`,
+      `/api/${apiEndpoint}/${itemId}/delete?type=${typeEndpoint}`,
       'DELETE'
     );
 
@@ -24,9 +24,10 @@ export async function deleteItemFromAPI(apiEndpoint, itemId) {
   }
 }
 
-export async function loadItemsFromAPI(apiEndpoint) {
+export async function loadItemsFromAPI(apiEndpoint, typeEndpoint = 'Doctor') {
   try {
-    const url = `/api/getAll-${apiEndpoint}`;
+    const url = `/api/getAll-${apiEndpoint}?type=${typeEndpoint}`;
+    console.log('url', url);
     const result = await apiFetch(url);
 
     console.log('fetch', result);

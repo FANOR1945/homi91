@@ -48,8 +48,8 @@ const Admin = User.discriminator(
     },
   })
 );
-const JefeMedico = User.discriminator(
-  'JefeMedico',
+const Director = User.discriminator(
+  'Director',
   new mongoose.Schema({
     servicios: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }], // Horarios de atención que gestiona el jefe médico.
     especialidades: [
@@ -88,4 +88,4 @@ const Paciente = User.discriminator(
   })
 );
 
-module.exports = { User, Admin, JefeMedico, Doctor, Paciente };
+module.exports = { User, Admin, Director, Doctor, Paciente };

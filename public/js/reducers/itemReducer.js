@@ -10,6 +10,7 @@ import {
 export const initialItemsState = {
   currentPath: localStorage.getItem('currentPath') || window.location.pathname,
   apiEndpoint: '',
+  typeEndpoint: '',
   items: [],
   loading: false, // Estado de carga
   isOperationInProgress: false,
@@ -37,6 +38,8 @@ const itemsReducer = (state = initialItemsState, action) => {
       return { ...state, loading: action.payload }; // Actualizar el estado de `loading`
     case 'SET_API_ENDPOINT':
       return { ...state, apiEndpoint: action.payload }; // Actualizar el estado de `loading`
+    case 'SET_TYPE_ENDPOINT':
+      return { ...state, typeEndpoint: action.payload }; // Actualizar el estado de `loading`
     case 'SET_OPERATION_IN_PROGRESS':
       return {
         ...state,

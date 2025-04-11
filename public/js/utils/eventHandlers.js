@@ -3,7 +3,6 @@ import {
   deactivateItem,
   updateItem,
   deleteItem,
-  deleteItemsBulk,
 } from '../actions/dispatchActions.js';
 import {
   deleteItemFromAPI,
@@ -31,20 +30,20 @@ export function handleUpdate(_id) {
 }
 
 // 🛠️ Función para eliminar un ítem
-async function confirmAndDelete(apiEndpoint, _id) {
-  const success = await deleteItemFromAPI(apiEndpoint, _id);
+async function confirmAndDelete(apiEndpoint, _id, typeEndpoint) {
+  const success = await deleteItemFromAPI(apiEndpoint, _id, typeEndpoint);
   if (success) {
     deleteItem(_id);
-    loadItemsFromAPI(apiEndpoint); // 🔄 Cargar lista actualizada
+    loadItemsFromAPI(apiEndpoint, typeEndpoint); // 🔄 Cargar lista actualizada
   }
 }
 
-export function handleDelete(apiEndpoint, _id) {
+export function handleDelete(apiEndpoint, _id, typeEndpoint) {
   showConfirmationModal(
     'Eliminar',
     '¿Seguro que quieres eliminar este ítem?',
     () => {
-      confirmAndDelete(apiEndpoint, _id);
+      confirmAndDelete(apiEndpoint, _id, typeEndpoint);
     },
     'small'
   );
@@ -87,27 +86,3 @@ export async function handleBulkDelete(selectedItems) {
 }
 
 // 📌 Configurar eventos para los botones
-export function setupEventListeners(apiEndpoint) {
-  const contentElement = document.getElementById('data-container');
-
-  contentElement.replaceWith(contentElement.cloneNode(true));
-
-  document
-    .getElementById('data-container')
-    .addEventListener('click', async (event) => {
-      const itemElement = event.target.closest('[data-id]');
-      if (!itemElement) return;
-
-      const _id = itemElement.getAttribute('data-id');
-
-      if (event.target.classList.contains('activate-btn')) {
-        activateItem(_id);
-      } else if (event.target.classList.contains('deactivate-btn')) {
-        deactivateItem(_id);
-      } else if (event.target.classList.contains('update-btn')) {
-        handleUpdate(_id);
-      } else if (event.target.classList.contains('delete-btn')) {
-        handleDelete(apiEndpoint, _id);
-      }
-    });
-}

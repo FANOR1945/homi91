@@ -3,14 +3,15 @@
 <script type="module">
   import { initApp } from '/js/app.js';
   import { store } from '/js/store/index.js';
-  import { setApiEndpoint } from '/js/actions/dispatchActions.js';
+  import { setApiEndpoint,setTypeEndpoint } from '/js/actions/dispatchActions.js';
   // Asegurarse de que el DOM esté cargado antes de ejecutar el código
   const apiEndpoint = '{{ apiEndpoint|lower }}';
+    const typeEndpoint = '{{ typeEndpoint|lower }}';
   setApiEndpoint(apiEndpoint);
-
+  setTypeEndpoint(typeEndpoint);
   // // Guardar el apiEndpoint en localStorage
   // localStorage.setItem('apiEndpoint', apiEndpoint);
 
   // Llamar a la función initApp con el apiEndpoint
-  initApp(apiEndpoint);
+  initApp(apiEndpoint,typeEndpoint);
 </script>
