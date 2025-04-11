@@ -176,19 +176,18 @@ function generateTableFromData(
 }
 function handleEdit(item) {
   const { items } = store.getState().pageData;
-
-  // Obtener permisos únicos de todos los items
+  // Obtener la lista de permisos únicos, eliminando duplicados por _id
   const permisosUnicos = [
     ...new Map(
       items.flatMap((i) => i.permisos || []).map((p) => [p._id, p])
     ).values(),
   ];
 
-  // Crear la tabla
+  console.log('Permisos únicos:', permisosUnicos);
+  console.log('Item recibido:', item);
+
   const table = document.createElement('table');
   table.style.width = '100%';
-
-  // Crear la cabecera de la tabla
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
 
@@ -201,49 +200,37 @@ function handleEdit(item) {
   thead.appendChild(headerRow);
   table.appendChild(thead);
 
-  // Crear el cuerpo de la tabla
   const tbody = document.createElement('tbody');
 
   permisosUnicos.forEach((permiso, index) => {
     const row = document.createElement('tr');
 
-    // Verificar si el permiso ya está asignado al item comparando sus _id
-    const yaAsignado = item.permisos?.some((p) => p._id === permiso._id);
+    // Verificar si el permiso está asignado al item por su _id
+    const yaAsignado = item._id === permiso._id;
 
-    // Columna de índice
+    // Log para ver si la comparación funciona correctamente
+    console.log(
+      `Verificando permiso ${permiso.nombre} con ID ${permiso._id}, asignado: ${yaAsignado}`
+    );
+
     const tdIndex = document.createElement('td');
     tdIndex.textContent = index + 1;
     row.appendChild(tdIndex);
 
-    // Columna de nombre
     const tdNombre = document.createElement('td');
     tdNombre.textContent = permiso.nombre || 'Sin nombre';
-    if (yaAsignado) tdNombre.style.textDecoration = 'line-through'; // Tachado si ya está asignado
+    if (yaAsignado) tdNombre.style.textDecoration = 'line-through';
     row.appendChild(tdNombre);
 
-    // Columna de descripción
     const tdDescripcion = document.createElement('td');
     tdDescripcion.textContent = permiso.descripcion || '-';
-    if (yaAsignado) tdDescripcion.style.textDecoration = 'line-through'; // Tachado si ya está asignado
+    if (yaAsignado) tdDescripcion.style.textDecoration = 'line-through';
     row.appendChild(tdDescripcion);
 
-    // Columna de checkbox
     const tdCheckbox = document.createElement('td');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.checked = yaAsignado; // Marcar como seleccionado si ya está asignado
-
-    // Evento para actualizar los permisos cuando se cambia el estado del checkbox
-    checkbox.addEventListener('change', (event) => {
-      if (event.target.checked) {
-        // Si el checkbox se marca, agregar el permiso al item
-        item.permisos = [...item.permisos, permiso];
-      } else {
-        // Si se desmarca, eliminar el permiso del item
-        item.permisos = item.permisos.filter((p) => p._id !== permiso._id);
-      }
-    });
-
+    checkbox.checked = yaAsignado;
     tdCheckbox.appendChild(checkbox);
     row.appendChild(tdCheckbox);
 
@@ -252,13 +239,7 @@ function handleEdit(item) {
 
   table.appendChild(tbody);
 
-  // Crear y mostrar el modal con la tabla de permisos
-  createModal(
-    `Editar permisos de ${item.nombre || 'Elemento'}`,
-    table, // El contenido del modal es la tabla
-    '',
-    'fullscreen'
-  );
+  createModal(`Asignar/Desasignar permisos`, table, '', 'fullscreen');
 }
 
 // Función de eliminación
