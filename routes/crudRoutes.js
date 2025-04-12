@@ -25,17 +25,37 @@ const Schedule = require('../models/scheduleModel');
 const Appointment = require('../models/Appointment');
 const HistoryClinic = require('../models/HistoryClinic');
 
-router.delete('/role/:id/:subId/permisos', deleteSubItem(Role, 'permisos'));
-// Rutas CRUD
+// router.delete('/roles/:id/:subId/permisos', deleteSubItem(Role, 'permisos'));
+// // Rutas CRUD
 
-router.delete('/user/:id/:subId/roles', deleteSubItem(User, 'roles'));
+// router.delete('/:id/:subId', deleteSubItem(User, 'roles'));
+router.delete('/:id/:subId', async (req, res) => {
+  const { type, field } = req.query;
 
-//get-all
-router.get('/getAll-permission', getAllItems(Permission)); // Obtener todos los users
-router.get('/getAll-role', getAllItems(Role, ['permisos'])); // Obtener todos los users
+  const modelsMap = {
+    Role,
+    User,
+    Doctor,
+    Admin,
+    Director,
+    Paciente,
+  };
 
-router.get('/getAll-user', async (req, res) => {
-  const { type } = req.query; // typo puede ser: 'Doctor', 'Admin', etc.
+  const Model = modelsMap[type];
+
+  if (!Model || !field) {
+    return res.status(400).json({
+      success: false,
+      error: 'Tipo de modelo o campo (field) no válido',
+    });
+  }
+
+  const handler = deleteSubItem(Model, field);
+  return handler(req, res);
+});
+
+router.get('/getAll', async (req, res) => {
+  const { type } = req.query;
 
   const modelsMap = {
     User,
@@ -43,6 +63,14 @@ router.get('/getAll-user', async (req, res) => {
     Admin,
     Director,
     Paciente,
+    Account,
+    Role,
+    Permission,
+    Specialty,
+    Service,
+    Schedule,
+    Appointment,
+    HistoryClinic,
   };
 
   const refMap = {
@@ -63,45 +91,68 @@ router.get('/getAll-user', async (req, res) => {
       'horariosAtencion',
     ],
     Paciente: [['roles', 'permisos'], 'cuentas', 'citas', 'historialClinico'],
+    Account: [
+      {
+        path: 'user',
+        populate: [
+          {
+            path: 'roles',
+            populate: {
+              path: 'permisos',
+            },
+          },
+        ],
+      },
+    ],
+    Specialty: ['servicios'],
+    Role: ['permisos'],
   };
 
-  const SelectedModel = modelsMap[type || 'User'];
-  const refFields = refMap[type || 'User'];
+  const SelectedModel = modelsMap[type];
 
   if (!SelectedModel) {
-    return res
-      .status(400)
-      .json({ success: false, error: 'Tipo de usuario no válido' });
+    return res.status(400).json({
+      success: false,
+      error: 'Tipo de modelo no válido',
+    });
   }
 
-  // Usamos el middleware existente
+  const refFields = refMap[type] || [];
+
   const handler = getAllItems(SelectedModel, refFields);
-  return handler(req, res); // Ejecutamos el middleware directamente
+  return handler(req, res);
 });
+router.delete('/:id', (req, res, next) => {
+  const { type } = req.query;
 
-router.get(
-  '/getAll-account',
-  getAllItems(Account, [
-    {
-      path: 'user',
-      populate: [
-        {
-          path: 'roles',
-          populate: {
-            path: 'permisos',
-          },
-        },
-      ],
-    },
-  ])
-);
+  const modelsMap = {
+    User,
+    Doctor,
+    Admin,
+    Director,
+    Paciente,
+    Account,
+    Role,
+    Permission,
+    Specialty,
+    Service,
+    Schedule,
+    Appointment,
+    HistoryClinic,
+  };
 
-router.get('/getAll-service', getAllItems(Service)); // Obtener todos los services
-router.get('/getAll-specialty', getAllItems(Specialty, ['servicios'])); // Obtener todas las specialties
+  const SelectedModel = modelsMap[type];
 
-router.get('/getAll-schedule', getAllItems(Schedule)); // Obtener todas las specialties
-router.get('/getAll-appointment', getAllItems(Appointment)); // Obtener todas las specialties
-router.get('/getAll-hstoryClinic', getAllItems(HistoryClinic)); // Obtener todas las specialties
+  if (!SelectedModel) {
+    return res.status(400).json({
+      success: false,
+      error: 'Tipo de modelo no válido',
+    });
+  }
+
+  // Usamos el middleware deleteItem dinámicamente
+  return deleteItem(SelectedModel)(req, res, next);
+});
 
 //create
 router.post('/create-user', createItem(User)); // Create user
@@ -123,12 +174,11 @@ router.put('/update-specialty/:id', updateItem(Specialty)); // Actualizar specia
 router.post('/create-specialty', createItem(Specialty)); // Create specialty
 
 //delete
-router.delete('/permission/:id/delete', deleteItem(Permission)); // Eliminar roles
-router.delete('/role/:id/delete', deleteItem(Role)); // Eliminar roles
 
-router.delete('/user/:id/delete', async (req, res) => {
-  const { type } = req.query; // El tipo de modelo, como Doctor, Admin, etc.
-  const { id } = req.params;
+//bulk delete
+
+router.post('/delete-bulk', (req, res, next) => {
+  const { type } = req.query;
 
   const modelsMap = {
     User,
@@ -136,39 +186,28 @@ router.delete('/user/:id/delete', async (req, res) => {
     Admin,
     Director,
     Paciente,
+    Account,
+    Role,
+    Permission,
+    Specialty,
+    Service,
+    Schedule,
+    Appointment,
+    HistoryClinic,
   };
 
-  const SelectedModel = modelsMap[type || 'User'];
+  const SelectedModel = modelsMap[type];
 
   if (!SelectedModel) {
-    return res
-      .status(400)
-      .json({ success: false, error: 'Tipo de usuario no válido' });
+    return res.status(400).json({
+      success: false,
+      error: 'Tipo de modelo no válido',
+    });
   }
 
-  try {
-    const deleted = await SelectedModel.findByIdAndDelete(id);
-    if (!deleted) {
-      return res.status(404).json({ success: false, error: 'No encontrado' });
-    }
-
-    res.status(200).json({ success: true, data: deleted });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
+  return deleteItemsBulk(SelectedModel)(req, res, next);
 });
 
-router.delete('/doctor/:id/delete', deleteItem(Doctor)); // Eliminar use
-router.delete('/service/:id/delete', deleteItem(Service)); // Eliminar service
-router.delete('/specialty/:id/delete', deleteItem(Specialty)); // Eliminar specialty
-
-//bulk delete
-
-router.post('/user/delete-bulk', deleteItemsBulk(User));
-router.post('/doctor/delete-bulk', deleteItemsBulk(Doctor));
-router.post('/specialty/delete-bulk', deleteItemsBulk(Specialty));
-router.post('/permission/delete-bulk', deleteItemsBulk(Permission));
-router.post('/role/delete-bulk', deleteItemsBulk(Role));
 module.exports = router;
 
 // router.post('/user/delete-bulk', async (req, res) => {

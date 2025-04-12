@@ -149,8 +149,7 @@ function generateTableFromData(
     });
 
     if (!isMainTable) {
-      const { apiEndpoint, apiSubItem, typeEndpoint } =
-        store.getState().pageData;
+      const { typeEndpoint, apiSubItem } = store.getState().pageData;
       const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
       const tdActions = document.createElement('td');
 
@@ -166,7 +165,7 @@ function generateTableFromData(
           return;
         }
 
-        handleDeleteSubItem(apiEndpoint, parentId, apiSubItem, item._id, type);
+        handleDeleteSubItem(parentId, item._id, type, apiSubItem);
       });
 
       tdActions.appendChild(deleteBtn);
@@ -194,8 +193,9 @@ function generateTableFromData(
 // Función para generar detalles de la fila seleccionada (incluyendo los botones de acción)
 function generateRowDetails(item, isMainTable) {
   const detailsContainer = document.createElement('div');
-  const { apiEndpoint } = store.getState().pageData;
+  const { typeEndpoint } = store.getState().pageData;
 
+  const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
   // Agregar los detalles de la fila
   for (const key in item) {
     if (item.hasOwnProperty(key)) {
@@ -250,7 +250,7 @@ function generateRowDetails(item, isMainTable) {
 
     deleteBtn.addEventListener('click', async () => {
       console.log('Eliminar ID:', item);
-      handleDelete(apiEndpoint, item._id); // Llamar a la función de eliminación si existe
+      handleDelete(item._id, type); // Llamar a la función de eliminación si existe
     });
 
     // Agregar los botones al contenedor de acciones

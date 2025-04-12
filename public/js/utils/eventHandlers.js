@@ -18,11 +18,11 @@ import { closePanel } from '../components/common/panel.js';
 import { updateSelectedCount } from './checkboks.js';
 
 // 🛠️ Función para actualizar un ítem
-export function handleUpdate(_id) {
+export function handleUpdate(itemId) {
   showConfirmationModal('Editar', 'Editar nombre:', () => {
     const newName = document.getElementById('new-name').value;
     if (newName) {
-      updateItem(_id, { name: newName });
+      updateItem(itemId, { name: newName });
       toggleModal(false);
     }
   }),
@@ -30,28 +30,29 @@ export function handleUpdate(_id) {
 }
 
 // 🛠️ Función para eliminar un ítem
-async function confirmAndDelete(apiEndpoint, _id, typeEndpoint) {
-  const success = await deleteItemFromAPI(apiEndpoint, _id, typeEndpoint);
+async function confirmAndDelete(itemId, typeEndpoint) {
+  const success = await deleteItemFromAPI(itemId, typeEndpoint);
   if (success) {
-    deleteItem(_id);
-    loadItemsFromAPI(apiEndpoint, typeEndpoint); // 🔄 Cargar lista actualizada
+    deleteItem(itemId);
+    loadItemsFromAPI(typeEndpoint); // 🔄 Cargar lista actualizada
   }
 }
 
-export function handleDelete(apiEndpoint, _id, typeEndpoint) {
+export function handleDelete(itemId, typeEndpoint) {
   showConfirmationModal(
     'Eliminar',
     '¿Seguro que quieres eliminar este ítem?',
     () => {
-      confirmAndDelete(apiEndpoint, _id, typeEndpoint);
+      confirmAndDelete(itemId, typeEndpoint);
     },
     'small'
   );
 }
 
 export async function handleBulkDelete(selectedItems) {
-  const { apiEndpoint } = store.getState().pageData;
-  console.log(apiEndpoint);
+  const { typeEndpoint } = store.getState().pageData;
+  console.log(typeEndpoint);
+  const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
   const idsToDelete = selectedItems.map((item) => item._id);
   console.log('🗑️ IDs a eliminar:', idsToDelete);
 
@@ -65,7 +66,7 @@ export async function handleBulkDelete(selectedItems) {
     '¿Seguro que quieres eliminar estos ítems?',
     async () => {
       try {
-        const success = await deleteItemsFromAPI(apiEndpoint, idsToDelete);
+        const success = await deleteItemsFromAPI(type, idsToDelete);
 
         if (success) {
           // Eliminar visualmente del DOM
@@ -86,11 +87,10 @@ export async function handleBulkDelete(selectedItems) {
 }
 // 🛠️ Función para eliminar un subítem (ej. eliminar un permiso dentro de un rol)
 export async function handleDeleteSubItem(
-  apiEndpoint,
   itemId,
   subItemId,
-  subItemField,
-  typeEndpoint
+  typeEndpoint,
+  subItemField
 ) {
   // Mostrar un modal de confirmación antes de eliminar
   showConfirmationModal(
@@ -100,18 +100,18 @@ export async function handleDeleteSubItem(
       try {
         // Llamamos a la API para eliminar el subítem
         const success = await deleteSubItemFromAPI(
-          apiEndpoint,
           itemId,
-          subItemField,
-          subItemId
+          subItemId,
+          typeEndpoint,
+          subItemField
         );
 
         if (success) {
           // Eliminar visualmente el subítem en la UI (por ejemplo, eliminando el permiso de un rol)
-          deleteSubItem(itemId, subItemField, subItemId);
+          deleteSubItem(itemId, subItemId, subItemField);
 
           // Recargar los ítems de la API para mantener los datos sincronizados
-          loadItemsFromAPI(apiEndpoint, typeEndpoint);
+          loadItemsFromAPI(typeEndpoint);
 
           // Opcionalmente, podrías cerrar el modal o realizar alguna acción adicional
           toggleModal(false);

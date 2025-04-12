@@ -5,13 +5,13 @@ import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
 import { deleteCookie, logoutDispatch } from '../actions/dispatchActions.js';
 
-export async function deleteItemFromAPI(apiEndpoint, itemId) {
+export async function deleteItemFromAPI(itemId, typeEndpoint) {
   try {
     const response = await apiFetch(
-      `/api/${apiEndpoint}/${itemId}/delete`,
+      `/api/${itemId}?type=${typeEndpoint}`,
       'DELETE'
     );
-
+    console.log('fetch', response);
     if (response?.success) {
       console.log(`Ítem ${itemId} eliminado.`);
       return true;
@@ -24,9 +24,9 @@ export async function deleteItemFromAPI(apiEndpoint, itemId) {
   }
 }
 
-export async function loadItemsFromAPI(apiEndpoint, typeEndpoint) {
+export async function loadItemsFromAPI(typeEndpoint) {
   try {
-    const url = `/api/getAll-${apiEndpoint}?type=${typeEndpoint}`;
+    const url = `/api/getAll?type=${typeEndpoint}`;
     const result = await apiFetch(url);
 
     console.log('fetch', result);
@@ -45,9 +45,9 @@ export async function loadItemsFromAPI(apiEndpoint, typeEndpoint) {
     console.error('Error al cargar los ítems:', error);
   }
 }
-export async function checkIfItemExists(apiEndpoint, itemId) {
+export async function checkIfItemExists(typeEndpoint, itemId) {
   try {
-    const response = await apiFetch(`/api/${apiEndpoint}/${itemId}`);
+    const response = await apiFetch(`/api/${typeEndpoint}/${itemId}`);
     if (!response.ok) {
       throw new Error('El ítem no existe o ha sido eliminado.');
     }
@@ -65,13 +65,13 @@ export async function checkIfItemExists(apiEndpoint, itemId) {
   }
 }
 
-export async function deleteItemsFromAPI(apiEndpoint, itemIds) {
-  console.log('Deleting items from API', apiEndpoint); // Corregido aquí
+export async function deleteItemsFromAPI(typeEndpoint, itemIds) {
+  console.log('Deleting items from API', typeEndpoint); // Corregido aquí
   console.log('itemsIds', itemIds);
 
   try {
     const response = await apiFetch(
-      `/api/${apiEndpoint}/delete-bulk`,
+      `/api/delete-bulk?type=${typeEndpoint}`,
       'POST',
       { ids: itemIds } // Pasar el array de IDs en el cuerpo de la solicitud
     );
@@ -131,13 +131,13 @@ export async function logoutFromAPI() {
   }
 }
 export async function deleteSubItemFromAPI(
-  apiEndpoint,
   itemId,
-  subItemField,
-  subItemId
+  subItemId,
+  typeEndpoint,
+  subItemField
 ) {
   try {
-    const url = `/api/${apiEndpoint}/${itemId}/${subItemField}/${subItemId}`;
+    const url = `/api/${itemId}/${subItemId}?type=${typeEndpoint}&field=${subItemField}`;
     console.log('url', url);
     const response = await apiFetch(url, 'DELETE');
 

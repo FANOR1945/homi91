@@ -4,16 +4,24 @@ import { store } from './store/index.js';
 import { renderItems } from './renders/renderItems.js';
 
 import { renderTreeViewer } from './redux/treeViewer.js';
+import {
+  setApiEndpoint,
+  setApiSubItem,
+  setTypeEndpoint,
+} from './actions/dispatchActions.js';
 
 // Función de inicialización
 let unsubscribe;
-export function initApp(apiEndpoint, typeEndpoint) {
-  const api = apiEndpoint.toLowerCase();
+export function initApp(apiEndpoint, typeEndpoint, apiSubItem) {
+  setApiEndpoint(apiEndpoint);
+  setTypeEndpoint(typeEndpoint);
+  setApiSubItem(apiSubItem);
+
   const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
 
   console.log('typeEndpoint', type);
   // setupEventListeners(apiEndpoint, typeEndpoint);
-  loadItemsFromAPI(api, type);
+  loadItemsFromAPI(type);
   renderTreeViewer(store.getState());
 
   if (unsubscribe) unsubscribe();
