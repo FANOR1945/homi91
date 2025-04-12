@@ -1,12 +1,12 @@
 import {
-  activateItem,
-  deactivateItem,
   updateItem,
   deleteItem,
+  deleteSubItem,
 } from '../actions/dispatchActions.js';
 import {
   deleteItemFromAPI,
   deleteItemsFromAPI,
+  deleteSubItemFromAPI,
   loadItemsFromAPI,
 } from '../api/itemsApi.js';
 import { showConfirmationModal } from './modalHelpers.js';
@@ -84,5 +84,42 @@ export async function handleBulkDelete(selectedItems) {
     'small'
   );
 }
+// 🛠️ Función para eliminar un subítem (ej. eliminar un permiso dentro de un rol)
+export async function handleDeleteSubItem(
+  apiEndpoint,
+  itemId,
+  subItemId,
+  subItemField,
+  typeEndpoint
+) {
+  // Mostrar un modal de confirmación antes de eliminar
+  showConfirmationModal(
+    'Eliminar Subítem',
+    '¿Seguro que quieres eliminar este subítem?',
+    async () => {
+      try {
+        // Llamamos a la API para eliminar el subítem
+        const success = await deleteSubItemFromAPI(
+          apiEndpoint,
+          itemId,
+          subItemField,
+          subItemId
+        );
 
-// 📌 Configurar eventos para los botones
+        if (success) {
+          // Eliminar visualmente el subítem en la UI (por ejemplo, eliminando el permiso de un rol)
+          deleteSubItem(itemId, subItemField, subItemId);
+
+          // Recargar los ítems de la API para mantener los datos sincronizados
+          loadItemsFromAPI(apiEndpoint, typeEndpoint);
+
+          // Opcionalmente, podrías cerrar el modal o realizar alguna acción adicional
+          toggleModal(false);
+        }
+      } catch (error) {
+        console.error('❌ Error al eliminar el subítem:', error);
+      }
+    },
+    'small'
+  );
+}

@@ -2,5 +2,8 @@
 
 <!-- Inyectar el tipo de endpoint como un valor global -->
 
-{%set apiEndpoint = 'user'%} {%set typeEndpoint = 'Admin'%} {% include
+{%set apiEndpoint = 'user'%} {%set typeEndpoint = 'Admin'%} 
+
+{%set apiSubItem = 'roles'%}
+{% include
 "pages/privatePages/index.njk" %}{% endblock %}

@@ -6,6 +6,7 @@ const {
   getItemById,
   updateItem,
   deleteItem,
+  deleteSubItem,
 } = require('../middlewares/crudMiddleware');
 const { deleteItemsBulk } = require('../middlewares/bulkCrudMiddleware');
 const {
@@ -24,7 +25,10 @@ const Schedule = require('../models/scheduleModel');
 const Appointment = require('../models/Appointment');
 const HistoryClinic = require('../models/HistoryClinic');
 
+router.delete('/role/:id/:subId/permisos', deleteSubItem(Role, 'permisos'));
 // Rutas CRUD
+
+router.delete('/user/:id/:subId/roles', deleteSubItem(User, 'roles'));
 
 //get-all
 router.get('/getAll-permission', getAllItems(Permission)); // Obtener todos los users

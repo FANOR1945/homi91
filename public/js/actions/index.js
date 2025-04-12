@@ -32,7 +32,6 @@ export function deleteItem(state, payload) {
 // Función para eliminar múltiples ítems
 export function deleteItemsBulk(state, payload) {
   const updatedItems = state.filter((item) => !payload.ids.includes(item._id));
-  
 
   return updatedItems;
 }
@@ -92,4 +91,27 @@ export function setCurrentPath(state, path) {
   window.history.pushState({}, '', path);
 
   return updatedState;
+}
+// i. Función para eliminar un subitem (por ejemplo, un permiso dentro de un rol)
+export function deleteSubItem(state, payload) {
+  const { itemId, subItemId, subItemField } = payload;
+
+  const updatedItems = state.map((item) => {
+    if (item._id === itemId) {
+      return {
+        ...item,
+        [subItemField]: item[subItemField].filter(
+          (sub) => sub._id !== subItemId
+        ),
+      };
+    }
+    return item;
+  });
+
+  // Guardar en localStorage para persistencia
+  setItemsForPath({
+    pageData: { currentPath: state.currentPath, items: updatedItems },
+  });
+
+  return updatedItems;
 }

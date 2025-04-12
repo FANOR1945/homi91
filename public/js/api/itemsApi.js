@@ -5,10 +5,10 @@ import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
 import { deleteCookie, logoutDispatch } from '../actions/dispatchActions.js';
 
-export async function deleteItemFromAPI(apiEndpoint, itemId, typeEndpoint) {
+export async function deleteItemFromAPI(apiEndpoint, itemId) {
   try {
     const response = await apiFetch(
-      `/api/${apiEndpoint}/${itemId}/delete?type=${typeEndpoint}`,
+      `/api/${apiEndpoint}/${itemId}/delete`,
       'DELETE'
     );
 
@@ -24,10 +24,9 @@ export async function deleteItemFromAPI(apiEndpoint, itemId, typeEndpoint) {
   }
 }
 
-export async function loadItemsFromAPI(apiEndpoint, typeEndpoint = 'Doctor') {
+export async function loadItemsFromAPI(apiEndpoint, typeEndpoint) {
   try {
     const url = `/api/getAll-${apiEndpoint}?type=${typeEndpoint}`;
-    console.log('url', url);
     const result = await apiFetch(url);
 
     console.log('fetch', result);
@@ -37,7 +36,7 @@ export async function loadItemsFromAPI(apiEndpoint, typeEndpoint = 'Doctor') {
       return;
     }
 
-    // ✅ Solo actualiza el store si hay datos
+    // ✅ Solo actualiza el store si hay datos,
     store.dispatch({
       type: 'SET_ITEMS',
       payload: result.data,
@@ -128,6 +127,28 @@ export async function logoutFromAPI() {
     }
   } catch (error) {
     console.error('Error al cerrar sesión:', error);
+    return false;
+  }
+}
+export async function deleteSubItemFromAPI(
+  apiEndpoint,
+  itemId,
+  subItemField,
+  subItemId
+) {
+  try {
+    const url = `/api/${apiEndpoint}/${itemId}/${subItemField}/${subItemId}`;
+    console.log('url', url);
+    const response = await apiFetch(url, 'DELETE');
+
+    if (!response?.success) {
+      throw new Error('No se pudo eliminar el subítem.');
+    }
+
+    console.log(`✅ Subítem ${subItemId} eliminado de ${subItemField}.`);
+    return true;
+  } catch (error) {
+    console.error('❌ Error al eliminar el subítem desde la API:', error);
     return false;
   }
 }

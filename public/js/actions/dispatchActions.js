@@ -53,3 +53,29 @@ export function setApiEndpoint(apiEndpoint) {
 export function setTypeEndpoint(typeEndpoint) {
   store.dispatch({ type: 'SET_TYPE_ENDPOINT', payload: typeEndpoint });
 }
+
+export function setApiSubItem(apiSubItem) {
+  store.dispatch({ type: 'SET_API_SUBITEM', payload: apiSubItem });
+}
+
+// Eliminar un subítem de la lista de ítems en el estado
+export function deleteSubItem(itemId, subItemId, subItemField) {
+  const state = store.getState().pageData;
+
+  // Acceder a la lista de items (ajusta según cómo esté en tu store)
+  const items = state.items; // O reemplaza 'items' por el nombre correcto
+
+  const updatedItems = items.map((item) => {
+    if (item._id === itemId) {
+      return {
+        ...item,
+        [subItemField]: item[subItemField].filter(
+          (subItem) => subItem._id !== subItemId
+        ),
+      };
+    }
+    return item;
+  });
+
+  return updatedItems;
+}

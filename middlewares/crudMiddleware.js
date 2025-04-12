@@ -117,6 +117,36 @@ const deleteItem = (Model) => async (req, res) => {
       .json({ error: `Error eliminando el elemento: ${error.message}` });
   }
 };
+// Eliminar un subItem desde un array de referencias (como permisos, roles, etc.)
+const deleteSubItem = (Model, subField) => async (req, res) => {
+  try {
+    const { id, subId } = req.params;
+
+    // Buscar el documento principal
+    const item = await Model.findById(id);
+    if (!item) {
+      return res
+        .status(404)
+        .json({ error: 'Elemento principal no encontrado' });
+    }
+
+    // Filtrar el subItem que queremos eliminar
+    item[subField] = item[subField].filter(
+      (subItemId) => subItemId.toString() !== subId
+    );
+
+    await item.save();
+
+    res
+      .status(200)
+      .json({ success: true, message: 'SubItem eliminado con éxito' });
+  } catch (error) {
+    console.error('Error eliminando subItem:', error);
+    res
+      .status(500)
+      .json({ error: `Error eliminando subItem: ${error.message}` });
+  }
+};
 
 module.exports = {
   createItem,
@@ -124,4 +154,5 @@ module.exports = {
   getItemById,
   updateItem,
   deleteItem,
+  deleteSubItem,
 };

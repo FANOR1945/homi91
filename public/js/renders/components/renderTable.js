@@ -4,7 +4,11 @@ import {
   toggleRowSelection,
   setupSelectAllHandler,
 } from '../../utils/checkboks.js'; // Importamos las funciones
-import { handleDelete, handleUpdate } from '../../utils/eventHandlers.js';
+import {
+  handleDelete,
+  handleDeleteSubItem,
+  handleUpdate,
+} from '../../utils/eventHandlers.js';
 import { store } from '../../store/index.js';
 
 export function renderTable(
@@ -21,9 +25,10 @@ export function renderTable(
 
 function generateTableFromData(
   data,
-  isMainTable = true, // Cambié a true para el primer nivel de la tabla, false para subtablas
+  isMainTable = true,
   allowedKeys = [],
-  isSelecting = false
+  isSelecting = false,
+  parentId = null
 ) {
   if (!Array.isArray(data) || data.length === 0) {
     const noDataMessage = document.createElement('p');
@@ -60,12 +65,13 @@ function generateTableFromData(
     th.textContent = header.charAt(0).toUpperCase() + header.slice(1);
     headerRow.appendChild(th);
   });
-  // Solo agregamos la columna de acciones si estamos en una subtabla
+
   if (!isMainTable) {
     const thActions = document.createElement('th');
     thActions.textContent = 'Acciones';
     headerRow.appendChild(thActions);
   }
+
   thead.appendChild(headerRow);
   const tbody = document.createElement('tbody');
 
@@ -73,6 +79,9 @@ function generateTableFromData(
     const row = document.createElement('tr');
     row.classList.add('selectable-row');
     row.setAttribute('data-id', item._id);
+    if (parentId) {
+      row.setAttribute('data-parent-id', parentId);
+    }
 
     if (isSelecting) {
       const tdCheckbox = document.createElement('td');
@@ -80,7 +89,7 @@ function generateTableFromData(
       checkbox.type = 'checkbox';
       checkbox.classList.add('row-checkbox');
       checkbox.addEventListener('click', (event) => {
-        event.stopPropagation(); // Detener la propagación del clic para que no abra el modal de la fila
+        event.stopPropagation();
         toggleRowSelection(row);
       });
       tdCheckbox.appendChild(checkbox);
@@ -95,23 +104,23 @@ function generateTableFromData(
       const td = document.createElement('td');
 
       if (Array.isArray(item[header])) {
-        // Estilo elevado en el contador de array
         const link = document.createElement('a');
         link.href = '#';
         link.textContent = `${item[header].length}`;
         link.style.textDecoration = 'none';
-        link.style.color = 'yellow'; // Color amarillo
-        link.style.padding = '4px 8px'; // Espaciado para hacerlo más grande
-        link.style.borderRadius = '5px'; // Bordes redondeados
-        link.style.backgroundColor = 'rgba(255, 255, 0, 0.2)'; // Fondo suave
-        link.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.2)'; // Sombra para elevar
+        link.style.color = 'yellow';
+        link.style.padding = '4px 8px';
+        link.style.borderRadius = '5px';
+        link.style.backgroundColor = 'rgba(255, 255, 0, 0.2)';
+        link.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.2)';
         link.addEventListener('click', (event) => {
-          event.stopPropagation(); // Detener la propagación del clic para que no abra el modal de la fila
+          event.stopPropagation();
           const content = generateTableFromData(
             item[header],
-            false, // Pasamos false para indicar que es una subtabla
+            false,
             allowedKeys,
-            isSelecting
+            isSelecting,
+            item._id // <<<<< AQUÍ MANDAMOS EL ID DEL PADRE
           );
           createModal(`Detalles de ${header}`, content, '', 'fullscreen');
         });
@@ -121,12 +130,13 @@ function generateTableFromData(
         link.href = '#';
         link.textContent = `Ver detalles`;
         link.addEventListener('click', (event) => {
-          event.stopPropagation(); // Detener la propagación del clic para que no abra el modal de la fila
+          event.stopPropagation();
           const subTable = generateTableFromData(
             [filterKeys(item[header], excludedKeys, allowedKeys)],
-            false, // Aquí también pasamos false para las subtablas
+            false,
             allowedKeys,
-            isSelecting
+            isSelecting,
+            item._id // También mandamos el ID del padre aquí si querés
           );
           createModal(`Detalles de ${header}`, [subTable], '', 'fullscreen');
         });
@@ -134,38 +144,42 @@ function generateTableFromData(
       } else {
         td.textContent = item[header] || '';
       }
+
       row.appendChild(td);
     });
+
     if (!isMainTable) {
+      const { apiEndpoint, apiSubItem, typeEndpoint } =
+        store.getState().pageData;
+      const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
       const tdActions = document.createElement('td');
-      const editBtn = document.createElement('button');
-      editBtn.textContent = '✏️'; // Ícono de editar
-      editBtn.classList.add('edit-btn');
-      editBtn.addEventListener('click', (event) => {
-        event.stopPropagation(); // Evitar que se abra el modal al hacer clic
-        handleEdit(item); // Función para manejar la edición
-      });
 
       const deleteBtn = document.createElement('button');
-      deleteBtn.textContent = '❌'; // Ícono de eliminar
+      deleteBtn.textContent = '❌';
       deleteBtn.classList.add('delete-btn');
       deleteBtn.addEventListener('click', (event) => {
-        event.stopPropagation(); // Evitar que se abra el modal al hacer clic
-        handleRemoveRow(item, row); // Función para manejar la eliminación
+        event.stopPropagation();
+
+        const parentId = row.getAttribute('data-parent-id');
+        if (!parentId) {
+          console.error('❌ No se encontró el ID del padre');
+          return;
+        }
+
+        handleDeleteSubItem(apiEndpoint, parentId, apiSubItem, item._id, type);
       });
 
-      tdActions.appendChild(editBtn);
       tdActions.appendChild(deleteBtn);
       row.appendChild(tdActions);
     }
 
-    // Cuando no se está haciendo clic en un checkbox o en un enlace, abre el modal de detalles
     row.addEventListener('click', (event) => {
       if (!event.target.closest('input[type="checkbox"], a')) {
-        const rowDetails = generateRowDetails(item, isMainTable); // Pasar el parámetro isMainTable
+        const rowDetails = generateRowDetails(item, isMainTable);
         createModal('Detalles de la fila', rowDetails, '', 'fullscreen');
       }
     });
+
     tbody.appendChild(row);
   });
 
@@ -174,86 +188,9 @@ function generateTableFromData(
   tableContainer.appendChild(table);
   return tableContainer;
 }
-function handleEdit(item) {
-  const { items } = store.getState().pageData;
-  // Obtener la lista de permisos únicos, eliminando duplicados por _id
-  const permisosUnicos = [
-    ...new Map(
-      items.flatMap((i) => i.permisos || []).map((p) => [p._id, p])
-    ).values(),
-  ];
-
-  console.log('Permisos únicos:', permisosUnicos);
-  console.log('Item recibido:', item);
-
-  const table = document.createElement('table');
-  table.style.width = '100%';
-  const thead = document.createElement('thead');
-  const headerRow = document.createElement('tr');
-
-  ['#', 'Nombre', 'Descripción', 'Seleccionar'].forEach((text) => {
-    const th = document.createElement('th');
-    th.textContent = text;
-    headerRow.appendChild(th);
-  });
-
-  thead.appendChild(headerRow);
-  table.appendChild(thead);
-
-  const tbody = document.createElement('tbody');
-
-  permisosUnicos.forEach((permiso, index) => {
-    const row = document.createElement('tr');
-
-    // Verificar si el permiso está asignado al item por su _id
-    const yaAsignado = item._id === permiso._id;
-
-    // Log para ver si la comparación funciona correctamente
-    console.log(
-      `Verificando permiso ${permiso.nombre} con ID ${permiso._id}, asignado: ${yaAsignado}`
-    );
-
-    const tdIndex = document.createElement('td');
-    tdIndex.textContent = index + 1;
-    row.appendChild(tdIndex);
-
-    const tdNombre = document.createElement('td');
-    tdNombre.textContent = permiso.nombre || 'Sin nombre';
-    if (yaAsignado) tdNombre.style.textDecoration = 'line-through';
-    row.appendChild(tdNombre);
-
-    const tdDescripcion = document.createElement('td');
-    tdDescripcion.textContent = permiso.descripcion || '-';
-    if (yaAsignado) tdDescripcion.style.textDecoration = 'line-through';
-    row.appendChild(tdDescripcion);
-
-    const tdCheckbox = document.createElement('td');
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = yaAsignado;
-    tdCheckbox.appendChild(checkbox);
-    row.appendChild(tdCheckbox);
-
-    tbody.appendChild(row);
-  });
-
-  table.appendChild(tbody);
-
-  createModal(`Asignar/Desasignar permisos`, table, '', 'fullscreen');
-}
 
 // Función de eliminación
-function handleRemoveRow(item, row) {
-  // Aquí puedes manejar la eliminación de la fila. Por ejemplo:
-  console.log('Eliminando fila con ID:', item._id);
 
-  // Lógica de eliminación (ejemplo en frontend)
-  row.remove(); // Elimina la fila de la tabla
-
-  // Si necesitas realizar una petición al backend para eliminar el item, puedes hacerlo aquí
-  // Ejemplo (suponiendo que tienes una función API para hacer esto):
-  // deleteItemFromBackend(item._id);
-}
 // Función para generar detalles de la fila seleccionada (incluyendo los botones de acción)
 function generateRowDetails(item, isMainTable) {
   const detailsContainer = document.createElement('div');

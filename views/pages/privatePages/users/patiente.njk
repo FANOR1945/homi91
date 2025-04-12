@@ -2,5 +2,8 @@
 
 <!-- Inyectar el tipo de endpoint como un valor global -->
 
-{%set apiEndpoint = 'user'%} {%set typeEndpoint = 'Paciente'%} {% include "pages/privatePages/index.njk"
+{%set apiEndpoint = 'user'%} {%set typeEndpoint = 'Paciente'%}
+{%set apiSubItem = 'roles'%}
+
+{% include "pages/privatePages/index.njk"
 %}{% endblock %}

@@ -8,7 +8,7 @@ import { createFloatingPhone } from './redux/FloatingPhone.js';
 // Inicializa posiciones y colores almacenados en los elementos al cargar la página
 export function initializeElementsOnLoad() {
   createFloatingPhone(
-    'https://7000-fanor19481956-nunjucks-vqchlzxtlim.ws-us118.gitpod.io'
+    'https://7000-fanor19481956-nunjucks-qg1abi8niik.ws-us118.gitpod.io'
   );
   setupWebSocket();
   fetchRoutes();

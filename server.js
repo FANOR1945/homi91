@@ -35,10 +35,15 @@ app.use(cors());
 connectDB();
 
 // Configurar Nunjucks
-nunjucks.configure('views', {
+const env = nunjucks.configure('views', {
   autoescape: true,
   express: app,
   watch: true,
+});
+
+// ✅ Ahora sí, puedes agregar el filtro
+env.addFilter('tojson', function (obj) {
+  return JSON.stringify(obj);
 });
 
 // Crear servidor HTTP compartido entre Express y WebSocket

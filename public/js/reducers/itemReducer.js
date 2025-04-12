@@ -11,6 +11,7 @@ export const initialItemsState = {
   currentPath: localStorage.getItem('currentPath') || window.location.pathname,
   apiEndpoint: '',
   typeEndpoint: '',
+  apiSubItem: '',
   items: [],
   loading: false, // Estado de carga
   isOperationInProgress: false,
@@ -24,6 +25,7 @@ const itemsReducer = (state = initialItemsState, action) => {
       return { ...state, items: updateItem(state.items, action.payload) };
     case 'DELETE':
       return { ...state, items: deleteItem(state.items, action.payload) };
+
     case 'GET_ALL':
       return state;
     case 'ACTIVATE':
@@ -40,6 +42,8 @@ const itemsReducer = (state = initialItemsState, action) => {
       return { ...state, apiEndpoint: action.payload }; // Actualizar el estado de `loading`
     case 'SET_TYPE_ENDPOINT':
       return { ...state, typeEndpoint: action.payload }; // Actualizar el estado de `loading`
+    case 'SET_API_SUBITEM':
+      return { ...state, apiSubItem: action.payload }; // Actualizar el estado de `loading`
     case 'SET_OPERATION_IN_PROGRESS':
       return {
         ...state,
