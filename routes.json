@@ -65,7 +65,7 @@
       "title": "Dashboard",
       "view": "pages/privatePages/dashboard.njk",
       "private": true,
-      "roleAlias": ["administrador", "doctor"]
+      "roleAlias": ["administrador", "doctor", "director", "paciente"]
     },
     {
       "path": "/configuration",

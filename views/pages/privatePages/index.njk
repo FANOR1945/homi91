@@ -3,10 +3,8 @@
 <script type="module">
   import { initApp } from '/js/app.js';
 
-  // Asegurarse de que el DOM esté cargado antes de ejecutar el código
-  const apiEndpoint = '{{ apiEndpoint|lower }}';
   const typeEndpoint = '{{ typeEndpoint|lower }}';
   const apiSubItem = '{{ apiSubItem|lower }}';
 
-  initApp(apiEndpoint, typeEndpoint, apiSubItem);
+  initApp(typeEndpoint, apiSubItem);
 </script>

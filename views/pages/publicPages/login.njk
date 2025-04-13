@@ -1,142 +1,111 @@
-{% extends "index.njk" %} {% block content %}
-<h1 style="color: aliceblue">Iniciar Sesión</h1>
+{% extends "index.njk" %}
 
-<!-- Contenedor para el formulario -->
-<div id="formContainer"></div>
+{% block content %}
+  <h1 style="color: aliceblue">Iniciar Sesión</h1>
 
-<p
-  id="errorMessage"
-  style="color: red; display: none"
-></p>
+  <!-- Contenedor para el formulario -->
+  <div id="formContainer"></div>
 
-<script type="module">
-  // Script principal
-  import { CreateButton } from '/js/components/controls/button.js';
-  import { CreateInput } from '/js/components/controls/input.js';
-  import { Form } from '/js/components/controls/form.js';
-  import { CreateCard } from '/js/components/custom/card.js'; // Importar CreateCard
-  import useForm from '/js/hooks/useForm.js';
+  <p id="errorMessage" style="color: red; display: none"></p>
 
-  // Valores iniciales del formulario
-  const initialValues = {
-    email: '',
-    password: '',
-  };
+  <script type="module">
+    // Importar funciones necesarias
+    import { asyncAuth } from '/js/api/asyncAuth.js'; // Ruta al nuevo archivo asyncAuth.js
+    import { CreateButton } from '/js/components/controls/button.js';
+    import { CreateInput } from '/js/components/controls/input.js';
+    import { Form } from '/js/components/controls/form.js';
+    import { CreateCard } from '/js/components/custom/card.js';
+    import useForm from '/js/hooks/useForm.js';
 
-  // Función de validación
-  const validate = (values) => {
-    console.log('Validando valores:', values); // Log de los valores del formulario
-    const errors = {};
+    // Valores iniciales del formulario
+    const initialValues = {
+      email: '',
+      password: '',
+    };
 
-    if (!values.email) {
-      errors.email = 'El email es requerido';
-    } else if (!/\S+@\S+\.\S+/.test(values.email)) {
-      errors.email = 'El email no es válido';
-    }
+    // Función de validación
+    const validate = (values) => {
+      const errors = {};
 
-    if (!values.password) {
-      errors.password = 'La contraseña es requerida';
-    } else if (values.password.length < 6) {
-      errors.password = 'La contraseña debe tener al menos 6 caracteres';
-    }
+      if (!values.email) {
+        errors.email = 'El email es requerido';
+      } else if (!/\S+@\S+\.\S+/.test(values.email)) {
+        errors.email = 'El email no es válido';
+      }
 
-    console.log('Errores encontrados:', errors); // Log de los errores de validación
-    return errors;
-  };
+      if (!values.password) {
+        errors.password = 'La contraseña es requerida';
+      } else if (values.password.length < 6) {
+        errors.password = 'La contraseña debe tener al menos 6 caracteres';
+      }
 
-  // Función para manejar el envío del formulario
-  const onSubmit = async (values) => {
-    console.log('Formulario enviado con valores:', values); // Log de los valores al enviar el formulario
+      return errors;
+    };
 
-    try {
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(values),
-      });
+    // Función para manejar el envío del formulario
+    const onSubmit = async (values) => {
+      const result = await asyncAuth(values); // Llamada a asyncAuth
 
-      const data = await response.json();
-      console.log('Respuesta de la API:', data); // Log de la respuesta de la API
-      if (response.ok) {
-        // Almacenamos tanto el token como los roles en localStorage
-        localStorage.setItem('jwt', data.token);
-        localStorage.setItem('userRoles', JSON.stringify(data.user.roles)); // Almacenamos los roles en localStorage
-        localStorage.setItem('isAuthenticated', data.isAuthenticated); // Almacenamos el estado de autenticación como 'true'
-
-        console.log('Redirigiendo al dashboard...');
-        window.location.href = '/dashboard'; // Redirigimos al dashboard
-      } else {
-        // Si ocurre un error, mostrarlo en el frontend
-        document.getElementById('errorMessage').textContent = data.error;
+      if (!result.success) {
+        document.getElementById('errorMessage').textContent = result.error;
         document.getElementById('errorMessage').style.display = 'block';
       }
-    } catch (error) {
-      console.error('Error de conexión:', error); // Log de error de conexión
-      document.getElementById('errorMessage').textContent = 'Error de conexión';
-      document.getElementById('errorMessage').style.display = 'block';
-    }
-  };
+    };
 
-  // Inicializar el formulario
-  const formState = useForm(initialValues, validate, onSubmit);
+    // Inicializar el formulario
+    const formState = useForm(initialValues, validate, onSubmit);
 
-  // Crear campos de entrada
-  const emailInput = CreateInput(
-    'email',
-    'email',
-    'Email', // Placeholder para el campo de email
-    (value) => formState.handleChange({ target: { name: 'email', value } }),
-    formState.errors.email
-  );
+    // Crear campos de entrada
+    const emailInput = CreateInput(
+      'email',
+      'email',
+      'Email',
+      (value) => formState.handleChange({ target: { name: 'email', value } }),
+      formState.errors.email
+    );
 
-  const passwordInput = CreateInput(
-    'password',
-    'password',
-    'Contraseña', // Placeholder para el campo de contraseña
-    (value) => formState.handleChange({ target: { name: 'password', value } }),
-    formState.errors.password
-  );
+    const passwordInput = CreateInput(
+      'password',
+      'password',
+      'Contraseña',
+      (value) => formState.handleChange({ target: { name: 'password', value } }),
+      formState.errors.password
+    );
 
-  // Suscribirse a cambios en los errores
-  formState.subscribeErrors((errors) => {
-    console.log('Errores actuales:', errors); // Log de errores después de la validación
-    emailInput.updateError(errors.email || '');
-    passwordInput.updateError(errors.password || '');
-  });
+    // Suscribirse a cambios en los errores
+    formState.subscribeErrors((errors) => {
+      emailInput.updateError(errors.email || '');
+      passwordInput.updateError(errors.password || '');
+    });
 
-  // Crear el botón de inicio de sesión
-  const loginButton = CreateButton('Iniciar Sesión', {
-    backgroundColor: '#28a745',
-    padding: '12px 24px',
-    fontSize: '18px',
-  });
+    // Crear el botón de inicio de sesión
+    const loginButton = CreateButton('Iniciar Sesión', {
+      backgroundColor: '#28a745',
+      padding: '12px 24px',
+      fontSize: '18px',
+    });
 
-  // Crear el formulario
-  const loginForm = Form({
-    className: 'login-form',
-    onSubmit: formState.handleSubmit,
-    children: [emailInput.container, passwordInput.container, loginButton],
-  });
+    // Crear el formulario
+    const loginForm = Form({
+      className: 'login-form',
+      onSubmit: formState.handleSubmit,
+      children: [emailInput.container, passwordInput.container, loginButton],
+    });
 
-  // Crear la tarjeta con el formulario como cuerpo
-  const loginCard = CreateCard(
-    {
-      cardHeader: 'Iniciar Sesión', // Encabezado de la tarjeta
-      cardBody: loginForm, // El formulario como cuerpo de la tarjeta
-    },
-    {
-      card: {
-        width: '450px', // Ajusta el ancho de la tarjeta
+    // Crear la tarjeta con el formulario como cuerpo
+    const loginCard = CreateCard(
+      {
+        cardHeader: 'Iniciar Sesión',
+        cardBody: loginForm,
       },
-    }
-  );
+      {
+        card: {
+          width: '450px',
+        },
+      }
+    );
 
-  // Agregar la tarjeta al contenedor
-  document.getElementById('formContainer').appendChild(loginCard.cardContainer);
-
-  // Log al final para confirmar que el script fue cargado
-  console.log('Formulario de login cargado y listo para usar.');
-</script>
+    // Agregar la tarjeta al contenedor
+    document.getElementById('formContainer').appendChild(loginCard.cardContainer);
+  </script>
 {% endblock %}

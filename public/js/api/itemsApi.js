@@ -3,7 +3,7 @@ import { apiFetch } from './apiFetch.js';
 
 import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
-import { deleteCookie, logoutDispatch } from '../actions/dispatchActions.js';
+import { logoutDispatch } from '../actions/dispatchActions.js';
 
 export async function deleteItemFromAPI(itemId, typeEndpoint) {
   try {
@@ -14,6 +14,7 @@ export async function deleteItemFromAPI(itemId, typeEndpoint) {
     console.log('fetch', response);
     if (response?.success) {
       console.log(`Ítem ${itemId} eliminado.`);
+
       return true;
     } else {
       throw new Error('No se pudo eliminar el ítem.');
@@ -121,7 +122,6 @@ export async function logoutFromAPI() {
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userRoles');
       localStorage.removeItem('items');
-      deleteCookie('jwt');
     } else {
       throw new Error(response?.error || 'No se pudo salir de la sesión.');
     }

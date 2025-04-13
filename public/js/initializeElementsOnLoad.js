@@ -1,30 +1,23 @@
 import { setupContent } from './components/common/content.js';
 import { setupFooter } from './components/common/footer.js';
-import { adjustContent, fetchRoutes } from './utils/ajust.js';
+import { adjustContent } from './utils/ajust.js';
+import { createFloatingPhone } from './redux/FloatingPhone.js';
+import { renderClockWidget } from './components/widgets/clockWidget.js';
 import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
-import { createFloatingPhone } from './redux/FloatingPhone.js';
-
-// Inicializa posiciones y colores almacenados en los elementos al cargar la página
+import { createSidebarToggleButton } from './components/common/navigate/sideNav.js';
 export function initializeElementsOnLoad() {
-  createFloatingPhone(
-    'https://7000-fanor19481956-nunjucks-qg1abi8niik.ws-us118.gitpod.io'
-  );
-  setupWebSocket();
-  fetchRoutes();
-  // setupNavbar();
-  setupContent();
-  setupFooter();
-
-  adjustContent();
 
   initSessionManagement();
+  renderClockWidget();
+  createFloatingPhone('https://tu-url');
+
+  setupContent();
+  setupFooter();
+  createSidebarToggleButton();
+  adjustContent();
 }
 
 window.addEventListener('resize', () => {
   adjustContent();
 });
-
-// Llamar a initi
-// alizeElementsOnLoad cuando la página haya cargado
-document.addEventListener('DOMContentLoaded', initializeElementsOnLoad);

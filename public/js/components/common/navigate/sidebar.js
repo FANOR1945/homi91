@@ -1,10 +1,6 @@
-import { setSidebarOpen } from '../../../reducers/sidebarReducer.js';
 import { store } from '../../../store/index.js';
 import { applySidebarStyles } from '../../../styles/components/common/sidebarStyles.js';
 import { addLinksToElement } from './dropdwnNavigate/addLinksToElement.js';
-
-// Importar las funciones de sidebarActions
-import { setupResize, toggleElement } from './utils/index.js';
 
 export function setupSidebar(routes) {
   const side = document.getElementById('side');
@@ -12,42 +8,33 @@ export function setupSidebar(routes) {
   const content = document.getElementById('content');
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
-  const state = store.getState().sidebar || {};
-  const isMobile = window.innerWidth <= 768;
-  const isAuthenticated = state.isAuthenticated;
-  let isSidebarOpen = state.isSidebarOpen;
-  console.log('isSidebarOpen', isSidebarOpen);
 
-  function setIsSidebarOpen(status) {
-    isSidebarOpen = status;
-  }
-  function updateSidebarState(status) {
-    // store.dispatch(setSidebarOpen(status));
-    isSidebarOpen = status;
-  }
-  // 📌 Manejar clic en el botón de menú
-  menuIcon.addEventListener('click', () => {
-    console.log('Clic en el icono del menú');
-    toggleElement(side, content, isMobile, isSidebarOpen, updateSidebarState);
+  const isMobile = window.innerWidth <= 768;
+
+  // 👉 Suscribirse a cambios en el store para reaccionar dinámicamente
+  store.subscribe(() => {
+    const drawerState = store.getState().drawer;
+    const isSidebarOpen = drawerState?.isOpen;
+
+    side.style.transform = isSidebarOpen ? 'translateX(0)' : 'translateX(100%)';
+
+    applySidebarStyles(side, content, navbar, footer, isSidebarOpen);
   });
 
-  // Verificar si está autenticado, solo aplicar la lógica del resize si es verdadero
-  if (isAuthenticated) {
-    setupResize(side, content, isMobile, setIsSidebarOpen);
-  } else {
-    console.log('Usuario no autenticado, no se aplica el resize.');
-  }
+  // 📌 Clic en el botón hamburguesa
+  menuIcon.addEventListener('click', () => {
+    store.dispatch({ type: 'TOGGLE_SIDEBAR' });
+  });
 
-  // 📌 Aplicar estilos iniciales y agregar enlaces
-  addLinksToElement(routes, side, isMobile, setIsSidebarOpen, 'sidebar-link');
-
-  applySidebarStyles(
+  // 🧩 Genera los enlaces del sidebar
+  addLinksToElement(
+    routes,
     side,
-    content,
-    navbar,
-    footer,
-    isSidebarOpen,
-    isMobile,
-    isAuthenticated
+
+    'sidebar-link'
   );
+
+  // 🪄 Estilos iniciales (puede que esté cerrado por defecto)
+  const initialOpen = store.getState().drawer?.isOpen;
+  side.style.transform = initialOpen ? 'translateX(0)' : 'translateX(100%)';
 }

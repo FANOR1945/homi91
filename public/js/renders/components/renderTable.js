@@ -17,12 +17,10 @@ export function renderTable(
   allowedKeys = [],
   isSelecting = false
 ) {
-  console.log('itemsComponentRender', items);
   const table = generateTableFromData(items, true, allowedKeys, isSelecting);
   container.appendChild(table);
   setupSelectAllHandler();
 }
-
 function generateTableFromData(
   data,
   isMainTable = true,
@@ -103,51 +101,79 @@ function generateTableFromData(
     headers.forEach((header) => {
       const td = document.createElement('td');
 
+      // Si es un array
       if (Array.isArray(item[header])) {
-        const link = document.createElement('a');
-        link.href = '#';
-        link.textContent = `${item[header].length}`;
-        link.style.textDecoration = 'none';
-        link.style.color = 'yellow';
-        link.style.padding = '4px 8px';
-        link.style.borderRadius = '5px';
-        link.style.backgroundColor = 'rgba(255, 255, 0, 0.2)';
-        link.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.2)';
-        link.addEventListener('click', (event) => {
-          event.stopPropagation();
-          const content = generateTableFromData(
-            item[header],
-            false,
-            allowedKeys,
-            isSelecting,
-            item._id // <<<<< AQUÍ MANDAMOS EL ID DEL PADRE
-          );
-          createModal(`Detalles de ${header}`, content, '', 'fullscreen');
-        });
-        td.appendChild(link);
-      } else if (typeof item[header] === 'object' && item[header] !== null) {
-        const link = document.createElement('a');
-        link.href = '#';
-        link.textContent = `Ver detalles`;
-        link.addEventListener('click', (event) => {
-          event.stopPropagation();
-          const subTable = generateTableFromData(
-            [filterKeys(item[header], excludedKeys, allowedKeys)],
-            false,
-            allowedKeys,
-            isSelecting,
-            item._id // También mandamos el ID del padre aquí si querés
-          );
-          createModal(`Detalles de ${header}`, [subTable], '', 'fullscreen');
-        });
-        td.appendChild(link);
-      } else {
+        const count = item[header].length;
+
+        if (count > 0) {
+          const link = document.createElement('a');
+          link.href = '#';
+          link.textContent = `${count}`;
+          link.style.textDecoration = 'none';
+          link.style.color = 'yellow';
+          link.style.padding = '4px 8px';
+          link.style.borderRadius = '5px';
+          link.style.backgroundColor = 'rgba(255, 255, 0, 0.2)';
+          link.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.2)';
+          link.addEventListener('click', (event) => {
+            event.stopPropagation();
+
+            // Solo generamos subtabla si hay elementos
+            const content = generateTableFromData(
+              item[header],
+              false,
+              allowedKeys,
+              isSelecting,
+              item._id
+            );
+            createModal(`Detalles de ${header}`, content, '', 'fullscreen');
+          });
+          td.appendChild(link);
+        } else {
+          // Si no hay elementos, mostrar un texto de 0
+          const plainText = document.createElement('span');
+          plainText.textContent = '0';
+          plainText.style.opacity = '0.6';
+          td.appendChild(plainText);
+        }
+      }
+      // Si es un objeto
+      else if (typeof item[header] === 'object' && item[header] !== null) {
+        // Verificar si el objeto tiene elementos
+        const subItemKeys = Object.keys(item[header]);
+        if (subItemKeys.length > 0) {
+          const link = document.createElement('a');
+          link.href = '#';
+          link.textContent = `Ver detalles`;
+          link.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const subTable = generateTableFromData(
+              [filterKeys(item[header], excludedKeys, allowedKeys)],
+              false,
+              allowedKeys,
+              isSelecting,
+              item._id // Pasamos el ID del padre
+            );
+            createModal(`Detalles de ${header}`, [subTable], '', 'fullscreen');
+          });
+          td.appendChild(link);
+        } else {
+          // Si no hay sub-elementos, solo mostramos un mensaje o vacío
+          const plainText = document.createElement('span');
+          plainText.textContent = 'Sin detalles';
+          plainText.style.opacity = '0.6';
+          td.appendChild(plainText);
+        }
+      }
+      // Si es cualquier otro tipo de valor (string, número, etc)
+      else {
         td.textContent = item[header] || '';
       }
 
       row.appendChild(td);
     });
 
+    // Si es una tabla secundaria, agregar botones de acción
     if (!isMainTable) {
       const { typeEndpoint, apiSubItem } = store.getState().pageData;
       const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
@@ -172,6 +198,7 @@ function generateTableFromData(
       row.appendChild(tdActions);
     }
 
+    // Click en la fila para ver detalles
     row.addEventListener('click', (event) => {
       if (!event.target.closest('input[type="checkbox"], a')) {
         const rowDetails = generateRowDetails(item, isMainTable);

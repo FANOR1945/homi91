@@ -1,18 +1,43 @@
-import { deleteCookie } from '../actions/dispatchActions.js';
-
-// authReducer.js
-export const initialAuthState = {
-  items: [], // Estado vacío de ítems inicial
-  isAuthenticated: localStorage.getItem('isAuthenticated') === 'true',
-  currentPath: localStorage.getItem('currentPath') || window.location.pathname,
-  userRoles: JSON.parse(localStorage.getItem('userRoles')) || [],
+const initialAuthState = {
+  user: null,
+  isAuthenticated: localStorage.getItem('isAuthentitcated') || false,
+  error: null,
 };
 
-export function authReducer(state = initialAuthState, action) {
+const authReducer = (state = initialAuthState, action) => {
   switch (action.type) {
+    case 'LOGIN_SUCCESS':
+      return {
+        ...state,
+        user: action.payload,
+        isAuthenticated: true,
+        error: null,
+      };
+    case 'LOGIN_FAILURE':
+      return {
+        ...state,
+        user: null,
+        isAuthenticated: false,
+        error: action.payload,
+      };
     case 'LOGOUT':
-      return { ...state, items: [], loading: false };
+      return {
+        ...state,
+        user: null,
+        isAuthenticated: false,
+        error: null,
+      };
+    case 'SESSION_EXPIRED':
+      return {
+        ...state,
+        user: null,
+        isAuthenticated: false,
+        error: 'La sesión ha expirado.',
+      };
+
     default:
       return state;
   }
-}
+};
+
+export default authReducer;

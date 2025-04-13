@@ -11,6 +11,10 @@ const setupWebSocket = require('./webSocket');
 // Configurar sesiones
 const sessionConfig = require('./config/sessionConfig');
 
+const {
+  setRemainingSessionTime,
+  sessionTimeEndpoint,
+} = require('./middlewares/sessionTime');
 // Importar rutas
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
@@ -54,11 +58,8 @@ setupWebSocket(server);
 
 // Rutas
 app.get('/', (req, res) => {
-  if (req.session && req.session.user) {
-    return res.redirect('/dashboard');
-  } else {
-    return res.redirect('/home');
-  }
+  const destino = req.session?.user ? '/dashboard' : '/home';
+  res.redirect(destino);
 });
 
 // Usar rutas modularizadas
@@ -71,27 +72,10 @@ app.use(
   crudRoutes
 ); // API de rutas
 app.use(pageRoutes); // Rutas dinámicas
+app.use(setRemainingSessionTime); // Aquí estamos usando el middleware
 
-// Middleware para agregar tiempo restante de sesión en cada respuesta
-app.use((req, res, next) => {
-  if (req.session && req.session.cookie && req.session.cookie.expires) {
-    const currentTime = new Date();
-    const remainingTime = req.session.cookie.expires - currentTime;
-    res.locals.remainingSessionTime = remainingTime; // Guardamos en locals para acceso en plantillas
-  }
-  next();
-});
-
-// Endpoint para obtener el tiempo restante de la sesión
-app.get('/session-time', (req, res) => {
-  if (req.session && req.session.cookie && req.session.cookie.expires) {
-    const currentTime = new Date();
-    const remainingTime = req.session.cookie.expires - currentTime;
-    return res.json({ remainingSessionTime: remainingTime });
-  } else {
-    return res.status(401).json({ error: 'Sesión no encontrada' });
-  }
-});
+// Endpoint para obtener tiempo restante
+app.get('/session-time', sessionTimeEndpoint);
 
 // Manejo de rutas no encontradas
 app.use((req, res) => {

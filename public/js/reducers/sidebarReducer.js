@@ -40,7 +40,7 @@ export function sidebarReducer(state = initialSidebarState, action) {
 
     case actionTypes.TOGGLE_SIDEBAR:
       // Se alterna el estado del sidebar
-      return { ...state, isSidebarOpen: !state.isSidebarOpen };
+      return { ...state, isSidebarOpen: !isSidebarOpen };
 
     case actionTypes.SET_SIDEBAR_OPEN:
       return { ...state, isSidebarOpen: action.payload };

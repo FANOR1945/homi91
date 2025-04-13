@@ -19,7 +19,7 @@ async function handleLogout(side, content) {
 export function setupFooter() {
   const footer = document.getElementById('footer');
   const footerContainer = applyFooterStyles(footer);
-  const content = document.getElementById('content');
+  const nav = document.getElementById('navbar');
   const side = document.getElementById('side');
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
 
@@ -48,7 +48,7 @@ export function setupFooter() {
             {
               label: 'Cerrar sesión',
               onClick: async () => {
-                await handleLogout(side, content);
+                await handleLogout(side, footer);
               },
             },
             { label: 'Cancelar' },

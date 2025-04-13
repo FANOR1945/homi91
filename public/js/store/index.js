@@ -1,10 +1,8 @@
-
-
 import rootReducer from '../reducers/index.js';
 import { setItemsForPath } from '../actions/index.js';
-
 export function createStore(reducer) {
-  let state = {};
+  // Establecer el estado inicial como el valor retornado por el reducer cuando se pasa undefined
+  let state = reducer(undefined, {});
 
   const listeners = [];
 
@@ -14,7 +12,6 @@ export function createStore(reducer) {
 
   function dispatch(action) {
     state = reducer(state, action);
-
     listeners.forEach((listener) => listener());
     setItemsForPath(state); // Actualiza los items
   }

@@ -42,16 +42,35 @@ const handleRoute = (req, res, route) => {
     }
 
     // Verificar si el usuario tiene al menos uno de los roles necesarios
+    // Verificar si el usuario tiene al menos uno de los roles necesarios
     if (
-      route.roleAlias &&
+      !route.roleAlias || // Si no se especificaron roles requeridos, denegar acceso
+      !Array.isArray(route.roleAlias) ||
+      route.roleAlias.length === 0 ||
       !route.roleAlias.some((roleAlias) =>
         req.session.user.roles.includes(roleAlias)
       )
     ) {
-      return res.status(403).send('Acceso denegado');
+      // Si el usuario no tiene roles válidos, destruir la sesión
+      req.session.destroy((err) => {
+        if (err) {
+          console.error('Error al destruir la sesión:', err);
+        }
+
+        // Si la solicitud acepta JSON, enviar un error
+        if (req.headers.accept?.includes('application/json')) {
+          return res
+            .status(401)
+            .json({ error: 'No autorizado - sin rol válido' });
+        }
+
+        // Si no es JSON, redirigir al login
+        return res.redirect('/login');
+      });
+
+      return;
     }
   }
-
   // Si la solicitud es para JSON
   if (req.headers.accept?.includes('application/json')) {
     return res.json({

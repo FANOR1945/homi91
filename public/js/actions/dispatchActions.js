@@ -1,12 +1,12 @@
 import { store } from '../store/index.js';
-export const setOperationInProgress = (status) => ({
-  type: 'SET_OPERATION_IN_PROGRESS',
-  payload: status,
-});
 
-export function deleteCookie(name) {
-  document.cookie = name + '=; Max-Age=0; path=/'; // Elimina la cookie
-}
+export const getAlItemsSuccess = (items) => {
+  return {
+    type: 'GETALLITEMS_SUCCESS',
+    payload: items,
+  };
+};
+
 export function setCurrentPath(path) {
   store.dispatch({ type: 'SET_CURRENT_PATH', payload: path });
 }
@@ -45,9 +45,6 @@ export function updateItems(items) {
 // Función para hacer logout
 export function logoutDispatch() {
   store.dispatch({ type: 'LOGOUT' });
-}
-export function setApiEndpoint(apiEndpoint) {
-  store.dispatch({ type: 'SET_API_ENDPOINT', payload: apiEndpoint });
 }
 
 export function setTypeEndpoint(typeEndpoint) {

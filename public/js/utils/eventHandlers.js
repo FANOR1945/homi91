@@ -33,8 +33,12 @@ export function handleUpdate(itemId) {
 async function confirmAndDelete(itemId, typeEndpoint) {
   const success = await deleteItemFromAPI(itemId, typeEndpoint);
   if (success) {
+    // Eliminar la fila correspondiente en el DOM
+    const row = document.querySelector(`[data-id="${itemId}"]`);
+    if (row) row.remove();
+
+    // Actualizar el estado local o del store
     deleteItem(itemId);
-    loadItemsFromAPI(typeEndpoint); // 🔄 Cargar lista actualizada
   }
 }
 

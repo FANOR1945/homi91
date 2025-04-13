@@ -2,7 +2,7 @@ import { createLinkContainer } from './linkContainer.js';
 
 import { loadPageContent } from '../../../../utils/storageUtils.js';
 import { setActiveLink } from '../../../../utils/hoverEffect.js';
-import { closeElement } from '../utils/index.js';
+
 import { closeParentMenus } from './closeParenthSubMenus.js';
 import { setCurrentPath } from '../../../../actions/dispatchActions.js';
 
@@ -21,8 +21,6 @@ export function addLinksToElement(
   setIsOpen,
   elementLink
 ) {
-  element.innerHTML = '';
-
   routes.forEach((route) => {
     const { linkContainer, arrowIcon } = createLinkContainer(
       route,
@@ -79,15 +77,17 @@ export function addLinksToElement(
           );
         } else {
           e.preventDefault();
+
+          loadPageContent(route.path);
           setCurrentPath(route.path);
-          loadPageContent(route.path, true);
+
           setActiveLink(linkContainer, route.path, `.${elementLink}`);
-          if (isMobile) closeElement(side, content, isMobile, setIsOpen);
 
           closeParentMenus(linkContainer);
         }
       });
     } else {
+      // Obtener ítems de `localStorage` o de la API
       linkContainer.addEventListener('click', (e) => {
         console.log('Clic en enlace sin subrutas:', route.path);
         e.preventDefault();
@@ -95,11 +95,10 @@ export function addLinksToElement(
         // Cierra todos los submenús abiertos antes de cambiar la ruta
         closeParentMenus(linkContainer);
 
+        loadPageContent(route.path);
         setCurrentPath(route.path);
-        loadPageContent(route.path, true);
-        setActiveLink(linkContainer, route.path, `.${elementLink}`);
 
-        if (isMobile) closeElement(side, content, isMobile, setIsOpen);
+        setActiveLink(linkContainer, route.path, `.${elementLink}`);
       });
     }
   });

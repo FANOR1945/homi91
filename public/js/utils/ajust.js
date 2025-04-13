@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiFetch.js';
 import { createDropdown } from '../components/common/dropdown.js';
 import { setupNavbar } from '../components/common/navigate/index.js';
 import { setupSidebar } from '../components/common/navigate/sidebar.js';
@@ -53,14 +54,11 @@ export function adjustModalContent() {
 
 export async function fetchRoutes() {
   try {
-    const response = await fetch('/api/routes');
-    const data = await response.json();
-    console.log('data', data);
-
-    // Pasar las rutas a loadRoutes
-    setupNavbar(data.routes);
-    setupSidebar(data.routes);
+    const data = await apiFetch('/api/routes');
+    console.log('✅ Rutas cargadas:', data);
+    return data.routes; // 🔥 Retornar los datos
   } catch (error) {
     console.error('❌ Error al cargar rutas desde la API:', error);
+    return null;
   }
 }
