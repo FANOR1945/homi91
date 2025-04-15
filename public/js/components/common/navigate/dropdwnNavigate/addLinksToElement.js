@@ -78,9 +78,8 @@ export function addLinksToElement(
         } else {
           e.preventDefault();
 
-          loadPageContent(route.path);
           setCurrentPath(route.path);
-
+          loadPageContent(route.path, true);
           setActiveLink(linkContainer, route.path, `.${elementLink}`);
 
           closeParentMenus(linkContainer);
@@ -94,9 +93,8 @@ export function addLinksToElement(
 
         // Cierra todos los submenús abiertos antes de cambiar la ruta
         closeParentMenus(linkContainer);
-
-        loadPageContent(route.path);
         setCurrentPath(route.path);
+        loadPageContent(route.path, true);
 
         setActiveLink(linkContainer, route.path, `.${elementLink}`);
       });

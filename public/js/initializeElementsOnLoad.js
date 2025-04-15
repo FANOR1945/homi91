@@ -12,7 +12,7 @@ export function initializeElementsOnLoad() {
   renderClockWidget();
   createFloatingPhone('https://tu-url');
 
-  setupContent();
+  
   setupFooter();
   createSidebarToggleButton();
   adjustContent();

@@ -13,7 +13,7 @@ export function createStore(reducer) {
   function dispatch(action) {
     state = reducer(state, action);
     listeners.forEach((listener) => listener());
-    setItemsForPath(state); // Actualiza los items
+    // setItemsForPath(state); // Actualiza los items
   }
 
   function subscribe(listener) {

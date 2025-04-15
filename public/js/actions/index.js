@@ -56,6 +56,7 @@ export function deactivateItem(state, payload) {
   return updatedItems;
 }
 // f. Función para obtener los ítems basados en `currentPath`
+// f. Función para obtener los ítems basados en `currentPath`
 export function getItemsForPath(path) {
   // Intenta obtener los ítems del localStorage basados en `currentPath`
   const items = JSON.parse(localStorage.getItem(path)) || [];
@@ -86,32 +87,11 @@ export function setCurrentPath(state, path) {
     items: items, // Establecemos los ítems cargados
     loading: false, // Desactivar el estado de carga
   };
+  // Guardamos el nuevo `currentPath` en localStorage
+  localStorage.setItem('currentPath', path);
 
   // Actualiza la URL en el navegador sin recargar la página
   window.history.pushState({}, '', path);
 
   return updatedState;
-}
-// i. Función para eliminar un subitem (por ejemplo, un permiso dentro de un rol)
-export function deleteSubItem(state, payload) {
-  const { itemId, subItemId, subItemField } = payload;
-
-  const updatedItems = state.map((item) => {
-    if (item._id === itemId) {
-      return {
-        ...item,
-        [subItemField]: item[subItemField].filter(
-          (sub) => sub._id !== subItemId
-        ),
-      };
-    }
-    return item;
-  });
-
-  // Guardar en localStorage para persistencia
-  setItemsForPath({
-    pageData: { currentPath: state.currentPath, items: updatedItems },
-  });
-
-  return updatedItems;
 }

@@ -1,6 +1,6 @@
 // sidebarSlice.js
 const initialState = {
-  isOpen: false,
+  isOpen: true,
 };
 
 const drawerReducer = (state = initialState, action) => {

@@ -1,6 +1,33 @@
 import { hideSpinner, showSpinner } from '../components/common/spinner.js';
 import { store } from '../store/index.js';
 
+export function handleActiveLink(link, path) {
+  const state = store.getState();
+  if (state.currentPath === path) {
+    link.classList.add('active');
+    link.style.color = 'yellow';
+  } else {
+    link.classList.remove('active');
+    link.style.color = 'white';
+  }
+}
+
+// Función para manejar el comportamiento 'hover'
+export function handleHoverEffect(link, path) {
+  link.addEventListener('mouseover', () => {
+    link.style.color = 'yellow'; // Cambia el color al pasar el mouse
+    link.style.background = 'rgba(255, 255, 255, 0.2)';
+  });
+
+  link.addEventListener('mouseout', () => {
+    const state = store.getState();
+    if (state.currentPath === path) {
+      link.style.color = 'yellow'; // Mantiene el color si es la ruta activa
+    } else {
+      link.style.color = 'white'; // Vuelve al color original si no es la ruta activa
+    }
+  });
+}
 // Función para desplazar la vista a un elemento con un hash
 export const scrollToHash = (hash) => {
   const offset = 70; // Ajusta el offset según el header

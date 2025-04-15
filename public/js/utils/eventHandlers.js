@@ -112,13 +112,11 @@ export async function handleDeleteSubItem(
 
         if (success) {
           // Eliminar visualmente el subítem en la UI (por ejemplo, eliminando el permiso de un rol)
-          deleteSubItem(itemId, subItemId, subItemField);
-
+          toggleModal(false);
           // Recargar los ítems de la API para mantener los datos sincronizados
           loadItemsFromAPI(typeEndpoint);
-
+          deleteSubItem(itemId, subItemId, subItemField);
           // Opcionalmente, podrías cerrar el modal o realizar alguna acción adicional
-          toggleModal(false);
         }
       } catch (error) {
         console.error('❌ Error al eliminar el subítem:', error);

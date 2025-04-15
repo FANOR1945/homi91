@@ -2,9 +2,17 @@
 
 <script type="module">
   import { initApp } from '/js/app.js';
+  import { store } from '/js/store/index.js';
+  import {
+    setTypeEndpoint,
+    setApiSubItem,
+  } from '/js/actions/dispatchActions.js';
+  // Asegurarse de que el DOM esté cargado antes de ejecutar el código
+  const apiEndpoint = '{{ typeEndpoint|lower }}';
+  const subItem = '{{ apiSubItem|lower }}';
+  setTypeEndpoint(apiEndpoint);
+  setApiSubItem(subItem);
 
-  const typeEndpoint = '{{ typeEndpoint|lower }}';
-  const apiSubItem = '{{ apiSubItem|lower }}';
-
-  initApp(typeEndpoint, apiSubItem);
+  // Llamar a la función initApp con el apiEndpoint
+  initApp();
 </script>

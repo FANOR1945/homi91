@@ -122,6 +122,7 @@ export async function logoutFromAPI() {
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userRoles');
       localStorage.removeItem('items');
+     
     } else {
       throw new Error(response?.error || 'No se pudo salir de la sesión.');
     }
@@ -130,6 +131,7 @@ export async function logoutFromAPI() {
     return false;
   }
 }
+
 export async function deleteSubItemFromAPI(
   itemId,
   subItemId,

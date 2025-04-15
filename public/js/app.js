@@ -1,34 +1,26 @@
 import { loadItemsFromAPI } from './api/itemsApi.js';
 import { store } from './store/index.js';
-
 import { renderItems } from './renders/renderItems.js';
-
 import { renderTreeViewer } from './redux/treeViewer.js';
-import { setApiSubItem, setTypeEndpoint } from './actions/dispatchActions.js';
 
-// Función de inicialización
 let unsubscribe;
-export async function initApp(typeEndpoint, apiSubItem) {
-  setTypeEndpoint(typeEndpoint);
-  setApiSubItem(apiSubItem);
 
-  const type = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
+export async function initApp() {
+  const { typeEndpoint } = store.getState().pageData;
 
-  console.log('typeEndpoint', type);
+  const endpoint = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
 
-  try {
-    await loadItemsFromAPI(type); // ✅ Espera la carga
-    renderItems(true); // 🎨 Renderiza con los datos
-  } catch (error) {
-    console.error('Error al cargar los datos:', error);
-  }
-
+  await loadItemsFromAPI(endpoint); // ✅ Ya no le pasás desde el template njk
+  renderItems(true);
   renderTreeViewer(store.getState());
 
   if (unsubscribe) unsubscribe();
 
   unsubscribe = store.subscribe(() => {
+    const state = store.getState();
+
     document.querySelector('.tree-viewer')?.remove();
-    renderTreeViewer(store.getState());
+    renderTreeViewer(state);
+    renderItems(true);
   });
 }

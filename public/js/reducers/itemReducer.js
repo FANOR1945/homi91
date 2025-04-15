@@ -8,7 +8,7 @@ import {
 
 // reducer.js
 export const initialItemsState = {
-  currentPath: localStorage.getItem('currentPath') || window.location.pathname,
+  currentPath: '', // Cargar desde `localStorage` o ruta actual
   typeEndpoint: '',
   apiSubItem: '',
   items: [],
@@ -41,6 +41,21 @@ const itemsReducer = (state = initialItemsState, action) => {
       return { ...state, typeEndpoint: action.payload }; // Actualizar el estado de `loading`
     case 'SET_API_SUBITEM':
       return { ...state, apiSubItem: action.payload }; // Actualizar el estado de `loading`
+    case 'DELETE_SUBITEM': {
+      const { itemId, subItemId, subItemField } = action.payload;
+      // Aquí actualizas los datos en el store para eliminar el subítem
+      const updatedItems = state.items.map((item) => {
+        if (item._id === itemId) {
+          // Aquí actualizas el campo específico
+          item[subItemField] = item[subItemField].filter(
+            (subItem) => subItem._id !== subItemId
+          );
+        }
+        return item;
+      });
+
+      return { ...state, items: updatedItems };
+    }
 
     // Acción de logout
     case 'LOGOUT':
