@@ -1,7 +1,6 @@
 import { store } from '../store/index.js';
 import { apiFetch } from './apiFetch.js';
 
-import { fetchRoutes } from '../utils/ajust.js';
 import { loadPageContent } from '../utils/storageUtils.js';
 import { logoutDispatch } from '../actions/dispatchActions.js';
 
@@ -115,14 +114,12 @@ export async function logoutFromAPI() {
 
       // Carga la página de login sin recargar todo el sitio
       await loadPageContent('/login', true);
-      await fetchRoutes();
 
       // Limpiar el estado relacionado con la sesión
-      localStorage.removeItem('jwt');
+
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userRoles');
       localStorage.removeItem('items');
-     
     } else {
       throw new Error(response?.error || 'No se pudo salir de la sesión.');
     }

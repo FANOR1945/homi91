@@ -11,7 +11,7 @@ export async function initApp() {
   const endpoint = typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
 
   await loadItemsFromAPI(endpoint); // ✅ Ya no le pasás desde el template njk
-  renderItems(true);
+
   renderTreeViewer(store.getState());
 
   if (unsubscribe) unsubscribe();

@@ -1,7 +1,7 @@
 import { loginFailure, loginSuccess } from '../actions/authActions.js';
 import { logoutDispatch } from '../actions/dispatchActions.js';
 import { store } from '../store/index.js';
-import { fetchRoutes } from '../utils/ajust.js';
+
 import { loadPageContent } from '../utils/storageUtils.js';
 
 export const asyncAuth = async (values) => {

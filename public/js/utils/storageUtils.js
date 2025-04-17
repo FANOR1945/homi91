@@ -1,33 +1,6 @@
 import { hideSpinner, showSpinner } from '../components/common/spinner.js';
 import { store } from '../store/index.js';
 
-export function handleActiveLink(link, path) {
-  const state = store.getState();
-  if (state.currentPath === path) {
-    link.classList.add('active');
-    link.style.color = 'yellow';
-  } else {
-    link.classList.remove('active');
-    link.style.color = 'white';
-  }
-}
-
-// Función para manejar el comportamiento 'hover'
-export function handleHoverEffect(link, path) {
-  link.addEventListener('mouseover', () => {
-    link.style.color = 'yellow'; // Cambia el color al pasar el mouse
-    link.style.background = 'rgba(255, 255, 255, 0.2)';
-  });
-
-  link.addEventListener('mouseout', () => {
-    const state = store.getState();
-    if (state.currentPath === path) {
-      link.style.color = 'yellow'; // Mantiene el color si es la ruta activa
-    } else {
-      link.style.color = 'white'; // Vuelve al color original si no es la ruta activa
-    }
-  });
-}
 // Función para desplazar la vista a un elemento con un hash
 export const scrollToHash = (hash) => {
   const offset = 70; // Ajusta el offset según el header
@@ -62,6 +35,7 @@ export const executeScripts = (container) => {
     document.body.appendChild(newScript);
   });
 };
+
 export const loadPageContent = async (url, addToHistory = false) => {
   showSpinner(); // Mostrar el spinner antes de cargar el contenido
 
@@ -77,28 +51,15 @@ export const loadPageContent = async (url, addToHistory = false) => {
     const text = await response.text();
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = text;
-
-    // Limpiar el contenido previo en el contenedor
-    const contentContainer = document.getElementById('content');
-    if (contentContainer) {
-      contentContainer.innerHTML = ''; // Limpiar contenido previo
-    }
-
-    // Incluir el nuevo contenido
-    contentContainer.innerHTML = tempDiv.querySelector('#content').innerHTML;
-
-    // Actualizar el título de la página
+    document.getElementById('content').innerHTML =
+      tempDiv.querySelector('#content').innerHTML;
     document.title = tempDiv.querySelector('title')?.innerText || url;
-
-    // Ejecutar scripts
     executeScripts(tempDiv);
 
-    // Agregar al historial de navegación si es necesario
     if (addToHistory) {
       history.pushState({ url: url }, '', url);
     }
 
-    // Desplazarse a un hash si está presente en la URL
     const hashIndex = url.indexOf('#');
     if (hashIndex !== -1) {
       const hash = url.substring(hashIndex);

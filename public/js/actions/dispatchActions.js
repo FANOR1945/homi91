@@ -10,6 +10,11 @@ export const getAlItemsSuccess = (items) => {
 export function setCurrentPath(path) {
   store.dispatch({ type: 'SET_CURRENT_PATH', payload: path });
 }
+// dispatchActions.js
+export const resetPageData = () => ({
+  type: 'RESET_PAGE_DATA',
+});
+
 // Función para activar un ítem
 export function activateItem(_id) {
   store.dispatch({ type: 'ACTIVATE', payload: { _id } });

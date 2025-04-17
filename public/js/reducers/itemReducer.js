@@ -31,7 +31,7 @@ const itemsReducer = (state = initialItemsState, action) => {
     case 'DEACTIVATE':
       return { ...state, items: deactivateItem(state.items, action.payload) };
     case 'SET_CURRENT_PATH':
-      return setCurrentPath(state, action.payload); // Cambiar el `currentPath` y manejar el `loading`
+      return { ...state, currentPath: action.payload };
     case 'SET_ITEMS':
       return { ...state, items: action.payload };
     case 'SET_LOADING':
@@ -41,22 +41,8 @@ const itemsReducer = (state = initialItemsState, action) => {
       return { ...state, typeEndpoint: action.payload }; // Actualizar el estado de `loading`
     case 'SET_API_SUBITEM':
       return { ...state, apiSubItem: action.payload }; // Actualizar el estado de `loading`
-    case 'DELETE_SUBITEM': {
-      const { itemId, subItemId, subItemField } = action.payload;
-      // Aquí actualizas los datos en el store para eliminar el subítem
-      const updatedItems = state.items.map((item) => {
-        if (item._id === itemId) {
-          // Aquí actualizas el campo específico
-          item[subItemField] = item[subItemField].filter(
-            (subItem) => subItem._id !== subItemId
-          );
-        }
-        return item;
-      });
-
-      return { ...state, items: updatedItems };
-    }
-
+    case 'RESET_PAGE_DATA':
+      return { ...initialItemsState };
     // Acción de logout
     case 'LOGOUT':
       return { ...state, items: [], currentPath: '/login', loading: false };

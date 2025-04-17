@@ -16,6 +16,7 @@ import { store } from '../store/index.js';
 
 import { closePanel } from '../components/common/panel.js';
 import { updateSelectedCount } from './checkboks.js';
+import { renderItems } from '../renders/renderItems.js';
 
 // 🛠️ Función para actualizar un ítem
 export function handleUpdate(itemId) {
@@ -113,8 +114,12 @@ export async function handleDeleteSubItem(
         if (success) {
           // Eliminar visualmente el subítem en la UI (por ejemplo, eliminando el permiso de un rol)
           toggleModal(false);
-          // Recargar los ítems de la API para mantener los datos sincronizados
-          loadItemsFromAPI(typeEndpoint);
+          const endpoint =
+            typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
+          await loadItemsFromAPI(endpoint); // Actualiza el store internamente
+
+          // 🔁 Forzar render manual
+          renderItems(true);
           deleteSubItem(itemId, subItemId, subItemField);
           // Opcionalmente, podrías cerrar el modal o realizar alguna acción adicional
         }

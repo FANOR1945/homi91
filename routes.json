@@ -152,7 +152,8 @@
       "title": "Roles",
       "view": "pages/privatePages/role.njk",
       "private": true,
-      "roleAlias": ["administrador", "doctor"]
+      "roleAlias": ["administrador", "doctor"],
+      "endpoint": "roles"
     },
     {
       "path": "/permissions",
@@ -175,13 +176,15 @@
       "view": "pages/privatePages/users/user.njk",
       "roleAlias": ["administrador", "doctor"],
       "private": true,
+      "endpoint": "users",
       "subroutes": [
         {
           "path": "/users/admin",
           "title": "Administrador",
           "view": "pages/privatePages/users/admin.njk",
           "private": true,
-          "roleAlias": ["administrador", "jefe medico", "doctor"]
+          "roleAlias": ["administrador", "jefe medico", "doctor"],
+          "endpoint": "admin"
         },
         {
           "path": "/users/chiefMedical",

@@ -6,13 +6,15 @@ import { renderClockWidget } from './components/widgets/clockWidget.js';
 import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
 import { createSidebarToggleButton } from './components/common/navigate/sideNav.js';
+import { init } from './init.js';
 export function initializeElementsOnLoad() {
-
+  init();
+  setupWebSocket();
   initSessionManagement();
   renderClockWidget();
   createFloatingPhone('https://tu-url');
 
-  
+  setupContent();
   setupFooter();
   createSidebarToggleButton();
   adjustContent();
@@ -21,3 +23,4 @@ export function initializeElementsOnLoad() {
 window.addEventListener('resize', () => {
   adjustContent();
 });
+document.addEventListener('DOMContentLoaded', initializeElementsOnLoad);

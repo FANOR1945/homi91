@@ -1,7 +1,3 @@
-import { apiFetch } from '../api/apiFetch.js';
-import { createDropdown } from '../components/common/dropdown.js';
-import { setupNavbar } from '../components/common/navigate/index.js';
-import { setupSidebar } from '../components/common/navigate/sidebar.js';
 export function adjustContent() {
   const navbar = document.getElementById('navbar');
   const footer = document.getElementById('footer');
@@ -50,15 +46,4 @@ export function adjustModalContent() {
   modalBody.style.overflow = 'auto'; // Esto permite que el contenido se desplace si es necesario
 
   // Si el contenido es más grande que el área disponible, se agregará una barra de desplazamiento
-}
-
-export async function fetchRoutes() {
-  try {
-    const data = await apiFetch('/api/routes');
-    console.log('✅ Rutas cargadas:', data);
-    return data.routes; // 🔥 Retornar los datos
-  } catch (error) {
-    console.error('❌ Error al cargar rutas desde la API:', error);
-    return null;
-  }
 }
