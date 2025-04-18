@@ -4,36 +4,37 @@ export function applySidebarStyles(
   navbar,
   footer,
   isSidebarOpen,
-  isMobile,
+  isMobile = false,
   isAuthenticated
 ) {
   const transitionSpeed = isAuthenticated ? '0.3s' : '0.1s';
 
-  // Posición y dimensiones
-  side.style.top = `${navbar.offsetHeight}px`;
-  side.style.height = `calc(100vh - ${
-    navbar.offsetHeight + footer.offsetHeight
-  }px)`;
-  side.style.position = 'absolute';
-  side.style.zIndex = '1000';
-  side.style.width = '260px';
-  side.style.left = '0';
+  Object.assign(side.style, {
+    position: 'absolute',
+    zIndex: '1000',
+    width: '260px',
+    left: '0',
+    top: `${navbar.offsetHeight}px`,
+    height: `calc(100vh - ${navbar.offsetHeight + footer.offsetHeight}px)`,
 
-  // Estilos visuales pro
-  side.style.backgroundColor = '#130242';
-  side.style.color = '#fff';
-  side.style.borderRadius = '12px 0 0 12px'; // Redondeo elegante al borde izquierdo
-  side.style.boxShadow = '4px 0 15px rgba(0,0,0,0.2)'; // Sombra sutil de profundidad
-  side.style.borderRight = '1px solid rgba(255, 255, 255, 0.1)'; // Línea ligera
+    backgroundColor: '#130242',
+    color: '#fff',
+    borderRadius: '12px 0 0 12px',
+    boxShadow: '4px 0 15px rgba(0,0,0,0.2)',
+    borderRight: '1px solid rgba(255, 255, 255, 0.1)',
 
-  side.style.padding = '8px';
-  side.style.overflowY = 'auto';
-  side.style.overflowX = 'hidden';
-  side.style.display = isSidebarOpen ? 'flex' : 'none';
-  side.style.flexDirection = 'column';
-  side.style.backdropFilter = 'blur(4px)'; // Efecto vidrio (opcional)
+    padding: '8px',
+    overflowY: 'auto',
+    overflowX: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    backdropFilter: 'blur(4px)',
 
-  // Transiciones suaves
-  side.style.transition = `transform ${transitionSpeed} ease, box-shadow ${transitionSpeed}`;
-  content.style.transition = `margin-left ${transitionSpeed} ease`;
+    transition: `transform ${transitionSpeed} ease, box-shadow ${transitionSpeed}`,
+    transform: isSidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
+  });
+
+  Object.assign(content.style, {
+    transition: `margin-left ${transitionSpeed} ease`,
+  });
 }

@@ -1,5 +1,6 @@
 import { store } from '../../../store/index.js';
-import { loadPageContent } from '../../../utils/storageUtils.js';
+import { loadContent } from '../../../utils/configUtils.js';
+
 import { createIcon } from '../icon.js';
 export function createSidebarToggleButton() {
   const button = document.createElement('button');
@@ -50,7 +51,7 @@ export function createSideNav(routes) {
     icon.style.cursor = 'pointer';
     icon.addEventListener('click', () => {
       store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
-      loadPageContent(route.path);
+      loadContent(route.path);
     });
     iconContainer.appendChild(icon);
   });

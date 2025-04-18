@@ -1,27 +1,30 @@
 import { createModal } from '../custom/modal/index.js';
 
-import { logoutFromAPI } from '../../api/itemsApi.js';
-import { closeElement } from './navigate/utils/index.js';
 import { store } from '../../store/index.js';
 import { createIcon } from './icon.js';
 import { applyFooterStyles } from '../../styles/components/common/footerStyles.js';
-const state = store.getState().sidebar || {};
+import { logoutFromAPI } from '../../api/asyncAuth.js';
+
 const isMobile = window.innerWidth <= 768;
 
 function setIsSidebarOpen(status) {
-  state.isSidebarOpen = status;
+  const sidebar = store.getState().sidebar;
+  if (sidebar) sidebar.isSidebarOpen = status;
 }
 
 async function handleLogout(side, content) {
-  await closeElement(side, content, isMobile, setIsSidebarOpen); // Luego cierra el elemento
   logoutFromAPI();
 }
+
 export function setupFooter() {
   const footer = document.getElementById('footer');
   const footerContainer = applyFooterStyles(footer);
   const content = document.getElementById('content');
   const side = document.getElementById('side');
-  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+
+  // ✅ Obtener el estado global del usuario desde el store
+  const { isAuthenticated } = store.getState().auth; // ⬅️ Obtenido desde Redux
+  console.log('isAuthenticated', isAuthenticated);
 
   const footerTextArray = isAuthenticated
     ? [
@@ -91,17 +94,16 @@ export function setupFooter() {
     link.style.textDecoration = 'none';
     link.style.cursor = 'pointer';
     link.style.display = 'flex';
-    link.style.flexDirection = 'row'; // Asegura que los íconos y el texto estén en fila horizontal
+    link.style.flexDirection = 'row';
     link.style.alignItems = 'center';
     link.style.justifyContent = 'center';
-    link.style.gap = '8px'; // Espaciado entre íconos y etiquetas
-    link.title = text; // Agregar tooltip
+    link.style.gap = '8px';
+    link.title = text;
 
-    const iconElement = createIcon(icon, 30, '#ffffff', 'circle'); // Crear ícono
-
+    const iconElement = createIcon(icon, 30, '#ffffff', 'circle');
     const label = document.createElement('span');
     label.textContent = text;
-    label.className = 'footer-label'; // Se controla con media query
+    label.className = 'footer-label';
 
     link.appendChild(iconElement);
     link.appendChild(label);
@@ -120,27 +122,18 @@ export function setupFooter() {
   footer.style.width = '100%';
   footer.style.zIndex = '1000';
 
-  // Función para ocultar los labels en mobile y mostrar solo los íconos en fila
+  // 🔁 Footer responsivo
   function applyResponsiveFooterLabels() {
     const labels = document.querySelectorAll('.footer-label');
-    const icons = document.querySelectorAll('.footer-label + svg'); // Esto selecciona los íconos
-
     if (window.innerWidth <= 768) {
-      // Mostrar solo íconos en mobile y ocultar texto
-      labels.forEach((label) => {
-        label.style.display = 'none';
-      });
-      footerContainer.style.flexWrap = 'nowrap'; // Elimina el wrap, los elementos estarán en fila horizontal
+      labels.forEach((label) => (label.style.display = 'none'));
+      footerContainer.style.flexWrap = 'nowrap';
     } else {
-      // Mostrar texto en desktop
-      labels.forEach((label) => {
-        label.style.display = 'inline';
-      });
-      footerContainer.style.flexWrap = 'nowrap'; // También no permitir el wrap en desktop
+      labels.forEach((label) => (label.style.display = 'inline'));
+      footerContainer.style.flexWrap = 'nowrap';
     }
   }
 
-  // Aplicar la funcionalidad de responsive al cambiar tamaño de ventana
   window.addEventListener('resize', applyResponsiveFooterLabels);
-  applyResponsiveFooterLabels(); // Llamar al inicio para aplicar el estilo adecuado
+  applyResponsiveFooterLabels();
 }

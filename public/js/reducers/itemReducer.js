@@ -2,13 +2,12 @@ import {
   activateItem,
   deactivateItem,
   deleteItem,
-  setCurrentPath,
   updateItem,
 } from '../actions/index.js';
 
 // reducer.js
 export const initialItemsState = {
-  currentPath: '', // Cargar desde `localStorage` o ruta actual
+  
   typeEndpoint: '',
   apiSubItem: '',
   items: [],
@@ -30,8 +29,7 @@ const itemsReducer = (state = initialItemsState, action) => {
       return { ...state, items: activateItem(state.items, action.payload) };
     case 'DEACTIVATE':
       return { ...state, items: deactivateItem(state.items, action.payload) };
-    case 'SET_CURRENT_PATH':
-      return { ...state, currentPath: action.payload };
+
     case 'SET_ITEMS':
       return { ...state, items: action.payload };
     case 'SET_LOADING':

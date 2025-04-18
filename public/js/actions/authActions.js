@@ -1,10 +1,8 @@
-export const loginSuccess = (user, isAuthenticated) => {
- 
-  return {
-    type: 'LOGIN_SUCCESS',
-    payload: { user, isAuthenticated },
-  };
-};
+// Acción loginSuccess
+export const loginSuccess = (user, isAuthenticated, roles) => ({
+  type: 'LOGIN_SUCCESS',
+  payload: { user, isAuthenticated, roles },
+});
 
 export const loginFailure = (error) => {
   return {

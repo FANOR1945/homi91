@@ -1,8 +1,11 @@
 import { loginFailure, loginSuccess } from '../actions/authActions.js';
-import { logoutDispatch } from '../actions/dispatchActions.js';
 import { store } from '../store/index.js';
 
-import { loadPageContent } from '../utils/storageUtils.js';
+import { loadContent, loadRoutes } from '../utils/configUtils.js'; // o donde esté tu función de cargar rutas
+import { renderNavbar } from '../components/common/navigate/index.js';
+import { renderSidebar } from '../components/common/navigate/sidebar.js';
+import { apiFetch } from './apiFetch.js';
+import { logoutDispatch } from '../actions/dispatchActions.js';
 
 export const asyncAuth = async (values) => {
   try {
@@ -17,19 +20,43 @@ export const asyncAuth = async (values) => {
     if (response.ok) {
       const userRoles = data.user.roles || [];
 
+      // Guardar en localStorage
       localStorage.setItem('userRoles', JSON.stringify(userRoles));
-      localStorage.setItem('isAuthenticated', data.isAuthenticated);
+      localStorage.setItem(
+        'isAuthenticated',
+        JSON.stringify(data.isAuthenticated)
+      );
 
-      store.dispatch(loginSuccess(data.user));
+      // Guardar en el store
+      store.dispatch(loginSuccess(data.user, data.isAuthenticated, userRoles));
 
-      // 🔄 Verifica si tiene roles válidos
-      if (userRoles.length > 0) {
-        await loadPageContent('/dashboard', true); // Redirige a dashboard
-      } else {
-        await loadPageContent('/login', true); // Redirige de nuevo a login
-        store.dispatch(loginFailure('No tienes roles asignados.'));
-        return { success: false, error: 'No tienes roles asignados' };
-      }
+      // Cargar todas las rutas del sistema
+      const allRoutes = await loadRoutes();
+
+      // Filtrar las rutas permitidas por rol
+      // const filteredRoutes = allRoutes.filter(
+      //   (route) =>
+      //     !route.roles || route.roles.some((role) => userRoles.includes(role))
+      // );
+      const filteredRoutes = allRoutes.filter((route) => {
+        return (
+          !route.roles || route.roles.some((role) => userRoles.includes(role))
+        );
+      });
+      // Guardar rutas filtradas en el store
+      // store.dispatch({ type: 'SET_ROUTES', payload: filteredRoutes });
+
+      // Renderizar nuevamente Sidebar y Navbar con rutas autorizadas
+      renderNavbar(filteredRoutes);
+      renderSidebar(filteredRoutes);
+      const initialRoute =
+        filteredRoutes.find((r) => r.path === '/dashboard') ||
+        filteredRoutes[0];
+      store.dispatch({ type: 'SET_CURRENT_PATH', payload: initialRoute.path });
+      localStorage.setItem('currentPath', initialRoute.path);
+      console.log('initialRoute', initialRoute);
+      // Redirigir al dashboard
+      await loadContent(initialRoute);
 
       return { success: true };
     } else {
@@ -54,10 +81,10 @@ export async function logoutFromAPI() {
       logoutDispatch();
 
       // Carga la página de login sin recargar todo el sitio
-      await loadPageContent('/login', true);
+      await loadContent({ path: '/login', title: 'Login' });
 
       // Limpiar el estado relacionado con la sesión
-      l;
+
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userRoles');
       localStorage.removeItem('items');

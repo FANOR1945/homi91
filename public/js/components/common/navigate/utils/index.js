@@ -1,56 +1,56 @@
-export function openElement(element, content, isMobile, setIsOpen) {
-  if (!isMobile) {
-    content.style.marginLeft = '270px'; // Solo en escritorio
+import { loadRoutes } from '../../../../utils/configUtils.js';
+import { renderSidebar } from '../sidebar.js';
+
+export async function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const main = document.getElementById('main');
+
+  const isActive = sidebar.classList.toggle('active');
+
+  // Desktop: mover contenido
+  if (window.innerWidth > 768) {
+    main.classList.toggle('shifted', isActive);
   } else {
-    content.style.marginLeft = '0'; // En móvil no necesita margen
+    main.classList.remove('shifted');
   }
-  element.style.display = 'flex';
 
-  console.log('Sidebar abierto:', element.style.transform);
-  setIsOpen(true);
-}
+  if (isActive) {
+    // 🧱 Primero renderiza estructura base vacía
+    renderSidebar([]); // crea toolbar, sidebar-content, footer
 
-export function closeElement(element, content, isMobile, setIsOpen) {
-  element.style.display = 'none';
-  content.style.marginLeft = '0'; // Siempre se resetea el margen
+    // 🎯 Luego mete el spinner SOLO en .sidebar-content
+    const sidebarContent = sidebar.querySelector('.sidebar-content');
+    sidebarContent.innerHTML = ''; // limpia si hay contenido previo
 
-  console.log('Sidebar cerrado:', element.style.transform);
-  setIsOpen(false);
-}
+    const loader = document.createElement('div');
+    loader.style.padding = '1rem';
+    loader.style.textAlign = 'center';
+    loader.style.fontWeight = 'bold';
+    loader.style.color = '#666';
+    loader.innerText = 'Cargando menú...';
 
-export function toggleElement(element, content, isMobile, isOpen, setIsOpen) {
-  console.log('Estado actual del sidebar:', isOpen ? 'Abierto' : 'Cerrado');
-  if (isOpen) {
-    closeElement(element, content, isMobile, setIsOpen);
+    sidebarContent.appendChild(loader);
+
+    // ⌛ Carga rutas y reemplaza el contenido
+    const routes = await loadRoutes();
+    setTimeout(() => {
+      renderSidebar(routes); // vuelve a pintar con contenido
+    }, 700);
+
+    document.addEventListener('click', handleOutsideClick);
   } else {
-    openElement(element, content, isMobile, setIsOpen);
+    document.removeEventListener('click', handleOutsideClick);
   }
 }
 
-export function setupResize(element, content, isMobile, setIsSidebarOpen) {
-  // 📌 Manejar cambio de tamaño de pantalla
-  window.addEventListener('resize', () => {
-    let newIsMobile = window.innerWidth <= 768;
+function handleOutsideClick(event) {
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.querySelector('.menu-toggle');
+  const main = document.getElementById('main');
 
-    if (newIsMobile !== isMobile) {
-      isMobile = newIsMobile; // Actualizamos isMobile
-
-      if (isMobile) {
-        closeElement(element, content, isMobile, setIsSidebarOpen);
-      } else {
-        openElement(element, content, isMobile, setIsSidebarOpen);
-      }
-    }
-  });
-}
-
-export function toggleSubMenu(subMenu, arrow) {
-  const isVisible = subMenu.style.display === 'block';
-  subMenu.style.display = isVisible ? 'none' : 'block';
-  arrow.textContent = isVisible ? ' ▶' : ' ▼';
-  arrow.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(90deg)';
-
-  // Depuración: Mostrar estado de la visibilidad y la rotación
-  console.log('Submenú', isVisible ? 'cerrado' : 'abierto');
-  console.log('Rotación de la flecha:', arrow.style.transform);
+  if (!sidebar.contains(event.target) && !toggleBtn.contains(event.target)) {
+    sidebar.classList.remove('active');
+    main.classList.remove('shifted');
+    document.removeEventListener('click', handleOutsideClick);
+  }
 }

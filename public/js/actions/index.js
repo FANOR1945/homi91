@@ -64,34 +64,3 @@ export function getItemsForPath(path) {
 }
 
 // g. Función para establecer los ítems basados en `currentPath` en localStorage
-export function setItemsForPath(state) {
-  // Guardamos los ítems de la ruta específica en el localStorage
-  localStorage.setItem('items', JSON.stringify(state.pageData.items));
-  localStorage.setItem('currentPath', state.pageData.currentPath);
-}
-
-// h. Función para actualizar solo el `currentPath` y cargar los ítems
-export function setCurrentPath(state, path) {
-  if (state.currentPath === path) {
-    return state; // No actualizamos nada si la ruta es la misma
-  }
-
-  // Activar el estado de carga antes de cambiar la ruta
-  const newState = { ...state, loading: true };
-
-  // Cargar los ítems para la nueva ruta
-  const items = getItemsForPath(state.items); // Obtener ítems de `localStorage` o de la API
-  const updatedState = {
-    ...newState,
-    currentPath: path,
-    items: items, // Establecemos los ítems cargados
-    loading: false, // Desactivar el estado de carga
-  };
-  // Guardamos el nuevo `currentPath` en localStorage
-  localStorage.setItem('currentPath', path);
-
-  // Actualiza la URL en el navegador sin recargar la página
-  window.history.pushState({}, '', path);
-
-  return updatedState;
-}

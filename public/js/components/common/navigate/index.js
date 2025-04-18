@@ -1,62 +1,41 @@
-import { createIcon } from '../icon.js';
-import { addLinksToElement } from './dropdwnNavigate/addLinksToElement.js';
-import {
-  applyNavbarStyles,
-  applyMenuVisibilityStyles,
-} from '../../../styles/components/common/navbarStyles.js'; // Importamos las funciones de estilos
+import { loadContent } from '../../../utils/configUtils.js';
 
-export function setupNavbar(routes) {
-  const menu = document.getElementById('menu');
+import { toggleSidebar } from './utils/index.js';
+export function renderNavbar(routes) {
   const navbar = document.getElementById('navbar');
-  const content = document.getElementById('content');
-  const footer = document.getElementById('footer');
-  const menuIcon = document.getElementById('menu-icon');
-  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  navbar.innerHTML = '';
 
-  if (!menu || !navbar || !footer || !content || !menuIcon) {
-    console.error('❌ Error: No se encontró un elemento necesario.');
-    return;
-  }
+  const leftContainer = document.createElement('div');
+  leftContainer.className = 'navbar-left';
 
-  // Aplicar estilos al navbar
-  applyNavbarStyles(navbar, menu, menuIcon);
+  const menuBtn = document.createElement('button');
+  menuBtn.className = 'menu-toggle';
+  menuBtn.innerHTML = '&#9776;';
+  menuBtn.addEventListener('click', toggleSidebar);
+  leftContainer.appendChild(menuBtn);
 
-  // Ajustar visibilidad del menú según el tamaño de la pantalla y la autenticación
-  applyMenuVisibilityStyles(menu, menuIcon, isAuthenticated);
-  window.addEventListener('resize', () =>
-    applyMenuVisibilityStyles(menu, menuIcon, isAuthenticated)
-  );
+  const ul = document.createElement('ul');
+  ul.className = 'navbar-list';
 
-  // 🔹 Agregar enlaces al menú
-  const linksContainer = document.createElement('div');
-  linksContainer.style.display = 'flex';
-  linksContainer.style.flexDirection = 'row';
-  linksContainer.style.backgroundColor = '#1A1A2E';
-  linksContainer.style.borderRadius = '8px';
-  linksContainer.style.marginRight = '15px';
+  routes.forEach((route) => {
+    const li = document.createElement('li');
+    li.className = 'navbar-item';
 
-  menu.appendChild(linksContainer);
+    const a = document.createElement('a');
+    a.href = route.path;
+    a.textContent = route.title;
+    a.className = 'navbar-link';
 
-  // Filtrar las rutas permitidas según autenticación
-  const allowedPaths = ['/configuration']; // Aquí puedes añadir más rutas luego
-  const filteredRoutes = isAuthenticated
-    ? routes.filter((route) => allowedPaths.includes(route.path)) // Filtra solo rutas permitidas
-    : routes; // Si no está autenticado, usa todas las rutas
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      loadContent(route);
+      if (window.innerWidth <= 768) toggleSidebar();
+    });
 
-  // Agregar los enlaces filtrados al menú
-  addLinksToElement(filteredRoutes, linksContainer, false, 'navbar-link');
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
 
-  // Crear el icono dinámicamente para el menú
-  const iconHTML = '<i class="fas fa-bars"></i>'; // O cualquier ícono SVG o fontawesome que desees
-  const iconColor = '#ffffff'; // Color del ícono
-  const iconSize = 32; // Tamaño del ícono
-  const iconShape = 'circle'; // Forma del ícono (puedes usar 'circle', 'square', o 'triangle')
-
-  const iconElement = createIcon(iconHTML, iconSize, iconColor, iconShape); // Crear el ícono con la función
-
-  // Limpia cualquier contenido anterior y coloca el ícono dentro de 'menu-icon'
-  menuIcon.innerHTML = ''; // Limpia lo que había antes
-  menuIcon.appendChild(iconElement); // Coloca el ícono dinámico
-
-  console.log('✅ Navbar y menú configurados correctamente.');
+  navbar.appendChild(leftContainer);
+  navbar.appendChild(ul);
 }

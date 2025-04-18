@@ -1,40 +1,56 @@
-import { store } from '../../../store/index.js';
-import { applySidebarStyles } from '../../../styles/components/common/sidebarStyles.js';
-import { addLinksToElement } from './dropdwnNavigate/addLinksToElement.js';
+import { loadContent } from '../../../utils/configUtils.js';
+import { handleRouteChange } from './utils/handleRouteChange.js';
 
-export function setupSidebar(routes) {
-  const side = document.getElementById('side');
-  const menuIcon = document.getElementById('menu-icon');
-  const content = document.getElementById('content');
-  const navbar = document.getElementById('navbar');
-  const footer = document.getElementById('footer');
+import { toggleSidebar } from './utils/index.js';
 
-  const isMobile = window.innerWidth <= 768;
+export function renderSidebar(routes) {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.innerHTML = ''; // Limpiar
 
-  // 👉 Suscribirse a cambios en el store para reaccionar dinámicamente
-  store.subscribe(() => {
-    const drawerState = store.getState().drawer;
-    const isSidebarOpen = drawerState?.isOpen;
+  // 🔹 Toolbar del sidebar (parte superior)
+  const toolbar = document.createElement('div');
+  toolbar.className = 'sidebar-toolbar';
+  toolbar.textContent = 'Menú'; // Aquí puedes poner un logo, usuario, etc.
 
-    side.style.transform = isSidebarOpen ? 'translateX(0)' : 'translateX(100%)';
+  // 🔹 Contenedor de links (contenido del sidebar)
+  const nav = document.createElement('nav');
+  nav.className = 'sidebar-content';
 
-    applySidebarStyles(side, content, navbar, footer, isSidebarOpen);
+  const ul = document.createElement('ul');
+  ul.className = 'sidebar-list';
+
+  routes.forEach((route) => {
+    const li = document.createElement('li');
+    li.className = 'sidebar-item';
+
+    const a = document.createElement('a');
+    a.href = route.path;
+    a.textContent = route.title;
+    a.className = 'sidebar-link';
+
+    a.addEventListener('click', async (e) => {
+      e.preventDefault();
+
+      await handleRouteChange(route);
+
+      //   if (window.innerWidth <= 768) {
+      toggleSidebar(); // Esto cierra el sidebar
+      //   }
+    });
+
+    li.appendChild(a);
+    ul.appendChild(li);
   });
 
-  // 📌 Clic en el botón hamburguesa
-  menuIcon.addEventListener('click', () => {
-    store.dispatch({ type: 'TOGGLE_SIDEBAR' });
-  });
+  nav.appendChild(ul);
 
-  // 🧩 Genera los enlaces del sidebar
-  addLinksToElement(
-    routes,
-    side,
+  // 🔹 Footer del sidebar
+  const footer = document.createElement('div');
+  footer.className = 'sidebar-footer';
+  footer.textContent = '© 2025 Tu App';
 
-    'sidebar-link'
-  );
-
-  // 🪄 Estilos iniciales (puede que esté cerrado por defecto)
-  const initialOpen = store.getState().drawer?.isOpen;
-  side.style.transform = initialOpen ? 'translateX(0)' : 'translateX(100%)';
+  // 🔹 Añadir todo al sidebar
+  sidebar.appendChild(toolbar);
+  sidebar.appendChild(nav);
+  sidebar.appendChild(footer);
 }

@@ -7,20 +7,19 @@ import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
 import { createSidebarToggleButton } from './components/common/navigate/sideNav.js';
 import { init } from './init.js';
+
 export function initializeElementsOnLoad() {
   init();
-  setupWebSocket();
-  initSessionManagement();
-  renderClockWidget();
-  createFloatingPhone('https://tu-url');
 
-  setupContent();
-  setupFooter();
-  createSidebarToggleButton();
-  adjustContent();
+  // setupWebSocket();
+
+  // renderClockWidget();
+  // createFloatingPhone('https://tu-url');
+
+  // createSidebarToggleButton();
 }
 
-window.addEventListener('resize', () => {
-  adjustContent();
-});
+// window.addEventListener('resize', () => {
+//   adjustContent();
+// });
 document.addEventListener('DOMContentLoaded', initializeElementsOnLoad);

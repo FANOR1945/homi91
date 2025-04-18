@@ -58,8 +58,11 @@ setupWebSocket(server);
 
 // Rutas
 app.get('/', (req, res) => {
-  const destino = req.session?.user ? '/dashboard' : '/home';
-  res.redirect(destino);
+  if (req.session && req.session.user) {
+    return res.redirect('/dashboard');
+  } else {
+    return res.redirect('/home');
+  }
 });
 
 // Usar rutas modularizadas
@@ -75,7 +78,7 @@ app.use(pageRoutes); // Rutas dinámicas
 app.use(setRemainingSessionTime); // Aquí estamos usando el middleware
 
 // Endpoint para obtener tiempo restante
-app.get('/session-time', sessionTimeEndpoint);
+// app.get('/session-time', sessionTimeEndpoint);
 
 // Manejo de rutas no encontradas
 app.use((req, res) => {

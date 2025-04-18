@@ -1,7 +1,7 @@
 // public/config.js
 window.env = {
-  BASE_URL_SOCKET:
-    'https://7000-fanor19481956-nunjucks-hdriihc0gps.ws-us118.gitpod.io',
+  BASE_URL:
+    'https://7000-fanor19481956-nunjucks-o39nvz5f43w.ws-us118.gitpod.io/home',
   API_URL: 'https://api.example.com',
   DEBUG: true,
   NODE_ENV: 'development',

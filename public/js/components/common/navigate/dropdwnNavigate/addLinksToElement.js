@@ -1,52 +1,7 @@
 import { createLinkContainer } from './linkContainer.js';
 import { setActiveLink } from '../../../../utils/hoverEffect.js';
-import { closeParentMenus } from './closeParenthSubMenus.js';
-import {
-  resetPageData,
-  setCurrentPath,
-} from '../../../../actions/dispatchActions.js';
-import { loadContent } from '../../../../utils/configUtils.js';
-import { store } from '../../../../store/index.js';
+import { handleRouteChange } from '../utils/handleRouteChange.js';
 
-/**
- * Carga contenido y datos desde la API según la ruta seleccionada.
- * @param {string} routePath - La ruta a cargar.
- */
-async function handleRouteClick(routePath) {
-  store.dispatch(resetPageData()); // Limpiar el store antes de continuar
-  setCurrentPath(routePath);
-  await loadContent(routePath); // Carga el HTML
-
-  let retries = 10;
-  const expectedPath = routePath;
-
-  const checkEndpointUpdate = () => {
-    const { typeEndpoint, currentPath } = store.getState().pageData;
-    console.log('🔄 currentPath', currentPath);
-    return currentPath === expectedPath && typeEndpoint;
-  };
-
-  while (retries > 0) {
-    const typeEndpoint = checkEndpointUpdate();
-    if (typeEndpoint) {
-      console.log('✅ Nuevo typeEndpoint detectado en store:', typeEndpoint);
-      break; // ⛔ Ya no llamamos loadItems ni render aquí
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    retries--;
-  }
-
-  if (retries === 0) {
-    console.error(
-      '❌ No se pudo obtener typeEndpoint después de varios intentos.'
-    );
-  }
-}
-
-/**
- * Agrega enlaces al contenedor de navegación.
- */
 export function addLinksToElement(
   routes,
   element,
@@ -64,7 +19,13 @@ export function addLinksToElement(
 
     if (route.subroutes?.length) {
       const subroutesContainer = document.createElement('div');
-      subroutesContainer.style.cssText = `display: none; flex-direction: column; gap: 5px; padding: 0px 5px; margin-top: 5px;`;
+      subroutesContainer.style.cssText = `
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        padding: 0px 5px;
+        margin-top: 5px;
+      `;
 
       addLinksToElement(
         route.subroutes,
@@ -78,36 +39,25 @@ export function addLinksToElement(
       linkContainer.addEventListener('click', async (e) => {
         if (e.target === arrowIcon) {
           e.preventDefault();
-          const isOpen = subroutesContainer.style.display === 'none';
-          subroutesContainer.style.display = isOpen ? 'flex' : 'none';
-          arrowIcon.style.transform = isOpen
-            ? 'rotate(180deg)'
-            : 'rotate(0deg)';
+          const isOpenSubmenu = subroutesContainer.style.display === 'none';
+          subroutesContainer.style.display = isOpenSubmenu ? 'flex' : 'none';
+          arrowIcon.style.transform = isOpenSubmenu
+            ? 'rotate(0deg)'
+            : 'rotate(180deg)';
         } else {
           e.preventDefault();
-          closeParentMenus(linkContainer);
-          await handleRouteClick(route.path);
+          await handleRouteChange(route);
           setActiveLink(linkContainer, route.path, `.${elementLink}`);
+          if (isMobile) setIsOpen(false); // ⬅️ Aquí cierras el sidebar
         }
       });
     } else {
       linkContainer.addEventListener('click', async (e) => {
-        console.log('Clic en enlace sin subrutas:', route.path); // Aquí está tu console
         e.preventDefault();
-        closeParentMenus(linkContainer);
-        await handleRouteClick(route.path);
+        await handleRouteChange(route);
         setActiveLink(linkContainer, route.path, `.${elementLink}`);
+        if (isMobile) setIsOpen(false); // ⬅️ También aquí
       });
     }
   });
-
-  const activeRoute = localStorage.getItem('activeRoute');
-  if (activeRoute) {
-    const activeLink = document.querySelector(
-      `.${elementLink}[href='${activeRoute}']`
-    );
-    if (activeLink) {
-      setActiveLink(activeLink, activeRoute, `.${elementLink}`);
-    }
-  }
 }
