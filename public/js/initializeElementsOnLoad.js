@@ -7,10 +7,12 @@ import { setupWebSocket } from './config/webSocket.js';
 import { initSessionManagement } from './utils/sessionUtils.js';
 import { createSidebarToggleButton } from './components/common/navigate/sideNav.js';
 import { init } from './init.js';
+import { initSpinner } from './components/common/spinner.js';
+import { store } from './store/index.js';
 
 export function initializeElementsOnLoad() {
   init();
-
+  initSpinner(store);
   // setupWebSocket();
 
   // renderClockWidget();

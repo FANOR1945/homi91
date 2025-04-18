@@ -1,4 +1,4 @@
-import { loadContent } from '../../../utils/configUtils.js';
+import { store } from '../../../store/index.js';
 import { handleRouteChange } from './utils/handleRouteChange.js';
 
 import { toggleSidebar } from './utils/index.js';
@@ -7,12 +7,14 @@ export function renderSidebar(routes) {
   const sidebar = document.getElementById('sidebar');
   sidebar.innerHTML = ''; // Limpiar
 
-  // 🔹 Toolbar del sidebar (parte superior)
+  const { currentPath } =
+    store.getState().router || localStorage.getItem('currentPath');
+
+  // 🔹 Toolbar
   const toolbar = document.createElement('div');
   toolbar.className = 'sidebar-toolbar';
-  toolbar.textContent = 'Menú'; // Aquí puedes poner un logo, usuario, etc.
+  toolbar.textContent = 'Menú';
 
-  // 🔹 Contenedor de links (contenido del sidebar)
   const nav = document.createElement('nav');
   nav.className = 'sidebar-content';
 
@@ -28,14 +30,26 @@ export function renderSidebar(routes) {
     a.textContent = route.title;
     a.className = 'sidebar-link';
 
+    // ✅ Activar si es la ruta actual
+    if (route.path === currentPath) {
+      a.classList.add('active');
+    }
+
     a.addEventListener('click', async (e) => {
       e.preventDefault();
 
       await handleRouteChange(route);
 
-      //   if (window.innerWidth <= 768) {
-      toggleSidebar(); // Esto cierra el sidebar
-      //   }
+      // Guardar la ruta activa
+      store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
+      localStorage.setItem('currentPath', route.path);
+
+      // Re-renderizar para aplicar el "active"
+      renderSidebar(routes);
+
+      if (window.innerWidth <= 768) {
+        toggleSidebar(); // Esto cierra el sidebar
+      }
     });
 
     li.appendChild(a);
@@ -44,12 +58,10 @@ export function renderSidebar(routes) {
 
   nav.appendChild(ul);
 
-  // 🔹 Footer del sidebar
   const footer = document.createElement('div');
   footer.className = 'sidebar-footer';
   footer.textContent = '© 2025 Tu App';
 
-  // 🔹 Añadir todo al sidebar
   sidebar.appendChild(toolbar);
   sidebar.appendChild(nav);
   sidebar.appendChild(footer);

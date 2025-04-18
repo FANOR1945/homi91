@@ -53,7 +53,7 @@ import { store } from './store/index.js';
 import { renderItems } from './renders/renderItems.js';
 import { handleRouteChange } from './components/common/navigate/utils/handleRouteChange.js';
 import { renderTreeViewer } from './redux/treeViewer.js';
-// import { setupFooter } from './components/common/footer.js';
+import { setupFooter } from './components/common/footer.js';
 let unsubscribe;
 
 export async function init() {
@@ -68,6 +68,7 @@ export async function init() {
     //
     renderNavbar(routes);
     renderSidebar(routes);
+    setupFooter();
 
     const currentPath = window.location.pathname;
 
@@ -78,7 +79,7 @@ export async function init() {
     localStorage.setItem('currentPath', route.path);
     await handleRouteChange(route);
     renderTreeViewer(store.getState());
-    renderItems(true);
+
     // await loadContent(route, false);
     if (unsubscribe) unsubscribe();
 

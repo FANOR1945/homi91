@@ -1,6 +1,7 @@
 import { loadContent } from '../../../utils/configUtils.js';
-
 import { toggleSidebar } from './utils/index.js';
+import { store } from '../../../store/index.js';
+
 export function renderNavbar(routes) {
   const navbar = document.getElementById('navbar');
   navbar.innerHTML = '';
@@ -8,11 +9,24 @@ export function renderNavbar(routes) {
   const leftContainer = document.createElement('div');
   leftContainer.className = 'navbar-left';
 
-  const menuBtn = document.createElement('button');
-  menuBtn.className = 'menu-toggle';
-  menuBtn.innerHTML = '&#9776;';
-  menuBtn.addEventListener('click', toggleSidebar);
-  leftContainer.appendChild(menuBtn);
+  // Detectar ancho actual
+  const isMobile = window.innerWidth <= 768;
+
+  if (isMobile) {
+    // 📱 Mobile: Mostrar botón hamburguesa
+    const menuBtn = document.createElement('button');
+    menuBtn.className = 'menu-toggle';
+    menuBtn.innerHTML = '&#9776;';
+    menuBtn.addEventListener('click', toggleSidebar);
+    leftContainer.appendChild(menuBtn);
+  } else {
+    // 💻 Escritorio: Mostrar logo/nombre del usuario o rol
+    const user = store.getState().auth.user;
+    const logo = document.createElement('div');
+    logo.className = 'navbar-logo';
+    logo.textContent = user?.name || 'Mi App';
+    leftContainer.appendChild(logo);
+  }
 
   const ul = document.createElement('ul');
   ul.className = 'navbar-list';

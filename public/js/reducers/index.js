@@ -4,12 +4,14 @@ import drawerReducer from './drawerReducer.js';
 import itemsReducer from './itemReducer.js'; // Importamos el itemsReducer
 import routerReducer from './routerReducer.js';
 import { sidebarReducer } from './sidebarReducer.js';
+import uiReducer from './uiReducer.js';
 
 // Crear el rootReducer combinando el itemsReducer
 const rootReducer = combineReducers({
   router: routerReducer,
   pageData: itemsReducer, // Aquí puedes agregar otros reducers como 'auth', 'user', etc.
   auth: authReducer,
+  ui: uiReducer,
 
   // drawer: drawerReducer,
 });

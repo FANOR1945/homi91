@@ -1,12 +1,39 @@
 import { loginFailure, loginSuccess } from '../actions/authActions.js';
+import { logoutDispatch } from '../actions/dispatchActions.js';
 import { store } from '../store/index.js';
 
-import { loadContent, loadRoutes } from '../utils/configUtils.js'; // o donde esté tu función de cargar rutas
+import { loadRoutes, loadContent } from '../utils/configUtils.js';
 import { renderNavbar } from '../components/common/navigate/index.js';
 import { renderSidebar } from '../components/common/navigate/sidebar.js';
 import { apiFetch } from './apiFetch.js';
-import { logoutDispatch } from '../actions/dispatchActions.js';
 
+/**
+ * 🔁 Función común para renderizar la UI según rutas filtradas y ruta inicial
+ */
+export async function renderAuthorizedUI(
+  filteredRoutes,
+  fallbackPath = '/dashboard'
+) {
+  // Actualizar rutas en el store
+  store.dispatch({ type: 'SET_ROUTES', payload: filteredRoutes });
+
+  // Renderizar Navbar y Sidebar
+  renderNavbar(filteredRoutes);
+  renderSidebar(filteredRoutes);
+
+  // Encontrar y guardar la ruta inicial
+  const initialRoute =
+    filteredRoutes.find((r) => r.path === fallbackPath) || filteredRoutes[0];
+  store.dispatch({ type: 'SET_CURRENT_PATH', payload: initialRoute.path });
+  localStorage.setItem('currentPath', initialRoute.path);
+
+  // Cargar contenido de la ruta inicial
+  await loadContent(initialRoute);
+}
+
+/**
+ * ✅ Autenticación de usuario
+ */
 export const asyncAuth = async (values) => {
   try {
     const response = await fetch('/api/login', {
@@ -20,43 +47,23 @@ export const asyncAuth = async (values) => {
     if (response.ok) {
       const userRoles = data.user.roles || [];
 
-      // Guardar en localStorage
+      // Guardar en localStorage y Store
       localStorage.setItem('userRoles', JSON.stringify(userRoles));
       localStorage.setItem(
         'isAuthenticated',
         JSON.stringify(data.isAuthenticated)
       );
-
-      // Guardar en el store
       store.dispatch(loginSuccess(data.user, data.isAuthenticated, userRoles));
 
-      // Cargar todas las rutas del sistema
+      // Cargar y filtrar rutas
       const allRoutes = await loadRoutes();
-
-      // Filtrar las rutas permitidas por rol
-      // const filteredRoutes = allRoutes.filter(
-      //   (route) =>
-      //     !route.roles || route.roles.some((role) => userRoles.includes(role))
-      // );
-      const filteredRoutes = allRoutes.filter((route) => {
-        return (
+      const filteredRoutes = allRoutes.filter(
+        (route) =>
           !route.roles || route.roles.some((role) => userRoles.includes(role))
-        );
-      });
-      // Guardar rutas filtradas en el store
-      // store.dispatch({ type: 'SET_ROUTES', payload: filteredRoutes });
+      );
 
-      // Renderizar nuevamente Sidebar y Navbar con rutas autorizadas
-      renderNavbar(filteredRoutes);
-      renderSidebar(filteredRoutes);
-      const initialRoute =
-        filteredRoutes.find((r) => r.path === '/dashboard') ||
-        filteredRoutes[0];
-      store.dispatch({ type: 'SET_CURRENT_PATH', payload: initialRoute.path });
-      localStorage.setItem('currentPath', initialRoute.path);
-      console.log('initialRoute', initialRoute);
-      // Redirigir al dashboard
-      await loadContent(initialRoute);
+      // Renderizar UI con rutas filtradas
+      await renderAuthorizedUI(filteredRoutes);
 
       return { success: true };
     } else {
@@ -70,24 +77,29 @@ export const asyncAuth = async (values) => {
   }
 };
 
+/**
+ * ❌ Logout del sistema
+ */
 export async function logoutFromAPI() {
   try {
-    console.log('Saliendo de la sesión...');
-
     const response = await apiFetch('/api/logout', 'POST');
-    console.log('Respuesta API logout:', response);
 
     if (response?.success) {
       logoutDispatch();
 
-      // Carga la página de login sin recargar todo el sitio
-      await loadContent({ path: '/login', title: 'Login' });
-
-      // Limpiar el estado relacionado con la sesión
-
+      // Limpiar localStorage
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('userRoles');
       localStorage.removeItem('items');
+
+      // Cargar solo rutas públicas (sin roles)
+      const allRoutes = await loadRoutes();
+      const publicRoutes = allRoutes.filter((route) => !route.roles);
+
+      // Renderizar UI pública
+      await renderAuthorizedUI(publicRoutes, '/login');
+
+      return true;
     } else {
       throw new Error(response?.error || 'No se pudo salir de la sesión.');
     }

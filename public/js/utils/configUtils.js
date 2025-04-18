@@ -15,12 +15,13 @@ export async function loadRoutes() {
 }
 
 export async function loadContent(route, addToHistory = true) {
-  showSpinner();
-
-  const MIN_SPINNER_TIME = 1000;
-  const startTime = Date.now();
   const contentContainer = document.getElementById('content');
+  // Ocultar el contenido y deshabilitar interacciones
+  contentContainer.style.opacity = '0';
+  contentContainer.style.pointerEvents = 'none';
+  // Mostrar el spinner
 
+  store.dispatch({ type: 'SHOW_SPINNER' });
   // 🔁 Actualiza store y localStorage
   store.dispatch({
     type: 'SET_CURRENT_PATH',
@@ -62,15 +63,19 @@ export async function loadContent(route, addToHistory = true) {
     contentContainer.innerHTML = `<p>Error al cargar el contenido de ${route.title}</p>`;
     console.error('Error al cargar contenido:', error);
   } finally {
-    // ⏱️ Espera mínima para el spinner
-    const elapsedTime = Date.now() - startTime;
-    const remainingTime = Math.max(0, MIN_SPINNER_TIME - elapsedTime);
+    // Ocultar el spinner después de un segundo
     setTimeout(() => {
-      hideSpinner();
-    }, remainingTime);
+      contentContainer.style.transition = 'opacity 0.5s ease';
+      store.dispatch({ type: 'HIDE_SPINNER' });
+    }, 1000);
+
+    // Mostrar el contenido después de 1.5 segundos
+    setTimeout(() => {
+      contentContainer.style.opacity = '1';
+      contentContainer.style.pointerEvents = 'auto';
+    }, 1500);
   }
 }
-
 async function fetchHtml(path) {
   const response = await fetch(path);
   return response.text();
