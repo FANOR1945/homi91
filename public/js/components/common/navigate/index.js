@@ -1,32 +1,43 @@
 import { loadContent } from '../../../utils/configUtils.js';
+import { filterRoutesByRoles } from '../../../utils/filter.js';
 import { toggleSidebar } from './utils/index.js';
-import { store } from '../../../store/index.js';
+
+let lastRenderedRoutes = [];
+
+export function subscribeNavbar(store) {
+  let unsubscribe;
+
+  const render = () => {
+    const { routes } = store.getState().router;
+
+    // Evitar render si las rutas no cambiaron
+    if (JSON.stringify(routes) === JSON.stringify(lastRenderedRoutes)) return;
+
+    lastRenderedRoutes = routes;
+    renderNavbar(routes);
+  };
+
+  unsubscribe = store.subscribe(render);
+  render(); // render inicial
+
+  return unsubscribe; // por si necesitas desmontar luego
+}
 
 export function renderNavbar(routes) {
+  console.log(routes);
   const navbar = document.getElementById('navbar');
+  if (!navbar) return;
+
   navbar.innerHTML = '';
 
   const leftContainer = document.createElement('div');
   leftContainer.className = 'navbar-left';
 
-  // Detectar ancho actual
-  const isMobile = window.innerWidth <= 768;
-
-  if (isMobile) {
-    // 📱 Mobile: Mostrar botón hamburguesa
-    const menuBtn = document.createElement('button');
-    menuBtn.className = 'menu-toggle';
-    menuBtn.innerHTML = '&#9776;';
-    menuBtn.addEventListener('click', toggleSidebar);
-    leftContainer.appendChild(menuBtn);
-  } else {
-    // 💻 Escritorio: Mostrar logo/nombre del usuario o rol
-    const user = store.getState().auth.user;
-    const logo = document.createElement('div');
-    logo.className = 'navbar-logo';
-    logo.textContent = user?.name || 'Mi App';
-    leftContainer.appendChild(logo);
-  }
+  const menuBtn = document.createElement('button');
+  menuBtn.className = 'menu-toggle';
+  menuBtn.innerHTML = '&#9776;';
+  menuBtn.addEventListener('click', toggleSidebar);
+  leftContainer.appendChild(menuBtn);
 
   const ul = document.createElement('ul');
   ul.className = 'navbar-list';

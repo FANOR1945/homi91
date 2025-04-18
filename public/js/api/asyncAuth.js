@@ -12,14 +12,16 @@ import { apiFetch } from './apiFetch.js';
  */
 export async function renderAuthorizedUI(
   filteredRoutes,
+  sidebarRoutes,
   fallbackPath = '/dashboard'
 ) {
+  const filterArrayRoutes = [filteredRoutes, sidebarRoutes];
   // Actualizar rutas en el store
-  store.dispatch({ type: 'SET_ROUTES', payload: filteredRoutes });
+  store.dispatch({ type: 'SET_ROUTES', payload: filterArrayRoutes });
 
   // Renderizar Navbar y Sidebar
   renderNavbar(filteredRoutes);
-  renderSidebar(filteredRoutes);
+  renderSidebar(sidebarRoutes);
 
   // Encontrar y guardar la ruta inicial
   const initialRoute =
@@ -55,16 +57,26 @@ export const asyncAuth = async (values) => {
       );
       store.dispatch(loginSuccess(data.user, data.isAuthenticated, userRoles));
 
-      // Cargar y filtrar rutas
+      // // Cargar y filtrar rutas
       const allRoutes = await loadRoutes();
+      const allowedPaths = ['/configuration', '/users'];
+
       const filteredRoutes = allRoutes.filter(
-        (route) =>
-          !route.roles || route.roles.some((role) => userRoles.includes(role))
+        (route) => route.private === true && allowedPaths.includes(route.path)
       );
-
+      // Filtrar rutas para el Sidebar (excluir las rutas '/configuration' y '/users')
+      const sidebarRoutes = allRoutes.filter(
+        (route) => !['/configuration', '/users'].includes(route.path)
+      );
       // Renderizar UI con rutas filtradas
-      await renderAuthorizedUI(filteredRoutes);
+      await renderAuthorizedUI(filteredRoutes, sidebarRoutes);
+      const initialRoute =
+        allRoutes.find((r) => r.path === '/dashboard') || filteredRoutes[0];
+      store.dispatch({ type: 'SET_CURRENT_PATH', payload: initialRoute.path });
+      localStorage.setItem('currentPath', initialRoute.path);
 
+      // Cargar contenido de la ruta inicial
+      await loadContent(initialRoute);
       return { success: true };
     } else {
       store.dispatch(loginFailure(data.error));
@@ -97,7 +109,7 @@ export async function logoutFromAPI() {
       const publicRoutes = allRoutes.filter((route) => !route.roles);
 
       // Renderizar UI pública
-      await renderAuthorizedUI(publicRoutes, '/login');
+      await renderAuthorizedUI(publicRoutes, publicRoutes, '/login');
 
       return true;
     } else {

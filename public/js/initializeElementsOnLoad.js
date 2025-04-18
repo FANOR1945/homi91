@@ -9,10 +9,12 @@ import { createSidebarToggleButton } from './components/common/navigate/sideNav.
 import { init } from './init.js';
 import { initSpinner } from './components/common/spinner.js';
 import { store } from './store/index.js';
+import { subscribeNavbar } from './components/common/navigate/index.js';
 
 export function initializeElementsOnLoad() {
   init();
   initSpinner(store);
+  subscribeNavbar(store);
   // setupWebSocket();
 
   // renderClockWidget();

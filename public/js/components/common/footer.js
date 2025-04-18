@@ -23,10 +23,11 @@ export function setupFooter() {
   const side = document.getElementById('side');
 
   // ✅ Obtener el estado global del usuario desde el store
-  const { isAuthenticated } = store.getState().auth; // ⬅️ Obtenido desde Redux
-  console.log('isAuthenticated', isAuthenticated);
 
-  const footerTextArray = isAuthenticated
+  const user = store.getState().auth?.user;
+  const roles =
+    user?.roles || JSON.parse(localStorage.getItem('userRoles') || '[]');
+  const footerTextArray = roles
     ? [
         {
           text: 'Descargar',

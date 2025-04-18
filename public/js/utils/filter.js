@@ -1,3 +1,5 @@
+import { store } from '../store/index.js';
+
 export function filterKeys(object, excludedKeys, allowedKeys = null) {
   return Object.keys(object)
     .filter(
@@ -11,4 +13,15 @@ export function filterKeys(object, excludedKeys, allowedKeys = null) {
       filtered[key] = object[key];
       return filtered;
     }, {});
+}
+
+// utils/filterRoutes.js
+export function filterRoutesByRoles(routes = [], roles = []) {
+  if (!roles || roles.length === 0) {
+    return routes.filter((route) => route.path === '/configuracion'); // por defecto
+  }
+
+  return routes.filter(
+    (route) => !route.roles || route.roles.some((role) => roles.includes(role))
+  );
 }
