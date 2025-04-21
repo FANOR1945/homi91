@@ -2,10 +2,14 @@ import { store } from '../../../store/index.js';
 import { handleRouteChange } from './utils/handleRouteChange.js';
 
 import { toggleSidebar } from './utils/index.js';
+import {createDynamicTreeMenu}from '../../dynamic/treeMenu.js'
+
 
 export function renderSidebar(routes) {
   const sidebar = document.getElementById('sidebar');
-  sidebar.innerHTML = ''; // Limpiar
+  if (!sidebar) return;
+
+  sidebar.innerHTML = '';
 
   const { currentPath } =
     store.getState().router || localStorage.getItem('currentPath');
@@ -18,50 +22,27 @@ export function renderSidebar(routes) {
   const nav = document.createElement('nav');
   nav.className = 'sidebar-content';
 
-  const ul = document.createElement('ul');
-  ul.className = 'sidebar-list';
-
-  routes.forEach((route) => {
-    const li = document.createElement('li');
-    li.className = 'sidebar-item';
-
-    const a = document.createElement('a');
-    a.href = route.path;
-    a.textContent = route.title;
-    a.className = 'sidebar-link';
-
-    // ✅ Activar si es la ruta actual
-    if (route.path === currentPath) {
-      a.classList.add('active');
-    }
-
-    a.addEventListener('click', async (e) => {
-      e.preventDefault();
-
-      await handleRouteChange(route);
-
-      // Guardar la ruta activa
-      store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
-      localStorage.setItem('currentPath', route.path);
-
-      // Re-renderizar para aplicar el "active"
-      renderSidebar(routes);
-
-      if (window.innerWidth <= 768) {
-        toggleSidebar(); // Esto cierra el sidebar
-      }
-    });
-
-    li.appendChild(a);
-    ul.appendChild(li);
-  });
-
-  nav.appendChild(ul);
-
   const footer = document.createElement('div');
   footer.className = 'sidebar-footer';
   footer.textContent = '© 2025 Tu App';
 
+  const menuTree = createDynamicTreeMenu(routes, {
+    keyField: 'path',
+    labelField: 'title',
+    childrenField: 'subroutes',
+    currentValue: currentPath,
+    baseClass: 'sidebar',
+    showArrows: true,
+    onItemAction: async (route) => {
+      await handleRouteChange(route);
+      store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
+      localStorage.setItem('currentPath', route.path);
+      renderSidebar(routes); // Re-render
+      if (window.innerWidth <= 768) toggleSidebar();
+    }
+  });
+
+  nav.appendChild(menuTree);
   sidebar.appendChild(toolbar);
   sidebar.appendChild(nav);
   sidebar.appendChild(footer);

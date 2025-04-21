@@ -1,7 +1,7 @@
 import { loadContent } from '../../../utils/configUtils.js';
-import { filterRoutesByRoles } from '../../../utils/filter.js';
 import { toggleSidebar } from './utils/index.js';
-
+import {createDynamicTreeMenu}from '../../dynamic/treeMenu.js'
+import { store } from '../../../store/index.js';
 let lastRenderedRoutes = [];
 
 export function subscribeNavbar(store) {
@@ -23,8 +23,9 @@ export function subscribeNavbar(store) {
   return unsubscribe; // por si necesitas desmontar luego
 }
 
+
+
 export function renderNavbar(routes) {
-  console.log(routes);
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
 
@@ -39,28 +40,22 @@ export function renderNavbar(routes) {
   menuBtn.addEventListener('click', toggleSidebar);
   leftContainer.appendChild(menuBtn);
 
-  const ul = document.createElement('ul');
-  ul.className = 'navbar-list';
+  const currentRoute =
+    store.getState().router?.currentRoute || localStorage.getItem('currentRoute');
 
-  routes.forEach((route) => {
-    const li = document.createElement('li');
-    li.className = 'navbar-item';
-
-    const a = document.createElement('a');
-    a.href = route.path;
-    a.textContent = route.title;
-    a.className = 'navbar-link';
-
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
+  const menuTree = createDynamicTreeMenu(routes, {
+    keyField: 'path',
+    labelField: 'title',
+    childrenField: 'subroutes',
+    currentValue: currentRoute,
+    baseClass: 'navbar',
+  
+    onItemAction: (route) => {
       loadContent(route);
       if (window.innerWidth <= 768) toggleSidebar();
-    });
-
-    li.appendChild(a);
-    ul.appendChild(li);
+    }
   });
 
   navbar.appendChild(leftContainer);
-  navbar.appendChild(ul);
+  navbar.appendChild(menuTree);
 }

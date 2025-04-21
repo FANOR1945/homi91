@@ -12,6 +12,7 @@
 @import './components/custom/customCard.css';
 @import './components/common/chekbox.css';
 @import './components/common/panel.css';
+@import './components/custom/menuWraper.css';
 html,
 body {
   height: 100%;

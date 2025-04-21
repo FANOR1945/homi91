@@ -6,6 +6,7 @@ import { loadRoutes, loadContent } from '../utils/configUtils.js';
 import { renderNavbar } from '../components/common/navigate/index.js';
 import { renderSidebar } from '../components/common/navigate/sidebar.js';
 import { apiFetch } from './apiFetch.js';
+import { filterByBooleanFlag, filterByKeys } from '../utils/filter.js';
 
 /**
  * 🔁 Función común para renderizar la UI según rutas filtradas y ruta inicial
@@ -59,15 +60,11 @@ export const asyncAuth = async (values) => {
 
       // // Cargar y filtrar rutas
       const allRoutes = await loadRoutes();
-      const allowedPaths = ['/configuration', '/users'];
-
-      const filteredRoutes = allRoutes.filter(
-        (route) => route.private === true && allowedPaths.includes(route.path)
-      );
+      const allowedPaths = ['/configuration'];
+      const filteredRoutes =  filterByKeys(allRoutes, allowedPaths,'path');
+   
       // Filtrar rutas para el Sidebar (excluir las rutas '/configuration' y '/users')
-      const sidebarRoutes = allRoutes.filter(
-        (route) => !['/configuration', '/users'].includes(route.path)
-      );
+      const sidebarRoutes = filterByKeys(allRoutes, allowedPaths,'path',true);
       // Renderizar UI con rutas filtradas
       await renderAuthorizedUI(filteredRoutes, sidebarRoutes);
       const initialRoute =
@@ -106,8 +103,8 @@ export async function logoutFromAPI() {
 
       // Cargar solo rutas públicas (sin roles)
       const allRoutes = await loadRoutes();
-      const publicRoutes = allRoutes.filter((route) => !route.roles);
-
+ 
+    const publicRoutes =   filterByBooleanFlag(allRoutes,'private')
       // Renderizar UI pública
       await renderAuthorizedUI(publicRoutes, publicRoutes, '/login');
 
