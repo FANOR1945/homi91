@@ -31,8 +31,9 @@ export async function handleRouteChange (route) {
     const { typeEndpoint } = store.getState().pageData
     const endpoint =
       typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1)
-    console.log('enpoint al presionar', typeEndpoint)
+    console.log('enpoint al presionar', endpoint)
 
+    await loadItemsFromAPI(endpoint)
     await renderItems(true)
   } catch (err) {
     console.warn('⚠️ No se encontró typeEndpoint después de esperar.')

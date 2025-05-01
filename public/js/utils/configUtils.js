@@ -1,7 +1,9 @@
 import { apiFetch } from '../api/apiFetch.js'
+import { controllers } from '../controllers/index.js'
+import { initializeEndpointData } from '../initActions.js'
 
 import { store } from '../store/index.js'
-import { controllers } from '../controllers/index.js'
+
 import { executeScripts } from './storageUtils.js'
 
 export async function loadRoutes () {
@@ -15,6 +17,7 @@ export async function loadRoutes () {
         payload: data.routes // Guardamos las rutas en el store
       })
     }
+    initializeEndpointData()
 
     return data.routes || []
   } catch (err) {
@@ -54,10 +57,14 @@ export async function loadContent (route, addToHistory = true) {
 
     // Título dinámico
     document.title = doc.querySelector('title')?.innerText || route.path
-    // executeScripts(doc)
 
     if (addToHistory) {
       history.pushState({ url: route.path }, '', route.path)
+    }
+    initializeEndpointData()
+    // Ejecut  initializeEndpointData()ar controlador si existe
+    if (controllers[route.path]) {
+      controllers[route.path]()
     }
 
     // Scroll a hash si hay
@@ -68,9 +75,6 @@ export async function loadContent (route, addToHistory = true) {
     }
 
     // // Ejecutar controlador si existe
-    if (controllers[route.path]) {
-      controllers[route.path]()
-    }
   } catch (error) {
     contentContainer.innerHTML = `<p>Error al cargar <strong>${route.title}</strong>.</p>`
     console.error('Error al cargar contenido:', error)

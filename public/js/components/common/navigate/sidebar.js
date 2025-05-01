@@ -3,6 +3,7 @@ import { handleRouteChange } from './utils/handleRouteChange.js'
 
 import { toggleSidebar } from './utils/index.js'
 import { createDynamicTreeMenu } from '../../dynamic/treeMenu.js'
+import { loadContent } from '../../../utils/configUtils.js'
 
 export function renderSidebar (routes) {
   const sidebar = document.getElementById('sidebar')
@@ -33,7 +34,7 @@ export function renderSidebar (routes) {
     baseClass: 'sidebar',
     showArrows: true,
     onItemAction: async route => {
-      await handleRouteChange(route)
+      await loadContent(route)
       store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path })
       localStorage.setItem('currentPath', route.path)
       renderSidebar(routes) // Re-render

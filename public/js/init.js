@@ -5,13 +5,14 @@ import { handleRouteChange } from './components/common/navigate/utils/handleRout
 
 import { renderTreeViewer, safeUpdateTreeViewer } from './redux/treeViewer.js'
 import { createDebugUI, debugLog } from './debug.js'
-import { setupIndexPage } from './controllers/index.js'
+import { initializeEndpointData } from './initActions.js'
 
 export async function init () {
   createDebugUI()
-  setupIndexPage()
+
   try {
     await loadRoutes()
+
     debugLog('✅ Rutas cargadas correctamente', 'info')
 
     const { routes } = store.getState().router
@@ -19,11 +20,12 @@ export async function init () {
     const currentPath =
       routes.find(route => route.path === savedPath) || routes[0]
 
-    debugLog(`📍 Ruta actual: ${JSON.stringify(currentPath)}`, 'log')
+    debugLog(`📍 Rutaasdsadasd actual: ${JSON.stringify(currentPath)}`, 'log')
 
     if (currentPath) {
       store.dispatch({ type: 'SET_CURRENT_PATH', payload: currentPath.path })
-      await handleRouteChange(currentPath)
+      await loadContent(currentPath)
+
       debugLog(`🔁 Cambio de ruta manejado: ${currentPath.path}`, 'info')
     } else {
       debugLog('⚠️ Ruta guardada no encontrada en las rutas.', 'warn')

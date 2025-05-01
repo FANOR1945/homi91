@@ -1,9 +1,11 @@
+{% extends "index.njk" %} {% block content %}
 
+<!-- Inyectar el tipo de endpoint como un valor global -->
 
-{% extends "index.njk" %}{% block content %}{% set actionData = {
-       "pageNjk": "user",
-  "typeEndpoint": "user",
-  
-  "apiSubItem":"roles"
-} %}  {%include
-"pages/layout.njk" %} {% endblock %}
+{% set actionData = {
+  typeEndpoint: 'User',
+  apiSubItem: 'roles',
+  pageNjk: ''
+} %}
+ {% include
+"pages/privatePages/index.njk" %}{% endblock %}

@@ -2,5 +2,10 @@
 
 <!-- Inyectar el tipo de endpoint como un valor global -->
 
-{%set typeEndpoint = 'Account'%} {% include
-"pages/privatePages/index.njk" %} {% endblock %}
+{% set actionData = {
+  typeEndpoint: 'Account',
+  apiSubItem: '',
+  pageNjk: ''
+} %}
+ {% include
+"pages/privatePages/index.njk" %}{% endblock %}
