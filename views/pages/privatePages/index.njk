@@ -1,14 +1,16 @@
 <div id="data-container"></div>
 
-<script type="module">
-  import { store } from '/js/store/index.js';
+<script type="module" nonce="{{ nonce }}">
+ 
   import {
     setTypeEndpoint,
     setApiSubItem,
   } from '/js/actions/dispatchActions.js';
+
   // Asegurarse de que el DOM esté cargado antes de ejecutar el código
   const apiEndpoint = '{{ typeEndpoint|lower }}';
   const subItem = '{{ apiSubItem|lower }}';
   setTypeEndpoint(apiEndpoint);
   setApiSubItem(subItem);
+ 
 </script>

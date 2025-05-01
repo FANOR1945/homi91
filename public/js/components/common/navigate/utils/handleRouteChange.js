@@ -1,22 +1,40 @@
-import { loadItemsFromAPI } from '../../../../api/itemsApi.js';
-import { store } from '../../../../store/index.js';
-import { loadContent } from '../../../../utils/configUtils.js';
+import { loadItemsFromAPI } from '../../../../api/itemsApi.js'
+import { renderItems } from '../../../../renders/renderItems.js'
+import { store } from '../../../../store/index.js'
+import { loadContent } from '../../../../utils/configUtils.js'
 
-export async function handleRouteChange(route) {
-  await loadContent(route);
+function waitUntil (predicate, timeout = 3000) {
+  return new Promise((resolve, reject) => {
+    const interval = 50
+    let waited = 0
 
-  // Esperar un momento para que los scripts despachen SET_TYPE_ENDPOINT
-  await new Promise((resolve) => setTimeout(resolve, 100));
+    const check = () => {
+      if (predicate()) return resolve()
+      waited += interval
+      if (waited >= timeout) reject(new Error('Timeout waiting for condition'))
+      else setTimeout(check, interval)
+    }
 
-  const { typeEndpoint } = store.getState().pageData;
+    check()
+  })
+}
+export async function handleRouteChange (route) {
+  console.log('ruta actual después de presionar clic', route.path)
+  store.dispatch({ type: 'RESET_PAGE_DATA' })
 
-  if (typeEndpoint) {
+  await loadContent(route)
+
+  try {
+    // Esperar hasta que pageData.typeEndpoint esté disponible
+    await waitUntil(() => store.getState().pageData?.typeEndpoint)
+
+    const { typeEndpoint } = store.getState().pageData
     const endpoint =
-      typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1);
-    await loadItemsFromAPI(endpoint);
-  } else {
-    console.warn(
-      '⚠️ typeEndpoint no está disponible aún después de cargar el contenido.'
-    );
+      typeEndpoint.charAt(0).toUpperCase() + typeEndpoint.slice(1)
+    console.log('enpoint al presionar', typeEndpoint)
+
+    await renderItems(true)
+  } catch (err) {
+    console.warn('⚠️ No se encontró typeEndpoint después de esperar.')
   }
 }

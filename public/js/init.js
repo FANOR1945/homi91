@@ -1,50 +1,43 @@
+import { loadContent, loadRoutes } from './utils/configUtils.js'
+import { store } from './store/index.js'
 
-import { renderSidebar } from './components/common/navigate/sidebar.js';
-import { loadContent, loadRoutes } from './utils/configUtils.js';
-import { store } from './store/index.js';
+import { handleRouteChange } from './components/common/navigate/utils/handleRouteChange.js'
 
-import { renderItems } from './renders/renderItems.js';
-import { handleRouteChange } from './components/common/navigate/utils/handleRouteChange.js';
-import { renderTreeViewer } from './redux/treeViewer.js';
-import { setupFooter } from './components/common/footer.js';
+import { renderTreeViewer, safeUpdateTreeViewer } from './redux/treeViewer.js'
+import { createDebugUI, debugLog } from './debug.js'
+import { setupIndexPage } from './controllers/index.js'
 
-let unsubscribe;
-
-export async function init() {
+export async function init () {
+  createDebugUI()
+  setupIndexPage()
   try {
-    const routes = await loadRoutes();
+    await loadRoutes()
+    debugLog('✅ Rutas cargadas correctamente', 'info')
 
-    if (!routes || routes.length === 0) {
-      console.error('❌ No se encontraron rutas.');
-      return;
+    const { routes } = store.getState().router
+    const savedPath = window.location.pathname
+    const currentPath =
+      routes.find(route => route.path === savedPath) || routes[0]
+
+    debugLog(`📍 Ruta actual: ${JSON.stringify(currentPath)}`, 'log')
+
+    if (currentPath) {
+      store.dispatch({ type: 'SET_CURRENT_PATH', payload: currentPath.path })
+      await handleRouteChange(currentPath)
+      debugLog(`🔁 Cambio de ruta manejado: ${currentPath.path}`, 'info')
+    } else {
+      debugLog('⚠️ Ruta guardada no encontrada en las rutas.', 'warn')
     }
-  
-    store.dispatch({ type: 'SET_ROUTES', payload: routes });
-    //
 
-    renderSidebar(routes);
-    setupFooter();
+    renderTreeViewer(store.getState())
+    debugLog('🌲 TreeViewer renderizado con estado inicial', 'info')
 
-    const currentPath = window.location.pathname;
-
-    // Buscar esa ruta en las definidas
-    const route = routes.find((r) => r.path === currentPath) || routes[0];
-
-    store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
-    localStorage.setItem('currentPath', route.path);
-    await handleRouteChange(route);
-    renderTreeViewer(store.getState());
-
-    // await loadContent(route, false);
-    if (unsubscribe) unsubscribe();
-
-    unsubscribe = store.subscribe(() => {
-      const state = store.getState();
-      document.querySelector('.tree-viewer')?.remove();
-      renderTreeViewer(state);
-      renderItems(true);
-    });
+    store.subscribe(() => {
+      const state = store.getState()
+      safeUpdateTreeViewer(state)
+    })
   } catch (err) {
-    console.error('❌ Error en init():', err);
+    debugLog(`❌ Error en init(): ${err.message}`, 'error')
+    console.error('❌ Error en init():', err)
   }
 }

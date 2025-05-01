@@ -1,4 +1,6 @@
-{% extends "index.njk" %} {% block content %}
-<!-- Contenedor general para envolver todos los contenedores -->
-<h1 style="color: aliceblue">Sobre Nostros</h1>
-{% endblock %}
+{% extends "index.njk" %}{% block content %}{% set actionData = {
+  "pageNjk": "clinic",
+  "title": "Página Clínica",
+  "user": { "name": "Juan", "role": "admin" }
+} %}  {%include
+"pages/layout.njk" %} {% endblock %}

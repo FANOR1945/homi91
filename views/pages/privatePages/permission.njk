@@ -1,6 +1,9 @@
 {% extends "index.njk" %} {% block content %}
 
-<!-- Inyectar el tipo de endpoint como un valor global -->
-
-{%set typeEndpoint = 'Permission'%} {%
+{% set actionData = {
+       "pageNjk": "permission",
+  "typeEndpoint": "permissions",
+  
+  "apiSubItem":""
+} %}{%
 include "pages/privatePages/index.njk" %} {% endblock %}

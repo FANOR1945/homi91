@@ -1,82 +1,80 @@
-import { apiFetch } from '../api/apiFetch.js';
-import { hideSpinner, showSpinner } from '../components/common/spinner.js';
-import { store } from '../store/index.js';
-import { executeScripts } from './storageUtils.js';
+import { apiFetch } from '../api/apiFetch.js'
 
-export async function loadRoutes() {
+import { store } from '../store/index.js'
+import { controllers } from '../controllers/index.js'
+import { executeScripts } from './storageUtils.js'
+
+export async function loadRoutes () {
   try {
-    const data = await apiFetch('/api/routes');
-    console.log(data.routes);
-    return data.routes || [];
+    const data = await apiFetch('/api/routes')
+
+    // ✅ Solo actualiza el store si hay datos
+    if (data.routes && data.routes.length > 0) {
+      store.dispatch({
+        type: 'SET_ROUTES',
+        payload: data.routes // Guardamos las rutas en el store
+      })
+    }
+
+    return data.routes || []
   } catch (err) {
-    console.error('❌ Error al cargar rutas:', err);
-    return [];
+    console.error('❌ Error al cargar rutas:', err)
+    return []
   }
 }
 
-export async function loadContent(route, addToHistory = true) {
-  const contentContainer = document.getElementById('content');
-  // Ocultar el contenido y deshabilitar interacciones
-  contentContainer.style.opacity = '0';
-  contentContainer.style.pointerEvents = 'none';
-  // Mostrar el spinner
+export async function loadContent (route, addToHistory = true) {
+  console.log('🔗 Cargando contenido desde:', route.path) // 👈 Añadido
 
-  store.dispatch({ type: 'SHOW_SPINNER' });
-  // 🔁 Actualiza store y localStorage
+  const contentContainer = document.getElementById('content')
+  store.dispatch({ type: 'SHOW_SPINNER' })
+
   store.dispatch({
     type: 'SET_CURRENT_PATH',
-    payload: route.path,
-  });
-  localStorage.setItem('currentPath', route.path);
+    payload: route.path
+  })
+  localStorage.setItem('currentPath', route.path)
+
   try {
-    // Obtener el HTML como texto
-    const response = await fetch(route.path);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    const response = await fetch(route.path)
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
 
-    const text = await response.text();
+    const text = await response.text()
+    const parser = new DOMParser()
+    const doc = parser.parseFromString(text, 'text/html')
+    const newContent = doc.querySelector('#content')
+    if (!newContent) throw new Error('❌ No se encontró #content')
 
-    // Crear un contenedor temporal para parsear el HTML
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = text;
-    // 📄 Extraer y reemplazar el contenido
-    const newContent = tempDiv.querySelector('#content');
-    if (newContent) {
-      contentContainer.innerHTML = newContent.innerHTML;
-    } else {
-      throw new Error('❌ No se encontró #content en el HTML cargado.');
-    }
+    contentContainer.innerHTML = newContent.innerHTML
 
-    // 📝 Cambiar el título
-    const titleTag = tempDiv.querySelector('title');
-    document.title = titleTag ? titleTag.innerText : route.title;
+    // Animación
+    contentContainer.classList.remove('zoom-in-back')
+    void contentContainer.offsetWidth
+    contentContainer.classList.add('zoom-in-back')
 
-    // 🚀 Ejecutar scripts del contenido nuevo
-    executeScripts(tempDiv);
+    // Título dinámico
+    document.title = doc.querySelector('title')?.innerText || route.path
+    // executeScripts(doc)
 
-    // 🧭 Agregar a historial si se indica
     if (addToHistory) {
-      history.pushState({ url: route.path }, '', route.path);
+      history.pushState({ url: route.path }, '', route.path)
+    }
+
+    // Scroll a hash si hay
+    const hashIndex = route.path.indexOf('#')
+    if (hashIndex !== -1) {
+      const hash = route.path.substring(hashIndex)
+      scrollToHash(hash)
+    }
+
+    // // Ejecutar controlador si existe
+    if (controllers[route.path]) {
+      controllers[route.path]()
     }
   } catch (error) {
-    contentContainer.innerHTML = `<p>Error al cargar el contenido de ${route.title}</p>`;
-    console.error('Error al cargar contenido:', error);
+    contentContainer.innerHTML = `<p>Error al cargar <strong>${route.title}</strong>.</p>`
+    console.error('Error al cargar contenido:', error)
   } finally {
-    // Ocultar el spinner después de un segundo
-    setTimeout(() => {
-      contentContainer.style.transition = 'opacity 0.5s ease';
-      store.dispatch({ type: 'HIDE_SPINNER' });
-    }, 1000);
-
-    // Mostrar el contenido después de 1.5 segundos
-    setTimeout(() => {
-      contentContainer.style.opacity = '1';
-      contentContainer.style.pointerEvents = 'auto';
-    }, 1500);
+    setTimeout(() => store.dispatch({ type: 'HIDE_SPINNER' }), 1000)
   }
-}
-async function fetchHtml(path) {
-  const response = await fetch(path);
-  return response.text();
 }

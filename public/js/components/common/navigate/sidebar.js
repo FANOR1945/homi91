@@ -1,30 +1,29 @@
-import { store } from '../../../store/index.js';
-import { handleRouteChange } from './utils/handleRouteChange.js';
+import { store } from '../../../store/index.js'
+import { handleRouteChange } from './utils/handleRouteChange.js'
 
-import { toggleSidebar } from './utils/index.js';
-import {createDynamicTreeMenu}from '../../dynamic/treeMenu.js'
+import { toggleSidebar } from './utils/index.js'
+import { createDynamicTreeMenu } from '../../dynamic/treeMenu.js'
 
+export function renderSidebar (routes) {
+  const sidebar = document.getElementById('sidebar')
+  if (!sidebar) return
 
-export function renderSidebar(routes) {
-  const sidebar = document.getElementById('sidebar');
-  if (!sidebar) return;
-
-  sidebar.innerHTML = '';
+  sidebar.innerHTML = ''
 
   const { currentPath } =
-    store.getState().router || localStorage.getItem('currentPath');
+    store.getState().router || localStorage.getItem('currentPath')
 
   // 🔹 Toolbar
-  const toolbar = document.createElement('div');
-  toolbar.className = 'sidebar-toolbar';
-  toolbar.textContent = 'Menú';
+  const toolbar = document.createElement('div')
+  toolbar.className = 'sidebar-toolbar'
+  toolbar.textContent = 'Menú'
 
-  const nav = document.createElement('nav');
-  nav.className = 'sidebar-content';
+  const nav = document.createElement('nav')
+  nav.className = 'sidebar-content'
 
-  const footer = document.createElement('div');
-  footer.className = 'sidebar-footer';
-  footer.textContent = '© 2025 Tu App';
+  const footer = document.createElement('div')
+  footer.className = 'sidebar-footer'
+  footer.textContent = '© 2025 Tu App'
 
   const menuTree = createDynamicTreeMenu(routes, {
     keyField: 'path',
@@ -33,17 +32,17 @@ export function renderSidebar(routes) {
     currentValue: currentPath,
     baseClass: 'sidebar',
     showArrows: true,
-    onItemAction: async (route) => {
-      await handleRouteChange(route);
-      store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path });
-      localStorage.setItem('currentPath', route.path);
-      renderSidebar(routes); // Re-render
-      if (window.innerWidth <= 768) toggleSidebar();
+    onItemAction: async route => {
+      await handleRouteChange(route)
+      store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path })
+      localStorage.setItem('currentPath', route.path)
+      renderSidebar(routes) // Re-render
+      if (window.innerWidth <= 768) toggleSidebar()
     }
-  });
+  })
 
-  nav.appendChild(menuTree);
-  sidebar.appendChild(toolbar);
-  sidebar.appendChild(nav);
-  sidebar.appendChild(footer);
+  nav.appendChild(menuTree)
+  sidebar.appendChild(toolbar)
+  sidebar.appendChild(nav)
+  sidebar.appendChild(footer)
 }
