@@ -32,7 +32,8 @@ export function setupLoginPage () {
     console.error('Error al parsear data-action:', err, rawData)
   }
 }
-function renderLogin (container) {
+
+export function renderLogin (container) {
   container.innerHTML = '' // Limpiar el contenedor
 
   const errorMessage = document.createElement('p')

@@ -30,7 +30,7 @@ export function renderNavbar (routes) {
     baseClass: 'navbar',
 
     onItemAction: async route => {
-      await loadContent(route)
+      await handleRouteChange(route)
       store.dispatch({ type: 'SET_CURRENT_PATH', payload: route.path })
       localStorage.setItem('currentPath', route.path)
 

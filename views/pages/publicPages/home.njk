@@ -1,10 +1,10 @@
-{% extends "index.njk" %} {% block content %}
+{# {% extends "index.njk" %} {% block content %}
 <!-- Contenedor general para envolver todos los contenedores -->
 <h1>{{ pageTitle }}</h1>
 
 <!-- Contenedor principal donde se insertarán los contenedores -->
 <div id="mainContainer"></div>
-<button id="my-Button">Inicar session</button>
+
 <script type="module" nonce="{{ nonce }}">
   // Importar la función JavaScript de crear contenedor
   import { createContainer } from '/js/components/common/container.js';
@@ -85,4 +85,13 @@
   });
 </script>
 
-{% endblock %}
+{% endblock %} #}
+
+
+
+ {% extends "index.njk" %}{% block content %}{% set actionData = {
+  "pageNjk": "home",
+  "title": "Bienvenido",
+  "user": { "name": "Juan", "role": "admin" }
+} %}  {%include
+"pages/layout.njk" %} {% endblock %} 

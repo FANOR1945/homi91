@@ -26,7 +26,7 @@ export function setupHomePage () {
 }
 
 // Función principal que renderiza todas las secciones de la clínica
-function renderClinicSections (container) {
+export function renderHome (container) {
   renderServices(container)
   renderSpecialties(container)
   renderStudies(container)

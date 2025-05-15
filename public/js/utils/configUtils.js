@@ -1,10 +1,9 @@
 import { apiFetch } from '../api/apiFetch.js'
-import { controllers } from '../controllers/index.js'
+// import { controllers } from '../controllers/index.js'
+import { setupPage } from '../controllers/pageSetup.js'
 import { initializeEndpointData } from '../initActions.js'
 
 import { store } from '../store/index.js'
-
-import { executeScripts } from './storageUtils.js'
 
 export async function loadRoutes () {
   try {
@@ -62,10 +61,12 @@ export async function loadContent (route, addToHistory = true) {
       history.pushState({ url: route.path }, '', route.path)
     }
     initializeEndpointData()
-    // Ejecut  initializeEndpointData()ar controlador si existe
-    if (controllers[route.path]) {
-      controllers[route.path]()
-    }
+    // // Ejecut  initializeEndpointData()ar controlador si existe
+    // if (controllers[route.path]) {
+    //   controllers[route.path]()
+    // }
+
+    setupPage()
 
     // Scroll a hash si hay
     const hashIndex = route.path.indexOf('#')

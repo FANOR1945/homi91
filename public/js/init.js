@@ -24,7 +24,7 @@ export async function init () {
 
     if (currentPath) {
       store.dispatch({ type: 'SET_CURRENT_PATH', payload: currentPath.path })
-      await loadContent(currentPath)
+      await handleRouteChange(currentPath)
 
       debugLog(`🔁 Cambio de ruta manejado: ${currentPath.path}`, 'info')
     } else {

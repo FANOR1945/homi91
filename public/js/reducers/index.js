@@ -1,9 +1,7 @@
 import authReducer from './authReducer.js';
 import { combineReducers } from './combineReducer.js'; // Importamos el combineReducers personalizado
-import drawerReducer from './drawerReducer.js';
 import itemsReducer from './itemReducer.js'; // Importamos el itemsReducer
 import routerReducer from './routerReducer.js';
-import { sidebarReducer } from './sidebarReducer.js';
 import uiReducer from './uiReducer.js';
 
 // Crear el rootReducer combinando el itemsReducer
