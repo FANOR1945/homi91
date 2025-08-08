@@ -5,7 +5,6 @@ import { renderTable } from './components/renderTable.js'
 import { renderCards } from './components/renderCards.js'
 import { createButtonGroup } from '../components/common/buttonGroup.js'
 import { debugLog } from '../debug.js'
-import { initializeEndpointData } from '../initActions.js'
 
 export function renderItems (isTableView, isSelecting = false) {
   const { items } = store.getState().pageData || localStorage.getItem('items')

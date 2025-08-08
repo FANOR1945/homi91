@@ -1,6 +1,6 @@
 // websocket.js
 const WebSocket = require('ws');
-const chokidar = require('chokidar');
+const chokidar = require('./node_modules/chokidar');
 
 // Función para inicializar WebSocket
 function setupWebSocket(server) {

@@ -2,9 +2,8 @@ import { loginFailure, loginSuccess } from '../actions/authActions.js'
 import { logoutDispatch } from '../actions/dispatchActions.js'
 import { store } from '../store/index.js'
 
-import { loadRoutes, loadContent } from '../utils/configUtils.js'
-import { renderNavbar } from '../components/common/navigate/index.js'
-import { renderSidebar } from '../components/common/navigate/sidebar.js'
+import { loadRoutes } from '../utils/configUtils.js'
+
 import { apiFetch } from './apiFetch.js'
 import { subscribeMenu } from '../renders/menuRenderer.js'
 import { handleRouteChange } from '../components/common/navigate/utils/handleRouteChange.js'
