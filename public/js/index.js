@@ -12,21 +12,11 @@ import { store } from './store/index.js'
 import { renderTreeViewer } from './redux/treeViewer.js'
 import { subscribeMenu } from './renders/menuRenderer.js'
 
-export function initializeElementsOnLoad () {
+export function initializeElementsOnLoad() {
   init()
   subscribeMenu()
 
   setupFooter()
 
-  // setupWebSocket();
-
-  // renderClockWidget();
-  // createFloatingPhone('https://tu-url');
-
-  // createSidebarToggleButton();
 }
-
-// window.addEventListener('resize', () => {
-//   adjustContent();
-// });
 document.addEventListener('DOMContentLoaded', initializeElementsOnLoad)

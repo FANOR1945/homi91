@@ -1,10 +1,9 @@
-const Account = require('../models/accountModel'); // Modelo Account
-const User = require('../models/userModel'); // Modelo User
+const Account = require('../models/accountModel');
+const User = require('../models/userModel');
 const { generateToken } = require('../utils/authUtils');
-const bcrypt = require('bcryptjs'); // Para el hashing de contraseñas
+const bcrypt = require('bcryptjs');
 
 const authController = {
-  // Método para mostrar la página de login
   showLogin: (req, res) => {
     res.render('login.njk', { title: 'Login' });
   },
@@ -19,16 +18,12 @@ const authController = {
       const user = account.user;
       await user.populate('roles');
 
-      const isPasswordValid = await bcrypt.compare(
-        password,
-        account.contraseña
-      );
+      const isPasswordValid = await bcrypt.compare(password, account.contraseña);
       if (!isPasswordValid)
         return res.status(401).json({ error: 'Contraseña incorrecta' });
 
-      const roleAliases = user.roles.map((role) => role.alias);
+      const roleAliases = user.roles.map(role => role.alias);
 
-      // Guardar en la sesión
       req.session.isAuthenticated = true;
       req.session.user = {
         id: user._id,
@@ -47,20 +42,15 @@ const authController = {
     }
   },
 
-  // Método para registrar un nuevo usuario
   register: async (req, res) => {
     const { name, email, password } = req.body;
 
     try {
-      // Verificar si el usuario ya existe
       const existingUser = await User.findOne({ email });
       if (existingUser) {
-        return res
-          .status(400)
-          .json({ error: 'El correo electrónico ya está en uso' });
+        return res.status(400).json({ error: 'El correo electrónico ya está en uso' });
       }
 
-      // Crear un nuevo usuario
       const hashedPassword = await bcrypt.hash(password, 10);
       const newUser = new User({ name, email, password: hashedPassword });
 
@@ -69,12 +59,11 @@ const authController = {
 
       req.session.user = { id: newUser._id, email: newUser.email };
 
-      // Almacenar el token en la cookie
       res.cookie('jwt', token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 1000 * 60 * 60, // 1 hora
+        maxAge: 1000 * 60 * 60,
       });
 
       return res.json({
@@ -89,18 +78,15 @@ const authController = {
   },
 
   logout: (req, res) => {
-    req.session.destroy((err) => {
+    req.session.destroy(err => {
       if (err) {
         console.error('Error al cerrar sesión:', err);
-        return res
-          .status(500)
-          .json({ success: false, error: 'Error al cerrar sesión' });
+        return res.status(500).json({ success: false, error: 'Error al cerrar sesión' });
       }
 
-      // Borrar la cookie de sesión
       res.clearCookie('connect.sid', {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production', // Para producción, si usas HTTPS
+        secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
       });
 
@@ -109,6 +95,17 @@ const authController = {
         message: 'Sesión cerrada exitosamente',
       });
     });
+  },
+
+  // Nueva ruta para validar sesión
+  checkSession: (req, res) => {
+    if (req.session && req.session.isAuthenticated) {
+      return res.json({
+        isAuthenticated: true,
+        user: req.session.user,
+      });
+    }
+    return res.status(401).json({ isAuthenticated: false });
   },
 };
 

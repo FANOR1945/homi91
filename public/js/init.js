@@ -1,11 +1,11 @@
-import { loadContent, loadRoutes } from './utils/configUtils.js'
+import { loadRoutes } from './utils/configUtils.js'
 import { store } from './store/index.js'
 
 import { handleRouteChange } from './components/common/navigate/utils/handleRouteChange.js'
 
 import { renderTreeViewer, safeUpdateTreeViewer } from './redux/treeViewer.js'
 import { createDebugUI, debugLog } from './debug.js'
-import { initializeEndpointData } from './initActions.js'
+
 
 export async function init () {
   createDebugUI()

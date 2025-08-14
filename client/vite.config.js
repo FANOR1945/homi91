@@ -3,7 +3,12 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  server: {
-    allowedHosts: ['5173-fanor26-nodejsnunjucks-f6hfbuujq5j.ws-us120.gitpod.io']
-  }
+ server: {
+    host: true, // Esto permite acceder desde IPs y dominios externos
+    port: 5174,
+    allowedHosts: [
+      '5174-fanor1945-homi91-fkilef20nhp.ws-us121.gitpod.io',
+      '5174.homidominio.ddns.net'
+    ],
+  },
 })

@@ -25,8 +25,8 @@ const configureRoutes = (routes) => {
     }
 
     // Si la ruta tiene subrutas, configurarlas también de forma recursiva
-    if (route.subroutes) {
-      configureRoutes(route.subroutes);
+    if (route.children) {
+      configureRoutes(route.children);
     }
   });
 };

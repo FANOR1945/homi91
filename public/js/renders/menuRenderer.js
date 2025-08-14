@@ -22,8 +22,8 @@ export function renderNavbar (routes) {
 
   const menuTree = createDynamicTreeMenu(routes, {
     keyField: 'path',
-    labelField: 'title',
-    childrenField: 'subroutes',
+    labelField: 'label',
+    childrenField: 'children',
     currentValue: currentPath,
     baseClass: 'navbar',
     onItemAction: route => {
@@ -58,8 +58,8 @@ export function renderSidebar (routes) {
 
   const menuTree = createDynamicTreeMenu(routes, {
     keyField: 'path',
-    labelField: 'title',
-    childrenField: 'subroutes',
+    labelField: 'label',
+    childrenField: 'children',
     currentValue: currentPath,
     baseClass: 'sidebar',
     showArrows: true,

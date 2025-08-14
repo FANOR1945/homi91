@@ -2,31 +2,36 @@
   "routes": [
     {
       "path": "/home",
-      "title": "Inicio",
+      "label": "Inicio",
+        "icon": "home",
       "view": "pages/publicPages/home.njk",
       "private": false,
-      "subroutes": [
+      "children": [
         {
           "path": "/specialites",
-          "title": "Especialidades",
+          "label": "Especialidades",
+            "icon": "stethoscope",
           "view": "pages/specialty.njk",
           "private": false
         },
         {
           "path": "/services",
-          "title": "Servicios",
+          "label": "Servicios",
+            "icon": "card-sim",
           "view": "pages/service.njk",
           "private": false
         },
         {
           "path": "/practices",
-          "title": "Prácticas",
+          "label": "Prácticas",
+                    "icon": "clipboard",
           "view": "pages/practives.njk",
           "private": false
         },
         {
           "path": "/doctors",
-          "title": "Médicos",
+          "label": "Médicos",
+                "icon": "user-check",
           "view": "pages/doctors.njk",
           "private": false
         }
@@ -34,31 +39,37 @@
     },
     {
       "path": "/about",
-      "title": "Sobre Nosotros",
+      "label": "Sobre Nosotros",
+       "icon": "info",
       "view": "pages/publicPages/about.njk",
       "private": false
     },
     {
       "path": "/contact",
-      "title": "Contacato",
+      "label": "Contacto",
+      
+   "icon": "contact",
       "view": "pages/publicPages/contact.njk",
       "private": false
     },
     {
       "path": "/login",
-      "title": "Iniciar Sesion",
+      "label": "Iniciar Sesion",
+            "icon": "log-in",
       "view": "pages/publicPages/login.njk",
       "private": false
     },
     {
       "path": "/register",
-      "title": "Registrarse",
+      "label": "Registrarse",
+       "icon": "user-plus",
       "view": "pages/publicPages/register.njk",
       "private": false
     },
     {
       "path": "/dashboard",
-      "title": "Dashboard",
+      "label": "Dashboard",
+       "icon": "user-plus",
       "view": "pages/privatePages/dashboard.njk",
       "private": true,
       "roleAlias": [
@@ -70,37 +81,41 @@
     },
     {
       "path": "/configuration",
-      "title": "Configuración",
+      "label": "Configuración",
+               "icon": "log-in",
       "view": "pages/privatePages/config.njk",
       "private": true,
       "roleAlias": [
         "administrador",
         "doctor"
       ],
-      "subroutes": [
+      "children": [
         {
           "path": "/config/profile",
-          "title": "Perfil",
+          "label": "Perfil",
+                   "icon": "log-in",
           "view": "pages/privatePages/profile.njk",
           "private": true,
           "roleAlias": [
             "administrador",
             "doctor"
           ],
-          "subroutes": [
+          "children": [
             {
               "path": "/config/profile/upload",
-              "title": "Análisis General",
+              "label": "Análisis General",
+                       "icon": "log-in",
               "view": "pages/privatePages/config/one.njk",
               "private": true,
               "roleAlias": [
                 "administrador",
                 "doctor"
               ],
-              "subroutes": [
+              "children": [
                 {
                   "path": "/dashboard/overview/analytics/details",
-                  "title": "Detalles del Análisis",
+                  "label": "Detalles del Análisis",
+                           "icon": "log-in",
                   "view": "pages/privatePages/config/two.njk",
                   "private": true,
                   "roleAlias": [
@@ -110,7 +125,8 @@
                 },
                 {
                   "path": "/dashboard/overview/analytics/trends",
-                  "title": "Tendencias del Análisis",
+                  "label": "Tendencias del Análisis",
+                           "icon": "log-in",
                   "view": "pages/privatePages/uploadProfile.njk",
                   "private": true,
                   "roleAlias": [
@@ -122,7 +138,8 @@
             },
             {
               "path": "/dashboard/overview/summary",
-              "title": "Settings",
+              "label": "Settings",
+                       "icon": "log-in",
               "view": "pages/privatePages/config/settings.njk",
               "private": true,
               "roleAlias": [
@@ -134,26 +151,29 @@
         },
         {
           "path": "/dashboard/overview/personalization",
-          "title": "Personalization",
+          "label": "Personalization",
+                   "icon": "log-in",
           "view": "pages/privatePages/personalization.njk",
           "private": true,
           "roleAlias": [
             "administrador",
             "doctor"
           ],
-          "subroutes": [
+          "children": [
             {
               "path": "/dashboard/settings/preferences",
-              "title": "Preferencias",
+              "label": "Preferencias",
+                       "icon": "log-in",
               "view": "dashboard_settings_preferences.njk",
               "private": true,
               "roleAlias": [
                 "administrador"
               ],
-              "subroutes": [
+              "children": [
                 {
                   "path": "/dashboard/settings/preferences/notifications",
-                  "title": "Notificaciones",
+                  "label": "Notificaciones",
+                           "icon": "log-in",
                   "view": "dashboard_settings_preferences_notifications.njk",
                   "private": true,
                   "roleAlias": [
@@ -162,7 +182,8 @@
                 },
                 {
                   "path": "/dashboard/settings/preferences/language",
-                  "title": "Idioma",
+                  "label": "Idioma",
+                           "icon": "log-in",
                   "view": "dashboard_settings_preferences_language.njk",
                   "private": true,
                   "roleAlias": [
@@ -177,7 +198,8 @@
     },
     {
       "path": "/roles",
-      "title": "Roles",
+      "label": "Roles",
+               "icon": "log-in",
       "view": "pages/privatePages/role.njk",
       "private": true,
       "roleAlias": [
@@ -188,7 +210,8 @@
     },
     {
       "path": "/permissions",
-      "title": "Permisos",
+      "label": "Permisos",
+               "icon": "log-in",
       "view": "pages/privatePages/permission.njk",
       "private": true,
       "roleAlias": [
@@ -198,7 +221,8 @@
     },
     {
       "path": "/accounts",
-      "title": "Cuentas",
+      "label": "Cuentas",
+               "icon": "log-in",
       "view": "pages/privatePages/account.njk",
       "private": true,
       "roleAlias": [
@@ -208,7 +232,8 @@
     },
     {
       "path": "/users",
-      "title": "Usuarios",
+      "label": "Usuarios",
+               "icon": "log-in",
       "view": "pages/privatePages/users/user.njk",
       "roleAlias": [
         "administrador",
@@ -216,10 +241,11 @@
       ],
       "private": true,
       "endpoint": "users",
-      "subroutes": [
+      "children": [
         {
           "path": "/users/admin",
-          "title": "Administrador",
+          "label": "Administrador",
+                   "icon": "log-in",
           "view": "pages/privatePages/users/admin.njk",
           "private": true,
           "roleAlias": [
@@ -231,7 +257,8 @@
         },
         {
           "path": "/users/chiefMedical",
-          "title": "Jefe Medico",
+          "label": "Jefe Medico",
+                   "icon": "log-in",
           "view": "pages/privatePages/users/chiefMedical.njk",
           "private": true,
           "roleAlias": [
@@ -242,7 +269,8 @@
         },
         {
           "path": "/users/doctor",
-          "title": "Médico",
+          "label": "Médico",
+                   "icon": "log-in",
           "view": "pages/doctors.njk",
           "private": false,
           "roleAlias": [
@@ -252,7 +280,8 @@
         },
         {
           "path": "/users/patients",
-          "title": "Paciente",
+          "label": "Paciente",
+                   "icon": "log-in",
           "view": "pages/privatePages/users/patiente.njk",
           "private": false,
           "roleAlias": [
@@ -265,7 +294,8 @@
     },
     {
       "path": "/services",
-      "title": "Servicios",
+      "label": "Servicios",
+               "icon": "log-in",
       "view": "pages/service.njk",
       "roleAlias": [
         "administrador",
@@ -275,7 +305,8 @@
     },
     {
       "path": "/specialites",
-      "title": "Especialidades",
+      "label": "Especialidades",
+               "icon": "log-in",
       "view": "pages/specialty.njk",
       "roleAlias": [
         "administrador",
